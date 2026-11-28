@@ -1,0 +1,64 @@
+//1. Query 1
+MATCH (r:Result)-[:FOR_RACE]->(ra:Race)-[:IN_SEASON]->(s:Season {year: 2021})
+MATCH (r)-[:BY_DRIVER]->(d:Driver)
+RETURN d.forename + ' ' + d.surname AS Driver,
+       sum(r.points) AS Points,
+       count(CASE WHEN r.position = 1 THEN 1 END) AS Wins
+ORDER BY Points DESC, Wins DESC
+
+//2. Query 2
+MATCH (r:Result)-[:FOR_RACE]->(ra:Race)-[:IN_SEASON]->(s:Season)
+WHERE s.year >= 2014 AND s.year <= 2021
+MATCH (r)-[:FOR_CONSTRUCTOR]->(c:Constructor)
+MATCH (r)-[:HAS_STATUS]->(st:Status)
+WITH c.constructor_name AS Constructor,
+     count(r) AS Entries,
+     count(CASE WHEN st.status = 'Finished' OR st.status STARTS WITH '+' THEN 1 END) AS Classified
+WHERE Entries >= 100
+RETURN Constructor,
+       Entries,
+       Classified,
+       round(toFloat(Classified) / Entries, 4) AS Reliability
+ORDER BY Reliability DESC
+
+//3. Query 3
+MATCH (rH:Result)-[:BY_DRIVER]->(dH:Driver {driverId: 1})
+MATCH (rB:Result)-[:BY_DRIVER]->(dB:Driver {driverId: 822})
+MATCH (rH)-[:FOR_RACE]->(ra:Race)<-[:FOR_RACE]-(rB)
+MATCH (rH)-[:FOR_CONSTRUCTOR]->(c:Constructor)<-[:FOR_CONSTRUCTOR]-(rB)
+RETURN c.constructor_name AS Constructor,
+       count(ra) AS Shared_Races,
+       count(CASE WHEN rH.positionOrder < rB.positionOrder THEN 1 END) AS Hamilton_Ahead,
+       count(CASE WHEN rB.positionOrder < rH.positionOrder THEN 1 END) AS Bottas_Ahead
+
+//4. Query 4
+MATCH (r:Result)-[:FOR_RACE]->(ra:Race)-[:AT_CIRCUIT]->(ci:Circuit {circuitId: 6})
+WHERE ra.date < date('2020-01-01')
+MATCH (r)-[:HAS_STATUS]->(st:Status)
+WHERE NOT st.status IN ['Did not qualify', 'Did not prequalify', 'Withdrew']
+MATCH (r)-[:BY_DRIVER]->(d:Driver)
+WITH d.forename + ' ' + d.surname AS Driver,
+     count(DISTINCT ra) AS Starts,
+     round(avg(toFloat(r.positionOrder)), 2) AS Avg_Finish,
+     count(CASE WHEN r.position = 1 THEN 1 END) AS Wins
+WHERE Starts >= 5
+RETURN Driver, Starts, Avg_Finish, Wins
+ORDER BY Avg_Finish ASC, Wins DESC
+
+//5. Query 5
+MATCH (r:Result)-[:FOR_RACE]->(ra:Race)-[:IN_SEASON]->(s:Season)
+WHERE s.year IN [2020, 2021]
+MATCH (r)-[:BY_DRIVER]->(d:Driver)
+MATCH (r)-[:FOR_CONSTRUCTOR]->(c:Constructor)
+WITH d, s.year AS seasonYear, c.constructorId AS constructorId, count(r) AS entries
+ORDER BY entries DESC, constructorId ASC
+WITH d, seasonYear, collect(constructorId)[0] AS primaryConstructor
+WITH d, collect({year: seasonYear, constructorId: primaryConstructor}) AS seasons
+WHERE size(seasons) = 2
+WITH d,
+     [s IN seasons WHERE s.year = 2020][0].constructorId AS c2020,
+     [s IN seasons WHERE s.year = 2021][0].constructorId AS c2021
+WHERE c2020 <> c2021
+WITH d.forename + ' ' + d.surname AS driverName
+ORDER BY driverName
+RETURN count(driverName) AS Drivers_Changed, collect(driverName) AS Drivers

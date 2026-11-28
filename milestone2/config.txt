@@ -1,0 +1,4 @@
+URI=neo4j+s://2bc54d11.databases.neo4j.io
+USERNAME=neo4j
+PASSWORD=MoC2rTlsF9HesWfidoR7RTrbNP-Lawpkn6s5KsgfJZw
+DATABASE=neo4j
