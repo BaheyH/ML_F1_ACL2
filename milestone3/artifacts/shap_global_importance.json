@@ -1,0 +1,62 @@
+[
+  {
+    "feature": "constructor_form_podiums_last10",
+    "mean_abs_shap": 0.5832820804231857
+  },
+  {
+    "feature": "grid",
+    "mean_abs_shap": 0.5057751815796248
+  },
+  {
+    "feature": "qual_position_imputed",
+    "mean_abs_shap": 0.49415516222904715
+  },
+  {
+    "feature": "driver_form_podiums_last5",
+    "mean_abs_shap": 0.36079639040885314
+  },
+  {
+    "feature": "driver_season_pts_before",
+    "mean_abs_shap": 0.11287292829492687
+  },
+  {
+    "feature": "driver_career_starts",
+    "mean_abs_shap": 0.080597373111625
+  },
+  {
+    "feature": "driver_season_podiums_before",
+    "mean_abs_shap": 0.07136911203591574
+  },
+  {
+    "feature": "is_front_row",
+    "mean_abs_shap": 0.0712694715953815
+  },
+  {
+    "feature": "qual_missing",
+    "mean_abs_shap": 0.06637923552319898
+  },
+  {
+    "feature": "constructor_season_pts_before",
+    "mean_abs_shap": 0.05662399202937625
+  },
+  {
+    "feature": "constructor_season_races_before",
+    "mean_abs_shap": 0.04328960231488164
+  },
+  {
+    "feature": "driver_age",
+    "mean_abs_shap": 0.03748279656638499
+  },
+  {
+    "feature": "driver_season_races_before",
+    "mean_abs_shap": 0.027761427335760078
+  },
+  {
+    "feature": "grid_penalty",
+    "mean_abs_shap": 0.0022842888074087104
+  },
+  {
+    "feature": "is_home_race",
+    "mean_abs_shap": 0.0007444346203796398
+  }
+]
