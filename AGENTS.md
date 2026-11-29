@@ -1,5 +1,15 @@
 # Milestone 3 implementation contract
 
+## Shared agent handoff
+
+- Read `milestone3/HANDOFF.md` before starting Milestone 3 work. It records the
+  current implementation state and cross-member dependencies; this contract
+  and the milestone PDF remain the requirements source of truth.
+- After a meaningful implementation or evaluation change, update the handoff's
+  status, changed files, verification evidence, and next steps. Keep facts
+  separate from planned work, preserve other members' notes, and never include
+  credentials or local-only data.
+
 ## Scope and source of truth
 
 - Build new application code only in `milestone3/`. Preserve the existing
