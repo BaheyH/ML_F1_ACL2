@@ -1,0 +1,15 @@
+# Local source-data archive and duplicate raw extracts.
+/data/
+
+# Secrets and local configuration.
+.env
+.env.*
+!.env.example
+/milestone2/config.txt
+
+# Python-generated files and runtime output.
+__pycache__/
+*.py[cod]
+/logs/
+/milestone3/logs/
+*.log

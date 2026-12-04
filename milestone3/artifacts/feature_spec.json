@@ -1,0 +1,124 @@
+{
+  "features": [
+    {
+      "name": "grid",
+      "input_type": "integer",
+      "minimum": 0.0,
+      "maximum": 34.0,
+      "default": 11.0,
+      "missing_value_policy": "median_imputation_from_saved_preprocessing"
+    },
+    {
+      "name": "qual_position_imputed",
+      "input_type": "integer",
+      "minimum": 0.0,
+      "maximum": 34.0,
+      "default": 11.0,
+      "missing_value_policy": "median_imputation_from_saved_preprocessing"
+    },
+    {
+      "name": "grid_penalty",
+      "input_type": "integer",
+      "minimum": -28.0,
+      "maximum": 23.0,
+      "default": 0.0,
+      "missing_value_policy": "median_imputation_from_saved_preprocessing"
+    },
+    {
+      "name": "qual_missing",
+      "input_type": "integer",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "default": 1.0,
+      "missing_value_policy": "median_imputation_from_saved_preprocessing"
+    },
+    {
+      "name": "is_front_row",
+      "input_type": "integer",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "default": 0.0,
+      "missing_value_policy": "median_imputation_from_saved_preprocessing"
+    },
+    {
+      "name": "driver_age",
+      "input_type": "number",
+      "minimum": 17.453798767967147,
+      "maximum": 58.78713210130048,
+      "default": 29.420944558521562,
+      "missing_value_policy": "median_imputation_from_saved_preprocessing"
+    },
+    {
+      "name": "driver_season_pts_before",
+      "input_type": "integer",
+      "minimum": 0.0,
+      "maximum": 504.0,
+      "default": 2.0,
+      "missing_value_policy": "median_imputation_from_saved_preprocessing"
+    },
+    {
+      "name": "driver_season_podiums_before",
+      "input_type": "integer",
+      "minimum": 0.0,
+      "maximum": 20.0,
+      "default": 0.0,
+      "missing_value_policy": "median_imputation_from_saved_preprocessing"
+    },
+    {
+      "name": "driver_season_races_before",
+      "input_type": "integer",
+      "minimum": 0.0,
+      "maximum": 23.0,
+      "default": 6.0,
+      "missing_value_policy": "median_imputation_from_saved_preprocessing"
+    },
+    {
+      "name": "constructor_season_pts_before",
+      "input_type": "integer",
+      "minimum": 0.0,
+      "maximum": 752.0,
+      "default": 8.0,
+      "missing_value_policy": "median_imputation_from_saved_preprocessing"
+    },
+    {
+      "name": "constructor_season_races_before",
+      "input_type": "integer",
+      "minimum": 0.0,
+      "maximum": 23.0,
+      "default": 7.0,
+      "missing_value_policy": "median_imputation_from_saved_preprocessing"
+    },
+    {
+      "name": "driver_form_podiums_last5",
+      "input_type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "default": 0.0,
+      "missing_value_policy": "median_imputation_from_saved_preprocessing"
+    },
+    {
+      "name": "constructor_form_podiums_last10",
+      "input_type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "default": 0.05,
+      "missing_value_policy": "median_imputation_from_saved_preprocessing"
+    },
+    {
+      "name": "driver_career_starts",
+      "input_type": "integer",
+      "minimum": 0.0,
+      "maximum": 403.0,
+      "default": 43.0,
+      "missing_value_policy": "median_imputation_from_saved_preprocessing"
+    },
+    {
+      "name": "is_home_race",
+      "input_type": "integer",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "default": 0.0,
+      "missing_value_policy": "median_imputation_from_saved_preprocessing"
+    }
+  ]
+}

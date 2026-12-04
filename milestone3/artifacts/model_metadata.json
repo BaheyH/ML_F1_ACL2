@@ -1,0 +1,24 @@
+{
+  "model_name": "LightGBM",
+  "positive_class": 1,
+  "negative_class": 0,
+  "decision_threshold": 0.29,
+  "feature_order": [
+    "grid",
+    "qual_position_imputed",
+    "grid_penalty",
+    "qual_missing",
+    "is_front_row",
+    "driver_age",
+    "driver_season_pts_before",
+    "driver_season_podiums_before",
+    "driver_season_races_before",
+    "constructor_season_pts_before",
+    "constructor_season_races_before",
+    "driver_form_podiums_last5",
+    "constructor_form_podiums_last10",
+    "driver_career_starts",
+    "is_home_race"
+  ],
+  "preprocessing": "median_imputer; scaler retained for M1 compatibility but is not used by LightGBM"
+}
