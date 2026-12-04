@@ -1,0 +1,13 @@
+intent,description,required_slots,metrics,example_question,type
+driver_season_performance,"Driver points, wins, podiums or finish statistics for a season",driver_id; year,points; wins; podiums; average_finish,How many championship points did a driver earn during a particular season?,graph
+driver_circuit_performance,Driver results at a specific circuit,driver_id; circuit_id,wins; podiums; average_finish; starts,"At Monza, how many times has Hamilton won a Grand Prix?",graph
+constructor_performance,"Constructor GP points, wins, podiums or reliability",constructor_id,points; wins; podiums; reliability,How many race points did Ferrari earn in the 2021 season?,graph
+head_to_head,Compare two drivers over shared races or qualifying,driver_a_id; driver_b_id,race_finishes; qualifying,"Compare two drivers, Norris versus Ricciardo, in shared races.",graph
+race_results,"Winner, podium, top ten or full results of one Grand Prix",race_id,winner; podium; top_10; classification,Who was the winner of the 2023 Bahrain Grand Prix?,graph
+circuit_facts,"Circuit location, altitude, country and races hosted",circuit_id,location; altitude; race_count; country,Where is the circuit at Monza located geographically?,graph
+qualifying_performance,"Race poles, qualifying positions/times and Q3 appearances",,pole; positions; q3_appearances; q_times,Who achieved pole position in the 2022 Monaco GP?,graph
+grid_position_gains,Grid places gained or lost in a race,race_id,largest_gain; driver_gain; largest_loss,Which driver improved the most positions from the starting grid at Monaco in 2021?,graph
+pit_stops_strategy,Fastest stop and per-driver or mean pit stop counts,race_id,fastest; driver_count; average_count; driver_stops,What was the quickest pit stop during the 2023 Qatar GP?,graph
+season_and_history,"Season participating drivers, constructor counts and GP points leader",year,driver_count; team_count; points_leader; team_changes,How many different drivers raced in the 2018 season?,graph
+podium_prediction,Route driver pre-race prediction to MS1 model,,predict,Predict whether Alonso will finish in the top three at the next race.,special
+out_of_scope,Questions not answerable by KG/prediction task,,,How much are F1 drivers paid per month?,special

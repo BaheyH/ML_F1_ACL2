@@ -1,0 +1,73 @@
+question,gold_intent
+How many points did Charles Leclerc collect in the 2022 season?,driver_season_performance
+Count Max Verstappen victories during 2021.,driver_season_performance
+What was Fernando Alonso average finishing position in 2013?,driver_season_performance
+Number of podium finishes for Lewis Hamilton in 2019?,driver_season_performance
+How many wins did Sebastian Vettel achieve in 2011?,driver_season_performance
+Give me Lando Norris points for 2023.,driver_season_performance
+What is Lewis Hamilton podium count at Monza?,driver_circuit_performance
+How often did Fernando Alonso win at Silverstone?,driver_circuit_performance
+Average finish of Sebastian Vettel at Monaco?,driver_circuit_performance
+How many starts did Lewis Hamilton make at Spa?,driver_circuit_performance
+Total wins for Max Verstappen at the Silverstone circuit?,driver_circuit_performance
+How many podiums for Charles Leclerc at Monaco?,driver_circuit_performance
+How many race points did Mercedes earn in 2020?,constructor_performance
+Count McLaren race wins for the 2012 season.,constructor_performance
+Total podiums scored by Ferrari in 2021?,constructor_performance
+How reliable was Williams from 2015 to 2020?,constructor_performance
+What was Red Bull classified finish rate in 2022?,constructor_performance
+How many victories for Alpine in 2023?,constructor_performance
+Compare Sebastian Vettel versus Charles Leclerc in 2019.,head_to_head
+Between Hamilton and Rosberg who finished ahead more in 2015?,head_to_head
+Who outqualified Norris vs Ricciardo during 2021?,head_to_head
+Head to head: Alonso and Button in 2016?,head_to_head
+"Which was ahead more often, Schumacher or Barrichello?",head_to_head
+Compare Vettel vs Raikkonen in qualifying for 2017.,head_to_head
+Who won the 2020 British Grand Prix?,race_results
+List the podium finishers in the 2022 Abu Dhabi Grand Prix.,race_results
+Give me the top 10 at the 2023 Italian GP.,race_results
+What were the final race results of the 2021 Monaco Grand Prix?,race_results
+Name the winner at the 2018 Australian Grand Prix.,race_results
+Who finished first in the 2023 Bahrain GP?,race_results
+Where is the Interlagos circuit located?,circuit_facts
+What is the altitude of the Bahrain circuit?,circuit_facts
+Which country contains the Monza track?,circuit_facts
+How many races held at Silverstone between 2010 and 2020?,circuit_facts
+Where is Spa race track?,circuit_facts
+What is the elevation of the Red Bull Ring circuit?,circuit_facts
+Who secured pole at the 2020 Belgian GP?,qualifying_performance
+Show qualifying positions for the 2023 Spanish Grand Prix.,qualifying_performance
+How many Q3 sessions did Lewis Hamilton reach in 2016?,qualifying_performance
+What were the Q1 qualifying times at the 2019 British GP?,qualifying_performance
+Who qualified first at the 2022 Monaco GP?,qualifying_performance
+List the Q2 times at the 2021 Italian Grand Prix.,qualifying_performance
+Who gained the most positions from the grid at 2021 British GP?,grid_position_gains
+How many grid places did Lando Norris gain at the 2022 Miami Grand Prix?,grid_position_gains
+Which driver dropped the most places at the 2023 Qatar GP?,grid_position_gains
+Biggest grid-to-finish improvement at 2020 Turkish Grand Prix?,grid_position_gains
+Who lost the most starting positions at the 2018 Monaco GP?,grid_position_gains
+How many places did Vettel climb from the starting grid at 2019 German GP?,grid_position_gains
+Fastest pit stop at the 2022 Abu Dhabi Grand Prix?,pit_stops_strategy
+How many pit stops did Hamilton make in the 2021 Turkish GP?,pit_stops_strategy
+What was the average number of pit stops in the 2023 Monaco Grand Prix?,pit_stops_strategy
+Which driver had the quickest pit stop at the 2019 British GP?,pit_stops_strategy
+Display pit stop details for Norris at the 2020 Bahrain Grand Prix.,pit_stops_strategy
+Number of pit stops by Leclerc in the 2022 Spanish GP?,pit_stops_strategy
+How many drivers competed during 2016?,season_and_history
+Who led the Grand Prix points standings in 2020?,season_and_history
+Count the constructors racing in the 2019 season.,season_and_history
+Which drivers switched teams between 2018 and 2019?,season_and_history
+How many teams took part in the 2023 championship?,season_and_history
+Who was the points leader in 2017?,season_and_history
+Predict a podium finish for Hamilton in the 2022 Bahrain GP.,podium_prediction
+Estimate the probability that Charles Leclerc gets a podium in 2024 Monaco.,podium_prediction
+What are Norris chances of a podium at Silverstone in 2023?,podium_prediction
+Can you predict if Verstappen finishes top three at the 2021 Dutch GP?,podium_prediction
+Give a pre-race podium probability for Alonso at the 2020 Spanish GP.,podium_prediction
+Predict the podium outcome for Sainz at the 2024 Miami Grand Prix.,podium_prediction
+Will it rain in Cairo tomorrow?,out_of_scope
+What is the monthly salary of Max Verstappen?,out_of_scope
+Give me Formula 1 tyre compound used in every lap of 2021 Monaco.,out_of_scope
+Which team won the football league in 2020?,out_of_scope
+What is the live GPS telemetry of Hamilton right now?,out_of_scope
+How many sprint points were awarded in 2023?,out_of_scope
