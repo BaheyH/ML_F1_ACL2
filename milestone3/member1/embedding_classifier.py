@@ -14,7 +14,10 @@ class EmbeddingClassifier:
         try:
             from sentence_transformers import SentenceTransformer
         except ImportError as exc:
-            raise RuntimeError('Run: python -m pip install -r requirements-embeddings.txt') from exc
+            raise RuntimeError(
+                'Run from the repository root: python -m pip install -r '
+                'milestone3/member1/requirements-embeddings.txt'
+            ) from exc
         self.model = SentenceTransformer(model_name)
         self.threshold = float(threshold)
         self.margin = float(margin)

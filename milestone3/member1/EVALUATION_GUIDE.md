@@ -2,7 +2,7 @@
 
 ## Development results
 
-Run from `milestone3/member1`:
+Run from the repository root:
 
 ```
 python -m milestone3.member1.evaluate --mode rule --split development

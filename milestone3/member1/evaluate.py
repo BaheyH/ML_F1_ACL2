@@ -20,17 +20,17 @@ def evaluate(mode='rule', threshold=0.42, margin=0.015,
     if split not in SPLITS:
         raise ValueError('split must be development or final')
     if mode == 'embedding':
-        from embedding_classifier import EmbeddingClassifier
+        from .embedding_classifier import EmbeddingClassifier
         classifier = EmbeddingClassifier(threshold=threshold, margin=margin).classify
     elif mode == 'rule':
         classifier = rule_classify
     elif mode == 'hybrid':
-        from embedding_classifier import EmbeddingClassifier
-        from pipeline import hybrid_classify
+        from .embedding_classifier import EmbeddingClassifier
+        from .pipeline import hybrid_classify
         model = EmbeddingClassifier(threshold=threshold, margin=margin)
         classifier = lambda question: hybrid_classify(question, neural=model)
     else:
-        raise ValueError('mode must be rule or embedding')
+        raise ValueError('mode must be rule, embedding, or hybrid')
     with SPLITS[split].open(encoding='utf-8', newline='') as handle:
         questions = list(csv.DictReader(handle))
     gold = [row['gold_intent'] for row in questions]

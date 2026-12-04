@@ -4,19 +4,18 @@
 
 ## Quick start (VS Code PowerShell)
 
-Open the root of the cloned `ML_F1_ACL2` repository; change into `milestone3/member1`:
+Run these commands from the root of the cloned `ML_F1_ACL2` repository:
 
 ```powershell
-cd milestone3\member1
 python -m milestone3.member1.demo
-python -m unittest discover -s tests -v
+python -m unittest discover -s milestone3/member1/tests -v
 python -m milestone3.member1.evaluate --mode rule --split development
 ```
 
 For the local neural model and hybrid routing:
 
 ```powershell
-python -m pip install -r requirements-embeddings.txt
+python -m pip install -r milestone3/member1/requirements-embeddings.txt
 python -m milestone3.member1.evaluate --mode embedding --split development
 python -m milestone3.member1.evaluate --mode hybrid --split development
 ```
