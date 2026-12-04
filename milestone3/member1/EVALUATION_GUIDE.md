@@ -5,17 +5,17 @@
 Run from `milestone3/member1`:
 
 ```
-python evaluate.py --mode rule --split development
-python evaluate.py --mode embedding --split development
-python evaluate.py --mode hybrid --split development
+python -m milestone3.member1.evaluate --mode rule --split development
+python -m milestone3.member1.evaluate --mode embedding --split development
+python -m milestone3.member1.evaluate --mode hybrid --split development
 ```
 
 ## Historical final evaluation (already used)
 
 ```
-python evaluate.py --mode rule --split final --confirm-final
-python evaluate.py --mode embedding --split final --confirm-final
-python evaluate.py --mode hybrid --split final --confirm-final
+python -m milestone3.member1.evaluate --mode rule --split final --confirm-final
+python -m milestone3.member1.evaluate --mode embedding --split final --confirm-final
+python -m milestone3.member1.evaluate --mode hybrid --split final --confirm-final
 ```
 
 The extra `--confirm-final` is only a deliberate-use guard, not security. This final set was previously evaluated; don't tune against it and call an improved score independent. The code writes `results/{mode}_{split}_metrics.json`, `*_predictions.csv`, and (with matplotlib) `*_confusion_matrix.png`.

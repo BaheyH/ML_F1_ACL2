@@ -2,10 +2,10 @@ import unittest
 from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from intent_specs import LABELS,GRAPH_LABELS
-from entities import F1Entities
-from pipeline import Member1Pipeline
-from rule_classifier import classify,detect_metric
+from milestone3.member1.intent_specs import LABELS, GRAPH_LABELS
+from milestone3.member1.entities import F1Entities
+from milestone3.member1.pipeline import Member1Pipeline
+from milestone3.member1.rule_classifier import classify, detect_metric
 
 class MemberOneTests(unittest.TestCase):
     @classmethod
@@ -66,7 +66,7 @@ class MemberOneTests(unittest.TestCase):
         self.assertEqual(r['entities']['driver_b_id'],822)
 
     def test_hybrid_explicit_and_fallback(self):
-        from pipeline import hybrid_classify
+        from milestone3.member1.pipeline import hybrid_classify
         class FakeNeural:
             def classify(self, message, previous_intent=None):
                 return {'intent': 'race_results', 'confidence': 0.75,
@@ -79,7 +79,7 @@ class MemberOneTests(unittest.TestCase):
         self.assertEqual(result['method'], 'hybrid:embedding')
 
     def test_hybrid_out_of_scope_and_cache(self):
-        from pipeline import hybrid_classify
+        from milestone3.member1.pipeline import hybrid_classify
         self.assertEqual(hybrid_classify('What is the weather tomorrow?')['intent'], 'out_of_scope')
         cached = hybrid_classify('And in 2020?', 'driver_season_performance')
         self.assertEqual(cached['intent'], 'driver_season_performance')

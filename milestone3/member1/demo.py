@@ -1,4 +1,4 @@
-from pipeline import Member1Pipeline
+from milestone3.member1.pipeline import Member1Pipeline
 
 if __name__=='__main__':
     print('Member 1 demo (no Neo4j connection required)')

@@ -1,6 +1,6 @@
 """Deterministic, rule-based intent classifier; no ML dependencies."""
 import re
-from intent_specs import LABELS, METRIC_CUES
+from .intent_specs import LABELS, METRIC_CUES
 
 # Priority is explicit: winning 'pole' is qualifying, not race result.
 PATTERNS = {

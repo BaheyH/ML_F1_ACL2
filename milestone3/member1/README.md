@@ -8,17 +8,17 @@ Open the root of the cloned `ML_F1_ACL2` repository; change into `milestone3/mem
 
 ```powershell
 cd milestone3\member1
-python demo.py
+python -m milestone3.member1.demo
 python -m unittest discover -s tests -v
-python evaluate.py --mode rule --split development
+python -m milestone3.member1.evaluate --mode rule --split development
 ```
 
 For the local neural model and hybrid routing:
 
 ```powershell
 python -m pip install -r requirements-embeddings.txt
-python evaluate.py --mode embedding --split development
-python evaluate.py --mode hybrid --split development
+python -m milestone3.member1.evaluate --mode embedding --split development
+python -m milestone3.member1.evaluate --mode hybrid --split development
 ```
 
 Model: `BAAI/bge-small-en-v1.5`. The model downloads once from Hugging Face when first used. No paid API or Neo4j database connection is needed for Member 1.
@@ -26,7 +26,7 @@ Model: `BAAI/bge-small-en-v1.5`. The model downloads once from Hugging Face when
 ## Deployable API
 
 ```python
-from pipeline import Member1Pipeline
+from milestone3.member1.pipeline import Member1Pipeline
 
 parser = Member1Pipeline(mode='hybrid')  # requires the embedding dependencies above
 answer = parser.parse('Who won the 2019 German Grand Prix?')
@@ -53,7 +53,7 @@ answer2 = parser.parse('And in 2020?', previous=previous)
 
 ## Provenance
 
-`data/` contains unchanged copies of `drivers.csv`, `constructors.csv`, `circuits.csv`, and `races.csv` from the team's MS2 CSV collection. The CSVs are used to resolve actual entity IDs; **do not hardcode guessed IDs**. No credentials or `.git` directory are included.
+Entity extraction loads drivers.csv, constructors.csv, circuits.csv, and races.csv directly from the shared milestone2/ directory. No duplicate CSVs are stored in Member 1.
 
 ## Evaluation — READ THIS BEFORE REPORTING SCORES
 

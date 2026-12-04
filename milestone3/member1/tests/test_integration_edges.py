@@ -1,6 +1,6 @@
 """Additional Member 1 edge tests against the real MS2 CSVs."""
 import unittest
-from pipeline import Member1Pipeline
+from milestone3.member1.pipeline import Member1Pipeline
 
 class IntegrationEdges(unittest.TestCase):
     @classmethod

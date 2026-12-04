@@ -3,8 +3,8 @@ import csv
 import re
 import unicodedata
 from pathlib import Path
-from intent_specs import BY_NAME, EXTRA_REQUIRED
-DATA = Path(__file__).resolve().parent / 'data'
+from .intent_specs import BY_NAME, EXTRA_REQUIRED
+DATA = Path(__file__).resolve().parents[2] / 'milestone2'
 
 def norm(s):
     s=unicodedata.normalize('NFKD',s or '')

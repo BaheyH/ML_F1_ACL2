@@ -5,8 +5,8 @@ explicit evidence; uncertainty always requests a rephrase.
 """
 import re
 import numpy as np
-from intent_specs import SPECS, LABELS
-from rule_classifier import OUT_PATTERNS
+from .intent_specs import SPECS, LABELS
+from .rule_classifier import OUT_PATTERNS
 
 class EmbeddingClassifier:
     def __init__(self, model_name='BAAI/bge-small-en-v1.5', threshold=0.42,

@@ -7,8 +7,8 @@ import argparse
 import csv
 import json
 from pathlib import Path
-from intent_specs import LABELS
-from rule_classifier import classify as rule_classify
+from milestone3.member1.intent_specs import LABELS
+from milestone3.member1.rule_classifier import classify as rule_classify
 
 ROOT = Path(__file__).resolve().parent
 SPLITS = {'development': ROOT / 'tests' / 'intent_test_set.csv',

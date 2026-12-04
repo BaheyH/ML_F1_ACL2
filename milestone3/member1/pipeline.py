@@ -8,9 +8,9 @@ Modes:
 Keep rule and embedding separate in the required evaluation; hybrid is an
 optional deployment mode and must not be reported as embedding-only accuracy.
 """
-from intent_specs import BY_NAME
-from rule_classifier import classify as classify_rule, detect_metric
-from entities import F1Entities
+from .intent_specs import BY_NAME
+from .rule_classifier import classify as classify_rule, detect_metric
+from .entities import F1Entities
 
 
 def hybrid_classify(message, previous_intent=None, neural=None):
@@ -55,7 +55,7 @@ class Member1Pipeline:
         self.mode = mode
         self.neural = None
         if mode in ('embedding', 'hybrid'):
-            from embedding_classifier import EmbeddingClassifier
+            from .embedding_classifier import EmbeddingClassifier
             self.neural = EmbeddingClassifier(threshold=threshold, margin=margin)
 
     def parse(self, message, previous=None):
