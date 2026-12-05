@@ -1,6 +1,6 @@
 # Milestone 3 shared agent handoff
 
-Last verified: **2026-11-29 (Africa/Cairo)**. Branch: **`MS3`**.
+Last verified: **2026-12-04 (Africa/Cairo)**. Branch: **`MS3`**.
 Overall state: **not submission-complete**; the integrated app and real-data
 evaluations are still pending.
 
@@ -26,7 +26,7 @@ and observed; it does not replace either source of requirements.
 
 | Area | Owner from PDF | Verified now | Next work |
 | --- | --- | --- | --- |
-| Intent and entities | Member 1 | `src/intent_rules.py`, `src/intent_neural.py`, `src/entities.py`, `docs/intent_catalog.md`, and their tests are scaffolds. | Agree on at least 10 total intents and required slots; implement two classifiers, entity resolution, at least 50 labelled examples, accuracy and confusion matrices. |
+| Intent and entities | Member 1 | A separate `member1/` package now implements 12 proposed labels, rule/embedding/hybrid classifiers, CSV-based entity resolution, follow-ups, tests, and evaluation records. Root-level pipeline import and 20 tests pass. The evaluation CLI imports and root-level instructions have been fixed locally. The older `src/intent_rules.py`, `src/intent_neural.py`, and `src/entities.py` remain scaffolds. | Agree on the intent/metric contract with Member 2; install the neural dependency and rerun the development evaluation; integrate the package into the app and add a full pipeline test. |
 | Graph retrieval and prediction | Member 2 | Milestone 2 graph builder exists. M3 template, Neo4j, pre-race feature, prediction, and explanation modules are scaffolds. Real M1 inference artifacts are tracked in `artifacts/`. | Implement deterministic parameterised templates for graph intents, read-only retrieval, at least 30 QA cases with template-derived gold facts, prediction and at least 5 explanation cases, error analysis. |
 | LLM layer | Member 3 | Grounded prompt, OpenRouter adapter, fixed three-model list, comparison collector, demo scripts, docs, and 9 focused mocked tests exist. A small live demonstration succeeded. | Run zero/few-shot comparison on real retrieved rows; score correctness, faithfulness, refusal, explanation fidelity, latency/tokens; prepare 40-answer two-rater sheet and before/after improvement. |
 | State and integration | Member 4 | `app.py` is a Streamlit shell. `src/session_state.py`, `src/tracing.py`, and `src/graph_visualization.py` are scaffolds. | Connect all stages, build chat/prediction views, clarification and follow-ups, visible cache, graph trace, turn logs, validation, and mocked end-to-end tests. |
@@ -61,6 +61,15 @@ and prediction. Do not conflate them.
   latency, prompt, and token records for at least three models under zero-shot
   and few-shot styles. It **does not yet score** quality metrics. See
   [`docs/llm_contract.md`](docs/llm_contract.md) for the LLM interface.
+- Member 1's current API is
+  `from milestone3.member1.pipeline import Member1Pipeline`, then
+  `Member1Pipeline(mode='rule').parse(message, previous=state)`. See
+  [`member1/TEAM_HANDOFF.md`](member1/TEAM_HANDOFF.md) and
+  [`member1/INTENT_CONTRACT.csv`](member1/INTENT_CONTRACT.csv). The proposed
+  `(intent, metric)` combinations require team sign-off and matching Member 2
+  templates. Entity resolution now reads the existing `milestone2/` CSVs, so
+  no duplicate Member 1 data is committed. This graph-aligned choice should be
+  reconciled with the `AGENTS.md` raw-source rule before final submission.
 
 ## Actual test flow versus intended app flow
 
@@ -101,6 +110,14 @@ when known, and local SHAP/LIME explanation. This path is still pending.
   2026-11-29. Those tests cover the grounded answer and OpenRouter adapter with
   mocked provider responses. Other test files are currently documentation-only
   placeholders; passing 9 tests does not validate the whole application.
+- `python -m unittest discover -s milestone3/member1/tests -v` passed **20
+  tests** on 2026-12-04, including a mocked regression test for both evaluation
+  import paths. Root-level import and the rule-mode demo also worked.
+  The saved 60-question final results report rule 24/60, embedding 36/60, and
+  hybrid 43/60; their CSV and confusion-matrix counts agree. The embedding
+  dependency was unavailable locally, so neural inference was not rerun here.
+  The root-level embedding/hybrid commands now reach dependency loading and
+  give the installation instruction instead of a package import error.
 - A live `openrouter/free` request succeeded. The user also ran
   `python -m milestone3.scripts.check_openrouter` and reported `Connection: OK`.
 - Three fixed model families answered one identical **zero-shot demonstration**
@@ -115,10 +132,11 @@ when known, and local SHAP/LIME explanation. This path is still pending.
 
 ## Working-tree and setup notes
 
-- Part 3 implementation produced uncommitted runtime, test, documentation,
-  demo, and evaluation changes. This handoff also changes `AGENTS.md` and adds
-  `HANDOFF.md`. Inspect current `git status` before editing or committing;
-  file counts will change as agents work.
+- Part 3 work is committed in `7b4cf02`; Member 1's work is in `90376b1` and
+  `a966a7d`. Local uncommitted changes fix Member 1 evaluation imports and
+  root-level instructions. The shared `milestone3/README.md` now explains the
+  existing intents, pending query support, current app shell, and component
+  checks. Inspect current `git status` before editing or committing.
 - `.env`, `milestone3/logs/`, Python caches, and root `data/` are ignored by
   [`.gitignore`](../.gitignore). Recreate local credentials from
   [`.env.example`](../.env.example); never copy secrets into the repository.
@@ -132,6 +150,21 @@ when known, and local SHAP/LIME explanation. This path is still pending.
 
 ## Change log
 
+- **2026-12-04 — shared README corrected locally.** Restored app setup and
+  component-check instructions, linked the handoff and Member 1 contract, and
+  clarified that Member 1 defined the intents while Member 2 must implement
+  matching retrieval. The app remains a shell.
+- **2026-12-04 — Member 1 evaluation import fixed locally.** Replaced the
+  remaining folder-local imports in `member1/evaluate.py`, corrected root-level
+  commands and the missing-dependency message, and added a mocked regression
+  test. All 20 Member 1 tests pass. Neural inference remains unverified here
+  until `sentence-transformers` is installed; the final test set was not rerun.
+- **2026-12-04 — Member 1 follow-up reviewed.** Commit `a966a7d` fixed the
+  root pipeline import and removed four duplicate CSV files. Verified 19
+  Member 1 tests and root demo; identified remaining evaluation CLI import,
+  quick-start, shared README, and intent-contract coordination work. Next
+  owners: Member 1 for CLI/docs; Members 1–2 for contract agreement; Member 4
+  for app integration.
 - **2026-11-29 — shared handoff created.** Captured the four-member ownership,
   tracked M1 artifacts, current Part 3 implementation and live demo, 9 passing
   mocked tests, placeholders, uncommitted files, and remaining integration and

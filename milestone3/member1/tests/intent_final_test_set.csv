@@ -1,0 +1,61 @@
+question,gold_intent
+"In 2014, how many points went to Nico Rosberg?",driver_season_performance
+What is the number of race victories for Jenson Button in 2009?,driver_season_performance
+Did Fernando Alonso make many podiums in the 2005 season? Count them.,driver_season_performance
+Find Kimi Raikkonen mean finishing place in 2013.,driver_season_performance
+Give Daniel Ricciardo total seasonal points for 2018.,driver_season_performance
+How many wins did Kimi Raikkonen secure at the Hungaroring?,driver_circuit_performance
+Count Massa podium results at the Interlagos circuit.,driver_circuit_performance
+What was Button average finish at the Canadian track?,driver_circuit_performance
+Number of race entries by Sergio Perez at Suzuka?,driver_circuit_performance
+How often did Rosberg win at the Austrian circuit?,driver_circuit_performance
+Total constructor points for Toro Rosso in 2015?,constructor_performance
+Did Lotus win many GPs in 2012? Give the count.,constructor_performance
+How many podiums did the Force India team have during 2016?,constructor_performance
+Evaluate classified finish reliability for Sauber between 2006 and 2010.,constructor_performance
+How many Grand Prix points for Renault in 2008?,constructor_performance
+Compare the finishing places of Massa and Alonso in races both entered.,head_to_head
+Which racer won the duel between Prost and Senna more frequently?,head_to_head
+Compare Button against Barrichello in qualifying.,head_to_head
+How often did Hamilton outrank Bottas in shared GPs during 2018?,head_to_head
+"Which driver did better in qualifying, Perez or Hulkenberg?",head_to_head
+Who took the chequered flag at the 2017 Japanese GP?,race_results
+Identify the podium trio at the 2018 Bahrain Grand Prix.,race_results
+Provide the first ten classified racers at the 2022 Singapore race.,race_results
+List the final classified results for the 2014 Belgian Grand Prix.,race_results
+Who finished in P1 at the 2007 Monaco race?,race_results
+What nation is the Yas Marina track in?,circuit_facts
+Find the elevation of the Hockenheimring.,circuit_facts
+How many Grand Prix races took place at Sepang in the 2000s?,circuit_facts
+Which city is associated with the Canadian Grand Prix circuit?,circuit_facts
+Where is the Imola racing venue located?,circuit_facts
+Who set the fastest qualifying result at the 2018 Abu Dhabi GP?,qualifying_performance
+List Q3 appearances for Vettel during the 2017 season.,qualifying_performance
+Show first qualifying session lap times at the 2020 Styrian GP.,qualifying_performance
+Give the qualifying finishing order for the 2016 Monaco race.,qualifying_performance
+Who was the polesitter of the 2023 Las Vegas Grand Prix?,qualifying_performance
+How far did Magnussen advance from his grid spot in the 2022 Bahrain race?,grid_position_gains
+What racer lost the greatest number of places in the 2019 German Grand Prix?,grid_position_gains
+Find the largest grid-to-race position improvement at the 2017 US GP.,grid_position_gains
+How many starting slots did Gasly recover at Monza in 2020?,grid_position_gains
+Who finished furthest below their starting grid at the 2015 Japanese race?,grid_position_gains
+Which car had the shortest pit stop in the 2021 Hungarian Grand Prix?,pit_stops_strategy
+How often did Ocon visit the pits during the 2020 Belgian GP?,pit_stops_strategy
+What was the average pit stop count per driver at the 2019 Hungarian race?,pit_stops_strategy
+Show Perez pit events from the 2023 Dutch Grand Prix.,pit_stops_strategy
+How many separate stops did Russell perform at the 2022 Canadian GP?,pit_stops_strategy
+How many distinct drivers entered Grands Prix in 2004?,season_and_history
+Identify the highest GP points earner in 2012.,season_and_history
+How many teams had race entries in 1998?,season_and_history
+Which racers changed their main constructor from 2019 to 2020?,season_and_history
+Count unique F1 drivers who raced during the 2021 season.,season_and_history
+Use pre-race inputs to forecast a podium for Gasly at the 2021 Azerbaijan GP.,podium_prediction
+Estimate the chance of Piastri landing top three at the next Grand Prix.,podium_prediction
+Please score the podium outcome of Albon using my grid information.,podium_prediction
+"Before the race starts, forecast whether Bottas will be on the podium.",podium_prediction
+Can the saved model predict a top-three finish for Ocon?,podium_prediction
+Where can I buy a secondhand bicycle?,out_of_scope
+What is the live tyre temperature sensor reading in Verstappen car?,out_of_scope
+Calculate the sprint points total including sprint-only races in 2021.,out_of_scope
+What is George Russell annual contract salary?,out_of_scope
+Tell me the rain forecast for the next Formula 1 qualifying session.,out_of_scope
