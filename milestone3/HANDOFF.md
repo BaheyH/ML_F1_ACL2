@@ -27,7 +27,7 @@ and observed; it does not replace either source of requirements.
 | Area | Owner from PDF | Verified now | Next work |
 | --- | --- | --- | --- |
 | Intent and entities | Member 1 | A separate `member1/` package now implements 12 proposed labels, rule/embedding/hybrid classifiers, CSV-based entity resolution, follow-ups, tests, and evaluation records. Root-level pipeline import and 20 tests pass. The evaluation CLI imports and root-level instructions have been fixed locally. The older `src/intent_rules.py`, `src/intent_neural.py`, and `src/entities.py` remain scaffolds. | Agree on the intent/metric contract with Member 2; install the neural dependency and rerun the development evaluation; integrate the package into the app and add a full pipeline test. |
-| Graph retrieval and prediction | Member 2 | Milestone 2 graph builder exists. M3 template, Neo4j, pre-race feature, prediction, and explanation modules are scaffolds. Real M1 inference artifacts are tracked in `artifacts/`. | Implement deterministic parameterised templates for graph intents, read-only retrieval, at least 30 QA cases with template-derived gold facts, prediction and at least 5 explanation cases, error analysis. |
+| Graph retrieval and prediction | Member 2 | All 37 registered templates have full-row live CSV checks across 47 cases. Rule-mode routing passed 50 cases. Thirteen templates are approved and 24 retain `pending_team_approval` with explicit development opt-in. The saved LightGBM model, pre-race feature builder, SHAP and optional date-bounded graph context are available. | Confirm proposed metric policies and connect the callable contracts to Members 3 and 4. See the [Member 2 guide](docs/member2_integration.md). |
 | LLM layer | Member 3 | Grounded prompt, OpenRouter adapter, fixed three-model list, comparison collector, demo scripts, docs, and 9 focused mocked tests exist. A small live demonstration succeeded. | Run zero/few-shot comparison on real retrieved rows; score correctness, faithfulness, refusal, explanation fidelity, latency/tokens; prepare 40-answer two-rater sheet and before/after improvement. |
 | State and integration | Member 4 | `app.py` is a Streamlit shell. `src/session_state.py`, `src/tracing.py`, and `src/graph_visualization.py` are scaffolds. | Connect all stages, build chat/prediction views, clarification and follow-ups, visible cache, graph trace, turn logs, validation, and mocked end-to-end tests. |
 
@@ -45,8 +45,8 @@ and prediction. Do not conflate them.
 - Real M1 inference files are tracked under [`artifacts/`](artifacts/): model,
   preprocessing, metadata, feature specification, SHAP background and global
   importance, plus a known-prediction fixture. `model_metadata.json` specifies
-  the 15-feature order and **0.29** threshold. The M3 prediction loader and
-  leakage-safe feature computation are still unimplemented.
+  the 15-feature order and **0.29** threshold. The M3 prediction and
+  feature builder load local artifacts and versioned raw history.
 - The current Part 3 runtime files are [`src/grounded_answer.py`](src/grounded_answer.py),
   [`src/openrouter_client.py`](src/openrouter_client.py),
   [`src/llm_models.py`](src/llm_models.py), and [`src/settings.py`](src/settings.py).
@@ -100,9 +100,9 @@ same prompt. An empty result or out-of-scope intent bypasses the API. On an API
 failure, the visible error is exactly `API connection error` and the answer
 falls back to retrieved facts. The LLM never selects or executes Cypher.
 
-The separate prediction path loads the saved M1 model, builds only pre-race
-features, validates manual values, and shows probability, class, actual finish
-when known, and local SHAP/LIME explanation. This path is still pending.
+The prediction backend provides the saved-model probability, class, manual
+validation, historical outcome metadata, and local SHAP. The Streamlit
+prediction view is part of Member 4 integration.
 
 ## Verification and limits
 
@@ -127,8 +127,10 @@ when known, and local SHAP/LIME explanation. This path is still pending.
   Baidu was then checked separately with the same serialized prompt and rows.
   The ignored local JSONL includes both failed and successful attempts. These
   observations are not real-data evaluation scores or a model ranking.
-- No full graph QA run, model-quality scoring, two-rater sheet, prediction
-  inference check, or integrated UI check has been completed in M3.
+- Member 2 saved the [retrieval QA](evaluation/results/member2_retrieval.json)
+  and [prediction checks](evaluation/results/member2_predictions.json).
+- No model-quality scoring, two-rater sheet, or integrated UI check has been
+  completed in M3.
 
 ## Working-tree and setup notes
 
@@ -149,6 +151,83 @@ when known, and local SHAP/LIME explanation. This path is still pending.
   the normal Streamlit app.
 
 ## Change log
+
+- **2026-12-06 - Member 2 Batch 7 target selection and artifact verification.**
+  `src/pre_race_features.py` now resolves target grid and constructor without
+  finishing order and refuses conflicting entries such as Farina at race 792.
+  Completed results retain MS1 canonicalization for earlier-date aggregates.
+  The notebook replay matched all 500 saved training-background rows across
+  15 features versus 262 from the archived CSV. Constructor form retains the
+  notebook rule. Updated the SHAP interpretation and two prediction test
+  modules. The refreshed prediction report preserves the five probabilities,
+  labels and actual outcomes. All 63 focused Member 2 tests, `py_compile`, and
+  `git diff --check` pass. The [integration guide](docs/member2_integration.md)
+  records the sample comparisons, prediction payload, and checklist for
+  confirming the 24 pending templates. Retrieval results still reflect the
+  Batch 5 live run. Next work is team policy confirmation and the explanation
+  and UI handoff.
+
+- **2026-12-06 - Member 2 Batch 5 evaluation and integration handoff.** Replaced
+  24 placeholder fixtures with independent MS2 CSV calculations, added follow-up
+  and refusal/clarification checks, and compared complete live rows and
+  columns for all 37 templates. Validated fact-specific graph evidence for
+  16 detail cases. Canonical grid and head-to-head selection cover shared
+  Result records. Pending metrics require explicit development opt-in.
+  Manual point inputs now support fractions. The
+  [integration guide](docs/member2_integration.md) has the callable interfaces,
+  dependencies, evaluation commands, errors and policy limits. See the saved
+  reports for the separate routing, live retrieval and local SHAP results.
+  The 60 focused Member 2 tests, `py_compile`, and `git diff --check` pass.
+
+- **2026-12-06 — Member 2 Batch 4 local explanations and graph context.**
+  Added `src/prediction_explanations.py` with saved-model TreeExplainer output
+  for the exact imputed, unscaled 15-feature row: positive-class raw-score
+  base value, every signed contribution/value, saved global importance,
+  top positive/negative contributors, and raw-score/probability additivity
+  checks. The result labels attributions as non-causal. Added the fixed,
+  parameterised read-only `Neo4jReadOnlyClient.fetch_prediction_context()`;
+  it returns bounded driver, constructor, and circuit evidence strictly before
+  the scored race date with parameters and Cypher trace, separate from inputs.
+  `PredictionExperience` combines historical/manual prediction and SHAP, plus
+  optional graph context for Member 4. The five checked historical cases have
+  additivity-valid explanations and 4/5 outcome agreement; driver 579/race
+  803 is the documented false positive, not a generalization score. SHAP was
+  installed only in `.venv`; no artifacts, data, graph state, or `.env` changed.
+
+- **2026-12-06 — Member 2 Batch 3 saved-model prediction implemented.** Added
+  `src/pre_race_features.py` and `src/prediction.py`: M1's deterministic
+  `(raceId, driverId)` canonical Result selection, nationality mapping,
+  qualifying fallback, strictly-earlier-date season/form statistics, validated
+  complete manual inputs, and saved LightGBM inference through the tracked
+  median imputer only (no scaler). The Member 4 callable surface is
+  `PodiumPredictionService().predict_historical(driver_id=..., race_id=...)`
+  or `.predict_manual(feature_values)`; each serialisable result exposes the
+  15 ordered features and provenance, threshold 0.29, probability/class, and
+  keeps historical actual outcome outside model inputs. Five historical cases
+  (both predicted classes) and exact processed-table feature checks pass in
+  `tests/test_prediction.py`. Batch 4 must add local SHAP/LIME; the strict
+  date rule can differ from notebook round ordering only if the data later
+  contains multiple races on one date.
+
+- **2026-12-06 — Member 2 Batch 2 semantics and grounding adapter.** Circuit starts now use positive grids rather than classified-only status; pit counts/averages require race-level pit coverage; Q3 returns zero only for an existing driver-season qualifying set and otherwise no row. Added `src/retrieval_trace.py` and a bounded parameterized evidence query that supplies Member 3-compatible grounding fields plus real graph evidence; out-of-scope requests produce no trace. The 13 established CSV gold checks remain complete; expansion to full independent gold for the 24 proposed-policy templates remains outstanding.
+
+- **2026-12-06 — Member 2 Batch 1 development retrieval policies enabled.** All 37 templates are executable for development testing while 24 retain `pending_team_approval` metadata and explicit proposed-policy notes. Added bounded Circuit direct projections, classified-only averages/grid filters, deterministic constructor result selection, explicit Q3 coverage counts, and zero pit-stop counts for Result-backed drivers. Read-only live smoke validation executed all 37 templates without an error; the existing 13 CSV-gold templates remain validated. Team confirmation is still required for the 24 policy-dependent metrics.
+
+- **2026-12-06 — Member 2 live graph retrieval validation completed.** Production connectivity, M2 node/relationship totals, all labels, relationship directions, and property types matched the graph builder. All 13 approved templates executed through `RetrievalEngine` and `Neo4jReadOnlyClient` with CSV-consistent results; the approved no-data QA case returned `empty_result`. The 24 pending templates were not executed. Three approved direct Circuit property projections return correctly through unique IDs but do not satisfy the project rule requiring an aggregation or `LIMIT`; no template was changed during validation.
+
+- **2026-12-06 — Member 2 Neo4j configuration precedence corrected.** `NEO4J_*` process variables now explicitly override configuration; `.env` values using either supported naming convention take the next priority; generic process names are fallback-only, and Windows `USERNAME` is never accepted as the database username. Sixteen mocked client tests pass. A production `Neo4jReadOnlyClient.verify_connectivity()` check succeeded with the shared `.env`; it executed no Cypher.
+
+- **2026-12-06 — Member 2 offline graph-retrieval QA evaluation added.** Added a 38-case versioned dataset and an offline evaluator covering all 37 templates plus a CSV-verified empty result. It runs Member 1 rule-mode parsing and Member 2 routing against a fixture client, recomputes 14 approved-template facts from M2 CSVs, and confirms all 24 pending templates remain non-executing. Current offline results are 38/38 cases passed with 100% intent, metric, entity, template, parameter, status, and scored-gold accuracy. This is not live Neo4j validation; Aura remains unverified.
+
+- **2026-12-06 — Member 2 retrieval engine hardening completed locally.** `src/retrieval_engine.py` now returns stable `invalid_parse` outcomes for non-mapping or incomplete ready payloads and a non-executing `integration_error` for a future registry parameter without an entity mapping. `tests/test_retrieval_engine.py` now covers real rule-mode Member 1 payloads, all 37 template parameter mappings, malformed payloads, unmapped test-only template parameters, and explicit configuration/authentication/connection/query errors. Thirteen engine, 13 registry, and 14 client mocked tests pass; no Aura or graph query was executed.
+
+- **2026-12-06 — Member 2 retrieval engine implemented locally.** Added `src/retrieval_engine.py` and mocked `tests/test_retrieval_engine.py`. The engine accepts Member 1's `parse()` payload, passes only declared canonical IDs/years to approved templates, returns structured success/empty/error/routing results, and never accepts arbitrary Cypher. Nine focused engine tests, 13 template tests, and 14 client tests pass. No Aura connection or database query was executed.
+
+- **2026-12-06 — Member 2 read-only Neo4j client implemented locally.** Added `src/neo4j_client.py` with lazy driver lifecycle, local `milestone3/.env` loading, approved-template-only managed read transactions, serialisable results, and sanitised error types. Added mocked `tests/test_neo4j_client.py`; focused client and registry tests pass without a graph connection. Aura remains unverified and no database query was executed.
+
+- **2026-12-06 — Member 2 registry correction pass.** Refined pending pit-stop averaging to prevent multiplication from duplicate Result rows, added strict unexpected-parameter, type, value, and range validation, and expanded focused tests. CSV inspection found 71 duplicate `(raceId, driverId, constructorId)` Result groups, so constructor points/wins/podium templates are now pending rather than approved. The focused 13 registry tests and `py_compile` pass. A broader M3 test discovery run has one unrelated Windows temporary-file permission error in `test_settings_prefers_process_env_and_reads_ignored_file`; all other 21 tests pass. No Aura connection or Cypher execution occurred.
+
+- **2026-12-06 — Member 2 template registry implemented locally.** Added 37 deterministic parameterised read-only Cypher contracts in `src/cypher_templates.py`, preserving Member 1's exact ten graph intent labels and metric names. Added nine focused static tests in `tests/test_templates.py` for coverage, lookup, missing parameters, approval gating, read-only invariants, and result metadata. No Aura connection or graph mutation was attempted. Pending templates must not execute until the documented team decisions are approved.
 
 - **2026-12-04 — shared README corrected locally.** Restored app setup and
   component-check instructions, linked the handoff and Member 1 contract, and

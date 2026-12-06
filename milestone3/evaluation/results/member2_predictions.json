@@ -1,0 +1,1063 @@
+{
+  "case_count": 5,
+  "correct_count": 4,
+  "accuracy": 0.8,
+  "false_positive_cases": [
+    {
+      "driver_id": 579,
+      "race_id": 803,
+      "probability": 0.6077558314821375
+    }
+  ],
+  "cases": [
+    {
+      "driver_id": 642,
+      "race_id": 833,
+      "probability": 0.37712732110213887,
+      "threshold": 0.29,
+      "predicted_label": "Podium Finish",
+      "actual_podium": 1,
+      "actual_outcome": {
+        "is_podium": 1,
+        "position_order": 1,
+        "points": 9.0
+      },
+      "correct": true,
+      "shap_additivity_verified": true,
+      "local_explanation": {
+        "space": "positive-class raw score (log-odds)",
+        "base_value": -3.290474451390946,
+        "raw_score": -0.5017592779721387,
+        "reconstructed_probability": 0.37712732110213837,
+        "model_probability": 0.37712732110213887,
+        "additivity_error": 1.9984014443252818e-15,
+        "probability_error": 4.996003610813204e-16,
+        "additivity_verified": true,
+        "feature_contributions": [
+          {
+            "feature": "grid",
+            "feature_value": 1.0,
+            "shap_value": 1.3801555665713037,
+            "global_mean_abs_shap": 0.5057751815796248
+          },
+          {
+            "feature": "qual_position_imputed",
+            "feature_value": 1.0,
+            "shap_value": 1.4928630056270726,
+            "global_mean_abs_shap": 0.49415516222904715
+          },
+          {
+            "feature": "grid_penalty",
+            "feature_value": 0.0,
+            "shap_value": 0.0003255019596166244,
+            "global_mean_abs_shap": 0.0022842888074087104
+          },
+          {
+            "feature": "qual_missing",
+            "feature_value": 1.0,
+            "shap_value": 0.00597408915013706,
+            "global_mean_abs_shap": 0.06637923552319898
+          },
+          {
+            "feature": "is_front_row",
+            "feature_value": 1.0,
+            "shap_value": 0.4116972738329449,
+            "global_mean_abs_shap": 0.0712694715953815
+          },
+          {
+            "feature": "driver_age",
+            "feature_value": 43.53456536618754,
+            "shap_value": 0.08178298195850474,
+            "global_mean_abs_shap": 0.03748279656638499
+          },
+          {
+            "feature": "driver_season_pts_before",
+            "feature_value": 0.0,
+            "shap_value": -0.0372055467301818,
+            "global_mean_abs_shap": 0.11287292829492687
+          },
+          {
+            "feature": "driver_season_podiums_before",
+            "feature_value": 0.0,
+            "shap_value": -0.010170694237181886,
+            "global_mean_abs_shap": 0.07136911203591574
+          },
+          {
+            "feature": "driver_season_races_before",
+            "feature_value": 0.0,
+            "shap_value": 0.03815170015212435,
+            "global_mean_abs_shap": 0.027761427335760078
+          },
+          {
+            "feature": "constructor_season_pts_before",
+            "feature_value": 0.0,
+            "shap_value": -0.015255011334250234,
+            "global_mean_abs_shap": 0.05662399202937625
+          },
+          {
+            "feature": "constructor_season_races_before",
+            "feature_value": 0.0,
+            "shap_value": 0.045442243297658676,
+            "global_mean_abs_shap": 0.04328960231488164
+          },
+          {
+            "feature": "driver_form_podiums_last5",
+            "feature_value": 0.0,
+            "shap_value": -0.21533666068832039,
+            "global_mean_abs_shap": 0.36079639040885314
+          },
+          {
+            "feature": "constructor_form_podiums_last10",
+            "feature_value": 0.0,
+            "shap_value": -0.4194938940119158,
+            "global_mean_abs_shap": 0.5832820804231857
+          },
+          {
+            "feature": "driver_career_starts",
+            "feature_value": 0.0,
+            "shap_value": 0.03182909778470821,
+            "global_mean_abs_shap": 0.080597373111625
+          },
+          {
+            "feature": "is_home_race",
+            "feature_value": 0.0,
+            "shap_value": -0.0020444799134158435,
+            "global_mean_abs_shap": 0.0007444346203796398
+          }
+        ],
+        "top_positive_contributors": [
+          {
+            "feature": "qual_position_imputed",
+            "feature_value": 1.0,
+            "shap_value": 1.4928630056270726,
+            "global_mean_abs_shap": 0.49415516222904715
+          },
+          {
+            "feature": "grid",
+            "feature_value": 1.0,
+            "shap_value": 1.3801555665713037,
+            "global_mean_abs_shap": 0.5057751815796248
+          },
+          {
+            "feature": "is_front_row",
+            "feature_value": 1.0,
+            "shap_value": 0.4116972738329449,
+            "global_mean_abs_shap": 0.0712694715953815
+          },
+          {
+            "feature": "driver_age",
+            "feature_value": 43.53456536618754,
+            "shap_value": 0.08178298195850474,
+            "global_mean_abs_shap": 0.03748279656638499
+          },
+          {
+            "feature": "constructor_season_races_before",
+            "feature_value": 0.0,
+            "shap_value": 0.045442243297658676,
+            "global_mean_abs_shap": 0.04328960231488164
+          }
+        ],
+        "top_negative_contributors": [
+          {
+            "feature": "constructor_form_podiums_last10",
+            "feature_value": 0.0,
+            "shap_value": -0.4194938940119158,
+            "global_mean_abs_shap": 0.5832820804231857
+          },
+          {
+            "feature": "driver_form_podiums_last5",
+            "feature_value": 0.0,
+            "shap_value": -0.21533666068832039,
+            "global_mean_abs_shap": 0.36079639040885314
+          },
+          {
+            "feature": "driver_season_pts_before",
+            "feature_value": 0.0,
+            "shap_value": -0.0372055467301818,
+            "global_mean_abs_shap": 0.11287292829492687
+          },
+          {
+            "feature": "constructor_season_pts_before",
+            "feature_value": 0.0,
+            "shap_value": -0.015255011334250234,
+            "global_mean_abs_shap": 0.05662399202937625
+          },
+          {
+            "feature": "driver_season_podiums_before",
+            "feature_value": 0.0,
+            "shap_value": -0.010170694237181886,
+            "global_mean_abs_shap": 0.07136911203591574
+          }
+        ],
+        "interpretation": "Signed contributions add to the base log-odds to give the model's raw score. Positive values raise the score and negative values lower it. Applying the sigmoid to the total gives the predicted probability. Individual contributions are in log-odds units. They describe model reliance and are not causal effects."
+      }
+    },
+    {
+      "driver_id": 744,
+      "race_id": 821,
+      "probability": 0.17395129158492698,
+      "threshold": 0.29,
+      "predicted_label": "No Podium Finish",
+      "actual_podium": 0,
+      "actual_outcome": {
+        "is_podium": 0,
+        "position_order": 9,
+        "points": 0.0
+      },
+      "correct": true,
+      "shap_additivity_verified": true,
+      "local_explanation": {
+        "space": "positive-class raw score (log-odds)",
+        "base_value": -3.290474451390946,
+        "raw_score": -1.55787841420199,
+        "reconstructed_probability": 0.1739512915849272,
+        "model_probability": 0.17395129158492698,
+        "additivity_error": -1.5543122344752192e-15,
+        "probability_error": -2.220446049250313e-16,
+        "additivity_verified": true,
+        "feature_contributions": [
+          {
+            "feature": "grid",
+            "feature_value": 5.0,
+            "shap_value": 0.8201658086246917,
+            "global_mean_abs_shap": 0.5057751815796248
+          },
+          {
+            "feature": "qual_position_imputed",
+            "feature_value": 5.0,
+            "shap_value": 1.3883769698059554,
+            "global_mean_abs_shap": 0.49415516222904715
+          },
+          {
+            "feature": "grid_penalty",
+            "feature_value": 0.0,
+            "shap_value": 0.0003255019596166244,
+            "global_mean_abs_shap": 0.0022842888074087104
+          },
+          {
+            "feature": "qual_missing",
+            "feature_value": 1.0,
+            "shap_value": 0.0653656846844579,
+            "global_mean_abs_shap": 0.06637923552319898
+          },
+          {
+            "feature": "is_front_row",
+            "feature_value": 0.0,
+            "shap_value": -0.020524202567651244,
+            "global_mean_abs_shap": 0.0712694715953815
+          },
+          {
+            "feature": "driver_age",
+            "feature_value": 34.620123203285424,
+            "shap_value": 0.009056755659926422,
+            "global_mean_abs_shap": 0.03748279656638499
+          },
+          {
+            "feature": "driver_season_pts_before",
+            "feature_value": 0.0,
+            "shap_value": -0.023791302968081587,
+            "global_mean_abs_shap": 0.11287292829492687
+          },
+          {
+            "feature": "driver_season_podiums_before",
+            "feature_value": 0.0,
+            "shap_value": -0.012851997984556543,
+            "global_mean_abs_shap": 0.07136911203591574
+          },
+          {
+            "feature": "driver_season_races_before",
+            "feature_value": 0.0,
+            "shap_value": 0.037222816359773474,
+            "global_mean_abs_shap": 0.027761427335760078
+          },
+          {
+            "feature": "constructor_season_pts_before",
+            "feature_value": 0.0,
+            "shap_value": 0.0015448337580171029,
+            "global_mean_abs_shap": 0.05662399202937625
+          },
+          {
+            "feature": "constructor_season_races_before",
+            "feature_value": 0.0,
+            "shap_value": 0.054002399691515476,
+            "global_mean_abs_shap": 0.04328960231488164
+          },
+          {
+            "feature": "driver_form_podiums_last5",
+            "feature_value": 0.0,
+            "shap_value": -0.22931024125877972,
+            "global_mean_abs_shap": 0.36079639040885314
+          },
+          {
+            "feature": "constructor_form_podiums_last10",
+            "feature_value": 0.0,
+            "shap_value": -0.41903289569971014,
+            "global_mean_abs_shap": 0.5832820804231857
+          },
+          {
+            "feature": "driver_career_starts",
+            "feature_value": 0.0,
+            "shap_value": 0.05807336917170381,
+            "global_mean_abs_shap": 0.080597373111625
+          },
+          {
+            "feature": "is_home_race",
+            "feature_value": 1.0,
+            "shap_value": 0.003972537952078224,
+            "global_mean_abs_shap": 0.0007444346203796398
+          }
+        ],
+        "top_positive_contributors": [
+          {
+            "feature": "qual_position_imputed",
+            "feature_value": 5.0,
+            "shap_value": 1.3883769698059554,
+            "global_mean_abs_shap": 0.49415516222904715
+          },
+          {
+            "feature": "grid",
+            "feature_value": 5.0,
+            "shap_value": 0.8201658086246917,
+            "global_mean_abs_shap": 0.5057751815796248
+          },
+          {
+            "feature": "qual_missing",
+            "feature_value": 1.0,
+            "shap_value": 0.0653656846844579,
+            "global_mean_abs_shap": 0.06637923552319898
+          },
+          {
+            "feature": "driver_career_starts",
+            "feature_value": 0.0,
+            "shap_value": 0.05807336917170381,
+            "global_mean_abs_shap": 0.080597373111625
+          },
+          {
+            "feature": "constructor_season_races_before",
+            "feature_value": 0.0,
+            "shap_value": 0.054002399691515476,
+            "global_mean_abs_shap": 0.04328960231488164
+          }
+        ],
+        "top_negative_contributors": [
+          {
+            "feature": "constructor_form_podiums_last10",
+            "feature_value": 0.0,
+            "shap_value": -0.41903289569971014,
+            "global_mean_abs_shap": 0.5832820804231857
+          },
+          {
+            "feature": "driver_form_podiums_last5",
+            "feature_value": 0.0,
+            "shap_value": -0.22931024125877972,
+            "global_mean_abs_shap": 0.36079639040885314
+          },
+          {
+            "feature": "driver_season_pts_before",
+            "feature_value": 0.0,
+            "shap_value": -0.023791302968081587,
+            "global_mean_abs_shap": 0.11287292829492687
+          },
+          {
+            "feature": "is_front_row",
+            "feature_value": 0.0,
+            "shap_value": -0.020524202567651244,
+            "global_mean_abs_shap": 0.0712694715953815
+          },
+          {
+            "feature": "driver_season_podiums_before",
+            "feature_value": 0.0,
+            "shap_value": -0.012851997984556543,
+            "global_mean_abs_shap": 0.07136911203591574
+          }
+        ],
+        "interpretation": "Signed contributions add to the base log-odds to give the model's raw score. Positive values raise the score and negative values lower it. Applying the sigmoid to the total gives the predicted probability. Individual contributions are in log-odds units. They describe model reliance and are not causal effects."
+      }
+    },
+    {
+      "driver_id": 625,
+      "race_id": 812,
+      "probability": 0.007255769876341424,
+      "threshold": 0.29,
+      "predicted_label": "No Podium Finish",
+      "actual_podium": 0,
+      "actual_outcome": {
+        "is_podium": 0,
+        "position_order": 19,
+        "points": 0.0
+      },
+      "correct": true,
+      "shap_additivity_verified": true,
+      "local_explanation": {
+        "space": "positive-class raw score (log-odds)",
+        "base_value": -3.290474451390946,
+        "raw_score": -4.9186760606185596,
+        "reconstructed_probability": 0.007255769876341405,
+        "model_probability": 0.007255769876341424,
+        "additivity_error": 2.6645352591003757e-15,
+        "probability_error": 1.9081958235744878e-17,
+        "additivity_verified": true,
+        "feature_contributions": [
+          {
+            "feature": "grid",
+            "feature_value": 15.0,
+            "shap_value": -0.4675491340977254,
+            "global_mean_abs_shap": 0.5057751815796248
+          },
+          {
+            "feature": "qual_position_imputed",
+            "feature_value": 15.0,
+            "shap_value": -0.44668466406215646,
+            "global_mean_abs_shap": 0.49415516222904715
+          },
+          {
+            "feature": "grid_penalty",
+            "feature_value": 0.0,
+            "shap_value": 0.00180246265750724,
+            "global_mean_abs_shap": 0.0022842888074087104
+          },
+          {
+            "feature": "qual_missing",
+            "feature_value": 1.0,
+            "shap_value": 0.02491019119328126,
+            "global_mean_abs_shap": 0.06637923552319898
+          },
+          {
+            "feature": "is_front_row",
+            "feature_value": 0.0,
+            "shap_value": -0.017637183833757036,
+            "global_mean_abs_shap": 0.0712694715953815
+          },
+          {
+            "feature": "driver_age",
+            "feature_value": 39.34839151266256,
+            "shap_value": 0.0015007930570694094,
+            "global_mean_abs_shap": 0.03748279656638499
+          },
+          {
+            "feature": "driver_season_pts_before",
+            "feature_value": 0.0,
+            "shap_value": -0.028515837116215085,
+            "global_mean_abs_shap": 0.11287292829492687
+          },
+          {
+            "feature": "driver_season_podiums_before",
+            "feature_value": 0.0,
+            "shap_value": -0.021102682576677537,
+            "global_mean_abs_shap": 0.07136911203591574
+          },
+          {
+            "feature": "driver_season_races_before",
+            "feature_value": 0.0,
+            "shap_value": 0.005955901211872195,
+            "global_mean_abs_shap": 0.027761427335760078
+          },
+          {
+            "feature": "constructor_season_pts_before",
+            "feature_value": 0.0,
+            "shap_value": -0.02118392960424537,
+            "global_mean_abs_shap": 0.05662399202937625
+          },
+          {
+            "feature": "constructor_season_races_before",
+            "feature_value": 0.0,
+            "shap_value": 0.06375867499417,
+            "global_mean_abs_shap": 0.04328960231488164
+          },
+          {
+            "feature": "driver_form_podiums_last5",
+            "feature_value": 0.0,
+            "shap_value": -0.22389785589372124,
+            "global_mean_abs_shap": 0.36079639040885314
+          },
+          {
+            "feature": "constructor_form_podiums_last10",
+            "feature_value": 0.0,
+            "shap_value": -0.4706228148019716,
+            "global_mean_abs_shap": 0.5832820804231857
+          },
+          {
+            "feature": "driver_career_starts",
+            "feature_value": 1.0,
+            "shap_value": -0.043886526177819574,
+            "global_mean_abs_shap": 0.080597373111625
+          },
+          {
+            "feature": "is_home_race",
+            "feature_value": 1.0,
+            "shap_value": 0.014950995822772945,
+            "global_mean_abs_shap": 0.0007444346203796398
+          }
+        ],
+        "top_positive_contributors": [
+          {
+            "feature": "constructor_season_races_before",
+            "feature_value": 0.0,
+            "shap_value": 0.06375867499417,
+            "global_mean_abs_shap": 0.04328960231488164
+          },
+          {
+            "feature": "qual_missing",
+            "feature_value": 1.0,
+            "shap_value": 0.02491019119328126,
+            "global_mean_abs_shap": 0.06637923552319898
+          },
+          {
+            "feature": "is_home_race",
+            "feature_value": 1.0,
+            "shap_value": 0.014950995822772945,
+            "global_mean_abs_shap": 0.0007444346203796398
+          },
+          {
+            "feature": "driver_season_races_before",
+            "feature_value": 0.0,
+            "shap_value": 0.005955901211872195,
+            "global_mean_abs_shap": 0.027761427335760078
+          },
+          {
+            "feature": "grid_penalty",
+            "feature_value": 0.0,
+            "shap_value": 0.00180246265750724,
+            "global_mean_abs_shap": 0.0022842888074087104
+          }
+        ],
+        "top_negative_contributors": [
+          {
+            "feature": "constructor_form_podiums_last10",
+            "feature_value": 0.0,
+            "shap_value": -0.4706228148019716,
+            "global_mean_abs_shap": 0.5832820804231857
+          },
+          {
+            "feature": "grid",
+            "feature_value": 15.0,
+            "shap_value": -0.4675491340977254,
+            "global_mean_abs_shap": 0.5057751815796248
+          },
+          {
+            "feature": "qual_position_imputed",
+            "feature_value": 15.0,
+            "shap_value": -0.44668466406215646,
+            "global_mean_abs_shap": 0.49415516222904715
+          },
+          {
+            "feature": "driver_form_podiums_last5",
+            "feature_value": 0.0,
+            "shap_value": -0.22389785589372124,
+            "global_mean_abs_shap": 0.36079639040885314
+          },
+          {
+            "feature": "driver_career_starts",
+            "feature_value": 1.0,
+            "shap_value": -0.043886526177819574,
+            "global_mean_abs_shap": 0.080597373111625
+          }
+        ],
+        "interpretation": "Signed contributions add to the base log-odds to give the model's raw score. Positive values raise the score and negative values lower it. Applying the sigmoid to the total gives the predicted probability. Individual contributions are in log-odds units. They describe model reliance and are not causal effects."
+      }
+    },
+    {
+      "driver_id": 579,
+      "race_id": 803,
+      "probability": 0.6077558314821375,
+      "threshold": 0.29,
+      "predicted_label": "Podium Finish",
+      "actual_podium": 0,
+      "actual_outcome": {
+        "is_podium": 0,
+        "position_order": 4,
+        "points": 3.14
+      },
+      "correct": false,
+      "shap_additivity_verified": true,
+      "local_explanation": {
+        "space": "positive-class raw score (log-odds)",
+        "base_value": -3.290474451390946,
+        "raw_score": 0.4378886835950759,
+        "reconstructed_probability": 0.6077558314821369,
+        "model_probability": 0.6077558314821375,
+        "additivity_error": 2.831068712794149e-15,
+        "probability_error": 6.661338147750939e-16,
+        "additivity_verified": true,
+        "feature_contributions": [
+          {
+            "feature": "grid",
+            "feature_value": 1.0,
+            "shap_value": 0.9459118441264857,
+            "global_mean_abs_shap": 0.5057751815796248
+          },
+          {
+            "feature": "qual_position_imputed",
+            "feature_value": 1.0,
+            "shap_value": 0.7373855753703829,
+            "global_mean_abs_shap": 0.49415516222904715
+          },
+          {
+            "feature": "grid_penalty",
+            "feature_value": 0.0,
+            "shap_value": 0.0001732748355784078,
+            "global_mean_abs_shap": 0.0022842888074087104
+          },
+          {
+            "feature": "qual_missing",
+            "feature_value": 1.0,
+            "shap_value": -0.030338918089610367,
+            "global_mean_abs_shap": 0.06637923552319898
+          },
+          {
+            "feature": "is_front_row",
+            "feature_value": 1.0,
+            "shap_value": 0.3980486147018535,
+            "global_mean_abs_shap": 0.0712694715953815
+          },
+          {
+            "feature": "driver_age",
+            "feature_value": 43.063655030800824,
+            "shap_value": 0.024527745252252747,
+            "global_mean_abs_shap": 0.03748279656638499
+          },
+          {
+            "feature": "driver_season_pts_before",
+            "feature_value": 25.0,
+            "shap_value": 0.02238393558572976,
+            "global_mean_abs_shap": 0.11287292829492687
+          },
+          {
+            "feature": "driver_season_podiums_before",
+            "feature_value": 3.0,
+            "shap_value": 0.09027329312563542,
+            "global_mean_abs_shap": 0.07136911203591574
+          },
+          {
+            "feature": "driver_season_races_before",
+            "feature_value": 3.0,
+            "shap_value": 0.03210848979364311,
+            "global_mean_abs_shap": 0.027761427335760078
+          },
+          {
+            "feature": "constructor_season_pts_before",
+            "feature_value": 15.0,
+            "shap_value": 0.010870117413300988,
+            "global_mean_abs_shap": 0.05662399202937625
+          },
+          {
+            "feature": "constructor_season_races_before",
+            "feature_value": 1.0,
+            "shap_value": 0.0404948657301666,
+            "global_mean_abs_shap": 0.04328960231488164
+          },
+          {
+            "feature": "driver_form_podiums_last5",
+            "feature_value": 0.8,
+            "shap_value": 0.7907363020654165,
+            "global_mean_abs_shap": 0.36079639040885314
+          },
+          {
+            "feature": "constructor_form_podiums_last10",
+            "feature_value": 0.6666666666666666,
+            "shap_value": 0.7618776914976633,
+            "global_mean_abs_shap": 0.5832820804231857
+          },
+          {
+            "feature": "driver_career_starts",
+            "feature_value": 24.0,
+            "shap_value": -0.09515207556183684,
+            "global_mean_abs_shap": 0.080597373111625
+          },
+          {
+            "feature": "is_home_race",
+            "feature_value": 0.0,
+            "shap_value": -0.0009376208606418825,
+            "global_mean_abs_shap": 0.0007444346203796398
+          }
+        ],
+        "top_positive_contributors": [
+          {
+            "feature": "grid",
+            "feature_value": 1.0,
+            "shap_value": 0.9459118441264857,
+            "global_mean_abs_shap": 0.5057751815796248
+          },
+          {
+            "feature": "driver_form_podiums_last5",
+            "feature_value": 0.8,
+            "shap_value": 0.7907363020654165,
+            "global_mean_abs_shap": 0.36079639040885314
+          },
+          {
+            "feature": "constructor_form_podiums_last10",
+            "feature_value": 0.6666666666666666,
+            "shap_value": 0.7618776914976633,
+            "global_mean_abs_shap": 0.5832820804231857
+          },
+          {
+            "feature": "qual_position_imputed",
+            "feature_value": 1.0,
+            "shap_value": 0.7373855753703829,
+            "global_mean_abs_shap": 0.49415516222904715
+          },
+          {
+            "feature": "is_front_row",
+            "feature_value": 1.0,
+            "shap_value": 0.3980486147018535,
+            "global_mean_abs_shap": 0.0712694715953815
+          }
+        ],
+        "top_negative_contributors": [
+          {
+            "feature": "driver_career_starts",
+            "feature_value": 24.0,
+            "shap_value": -0.09515207556183684,
+            "global_mean_abs_shap": 0.080597373111625
+          },
+          {
+            "feature": "qual_missing",
+            "feature_value": 1.0,
+            "shap_value": -0.030338918089610367,
+            "global_mean_abs_shap": 0.06637923552319898
+          },
+          {
+            "feature": "is_home_race",
+            "feature_value": 0.0,
+            "shap_value": -0.0009376208606418825,
+            "global_mean_abs_shap": 0.0007444346203796398
+          }
+        ],
+        "interpretation": "Signed contributions add to the base log-odds to give the model's raw score. Positive values raise the score and negative values lower it. Applying the sigmoid to the total gives the predicted probability. Individual contributions are in log-odds units. They describe model reliance and are not causal effects."
+      }
+    },
+    {
+      "driver_id": 304,
+      "race_id": 683,
+      "probability": 0.37876346760127694,
+      "threshold": 0.29,
+      "predicted_label": "Podium Finish",
+      "actual_podium": 1,
+      "actual_outcome": {
+        "is_podium": 1,
+        "position_order": 2,
+        "points": 6.0
+      },
+      "correct": true,
+      "shap_additivity_verified": true,
+      "local_explanation": {
+        "space": "positive-class raw score (log-odds)",
+        "base_value": -3.290474451390946,
+        "raw_score": -0.4947999847298495,
+        "reconstructed_probability": 0.37876346760127666,
+        "model_probability": 0.37876346760127694,
+        "additivity_error": 1.4988010832439613e-15,
+        "probability_error": 2.7755575615628914e-16,
+        "additivity_verified": true,
+        "feature_contributions": [
+          {
+            "feature": "grid",
+            "feature_value": 6.0,
+            "shap_value": 0.36433812026537626,
+            "global_mean_abs_shap": 0.5057751815796248
+          },
+          {
+            "feature": "qual_position_imputed",
+            "feature_value": 6.0,
+            "shap_value": 0.5064620392114568,
+            "global_mean_abs_shap": 0.49415516222904715
+          },
+          {
+            "feature": "grid_penalty",
+            "feature_value": 0.0,
+            "shap_value": 0.0001732748355784078,
+            "global_mean_abs_shap": 0.0022842888074087104
+          },
+          {
+            "feature": "qual_missing",
+            "feature_value": 1.0,
+            "shap_value": 0.04421375149105364,
+            "global_mean_abs_shap": 0.06637923552319898
+          },
+          {
+            "feature": "is_front_row",
+            "feature_value": 0.0,
+            "shap_value": -0.039779450568504106,
+            "global_mean_abs_shap": 0.0712694715953815
+          },
+          {
+            "feature": "driver_age",
+            "feature_value": 31.0362765229295,
+            "shap_value": 0.02477844195955447,
+            "global_mean_abs_shap": 0.03748279656638499
+          },
+          {
+            "feature": "driver_season_pts_before",
+            "feature_value": 16.0,
+            "shap_value": 0.07085048854184277,
+            "global_mean_abs_shap": 0.11287292829492687
+          },
+          {
+            "feature": "driver_season_podiums_before",
+            "feature_value": 2.0,
+            "shap_value": 0.08380617803208182,
+            "global_mean_abs_shap": 0.07136911203591574
+          },
+          {
+            "feature": "driver_season_races_before",
+            "feature_value": 4.0,
+            "shap_value": 0.024583652502852382,
+            "global_mean_abs_shap": 0.027761427335760078
+          },
+          {
+            "feature": "constructor_season_pts_before",
+            "feature_value": 23.0,
+            "shap_value": 0.044036521580694446,
+            "global_mean_abs_shap": 0.05662399202937625
+          },
+          {
+            "feature": "constructor_season_races_before",
+            "feature_value": 4.0,
+            "shap_value": 0.006826652614643086,
+            "global_mean_abs_shap": 0.04328960231488164
+          },
+          {
+            "feature": "driver_form_podiums_last5",
+            "feature_value": 0.6,
+            "shap_value": 0.8330155277138076,
+            "global_mean_abs_shap": 0.36079639040885314
+          },
+          {
+            "feature": "constructor_form_podiums_last10",
+            "feature_value": 0.5,
+            "shap_value": 0.8554262107572145,
+            "global_mean_abs_shap": 0.5832820804231857
+          },
+          {
+            "feature": "driver_career_starts",
+            "feature_value": 19.0,
+            "shap_value": -0.0226144746631827,
+            "global_mean_abs_shap": 0.080597373111625
+          },
+          {
+            "feature": "is_home_race",
+            "feature_value": 0.0,
+            "shap_value": -0.00044246761337406724,
+            "global_mean_abs_shap": 0.0007444346203796398
+          }
+        ],
+        "top_positive_contributors": [
+          {
+            "feature": "constructor_form_podiums_last10",
+            "feature_value": 0.5,
+            "shap_value": 0.8554262107572145,
+            "global_mean_abs_shap": 0.5832820804231857
+          },
+          {
+            "feature": "driver_form_podiums_last5",
+            "feature_value": 0.6,
+            "shap_value": 0.8330155277138076,
+            "global_mean_abs_shap": 0.36079639040885314
+          },
+          {
+            "feature": "qual_position_imputed",
+            "feature_value": 6.0,
+            "shap_value": 0.5064620392114568,
+            "global_mean_abs_shap": 0.49415516222904715
+          },
+          {
+            "feature": "grid",
+            "feature_value": 6.0,
+            "shap_value": 0.36433812026537626,
+            "global_mean_abs_shap": 0.5057751815796248
+          },
+          {
+            "feature": "driver_season_podiums_before",
+            "feature_value": 2.0,
+            "shap_value": 0.08380617803208182,
+            "global_mean_abs_shap": 0.07136911203591574
+          }
+        ],
+        "top_negative_contributors": [
+          {
+            "feature": "is_front_row",
+            "feature_value": 0.0,
+            "shap_value": -0.039779450568504106,
+            "global_mean_abs_shap": 0.0712694715953815
+          },
+          {
+            "feature": "driver_career_starts",
+            "feature_value": 19.0,
+            "shap_value": -0.0226144746631827,
+            "global_mean_abs_shap": 0.080597373111625
+          },
+          {
+            "feature": "is_home_race",
+            "feature_value": 0.0,
+            "shap_value": -0.00044246761337406724,
+            "global_mean_abs_shap": 0.0007444346203796398
+          }
+        ],
+        "interpretation": "Signed contributions add to the base log-odds to give the model's raw score. Positive values raise the score and negative values lower it. Applying the sigmoid to the total gives the predicted probability. Individual contributions are in log-odds units. They describe model reliance and are not causal effects."
+      }
+    }
+  ],
+  "limitation": "This five-case smoke evaluation is not an estimate of model generalization.",
+  "manual_verification": {
+    "probability": 0.7881342859195637,
+    "expected_probability_rounded": 0.7881,
+    "predicted_label": "Podium Finish",
+    "threshold": 0.29,
+    "local_explanation": {
+      "space": "positive-class raw score (log-odds)",
+      "base_value": -3.290474451390946,
+      "raw_score": 1.3137158391173427,
+      "reconstructed_probability": 0.7881342859195632,
+      "model_probability": 0.7881342859195637,
+      "additivity_error": 2.886579864025407e-15,
+      "probability_error": 4.440892098500626e-16,
+      "additivity_verified": true,
+      "feature_contributions": [
+        {
+          "feature": "grid",
+          "feature_value": 1.0,
+          "shap_value": 0.9494399387396099,
+          "global_mean_abs_shap": 0.5057751815796248
+        },
+        {
+          "feature": "qual_position_imputed",
+          "feature_value": 1.0,
+          "shap_value": 0.7534466623349552,
+          "global_mean_abs_shap": 0.49415516222904715
+        },
+        {
+          "feature": "grid_penalty",
+          "feature_value": 0.0,
+          "shap_value": 0.0001754391237121391,
+          "global_mean_abs_shap": 0.0022842888074087104
+        },
+        {
+          "feature": "qual_missing",
+          "feature_value": 0.0,
+          "shap_value": 0.051144733486678466,
+          "global_mean_abs_shap": 0.06637923552319898
+        },
+        {
+          "feature": "is_front_row",
+          "feature_value": 1.0,
+          "shap_value": 0.4628846030807502,
+          "global_mean_abs_shap": 0.0712694715953815
+        },
+        {
+          "feature": "driver_age",
+          "feature_value": 25.5,
+          "shap_value": 0.018505159789611918,
+          "global_mean_abs_shap": 0.03748279656638499
+        },
+        {
+          "feature": "driver_season_pts_before",
+          "feature_value": 125.0,
+          "shap_value": 0.3007542472410809,
+          "global_mean_abs_shap": 0.11287292829492687
+        },
+        {
+          "feature": "driver_season_podiums_before",
+          "feature_value": 5.0,
+          "shap_value": 0.12298047794656744,
+          "global_mean_abs_shap": 0.07136911203591574
+        },
+        {
+          "feature": "driver_season_races_before",
+          "feature_value": 6.0,
+          "shap_value": -0.002455410643531151,
+          "global_mean_abs_shap": 0.027761427335760078
+        },
+        {
+          "feature": "constructor_season_pts_before",
+          "feature_value": 210.0,
+          "shap_value": 0.12268063331573895,
+          "global_mean_abs_shap": 0.05662399202937625
+        },
+        {
+          "feature": "constructor_season_races_before",
+          "feature_value": 6.0,
+          "shap_value": -0.002904464717428755,
+          "global_mean_abs_shap": 0.04328960231488164
+        },
+        {
+          "feature": "driver_form_podiums_last5",
+          "feature_value": 0.8,
+          "shap_value": 0.8730148500742034,
+          "global_mean_abs_shap": 0.36079639040885314
+        },
+        {
+          "feature": "constructor_form_podiums_last10",
+          "feature_value": 0.8,
+          "shap_value": 0.7596879544227848,
+          "global_mean_abs_shap": 0.5832820804231857
+        },
+        {
+          "feature": "driver_career_starts",
+          "feature_value": 150.0,
+          "shap_value": 0.19538729843088176,
+          "global_mean_abs_shap": 0.080597373111625
+        },
+        {
+          "feature": "is_home_race",
+          "feature_value": 0.0,
+          "shap_value": -0.000551832117330079,
+          "global_mean_abs_shap": 0.0007444346203796398
+        }
+      ],
+      "top_positive_contributors": [
+        {
+          "feature": "grid",
+          "feature_value": 1.0,
+          "shap_value": 0.9494399387396099,
+          "global_mean_abs_shap": 0.5057751815796248
+        },
+        {
+          "feature": "driver_form_podiums_last5",
+          "feature_value": 0.8,
+          "shap_value": 0.8730148500742034,
+          "global_mean_abs_shap": 0.36079639040885314
+        },
+        {
+          "feature": "constructor_form_podiums_last10",
+          "feature_value": 0.8,
+          "shap_value": 0.7596879544227848,
+          "global_mean_abs_shap": 0.5832820804231857
+        },
+        {
+          "feature": "qual_position_imputed",
+          "feature_value": 1.0,
+          "shap_value": 0.7534466623349552,
+          "global_mean_abs_shap": 0.49415516222904715
+        },
+        {
+          "feature": "is_front_row",
+          "feature_value": 1.0,
+          "shap_value": 0.4628846030807502,
+          "global_mean_abs_shap": 0.0712694715953815
+        }
+      ],
+      "top_negative_contributors": [
+        {
+          "feature": "constructor_season_races_before",
+          "feature_value": 6.0,
+          "shap_value": -0.002904464717428755,
+          "global_mean_abs_shap": 0.04328960231488164
+        },
+        {
+          "feature": "driver_season_races_before",
+          "feature_value": 6.0,
+          "shap_value": -0.002455410643531151,
+          "global_mean_abs_shap": 0.027761427335760078
+        },
+        {
+          "feature": "is_home_race",
+          "feature_value": 0.0,
+          "shap_value": -0.000551832117330079,
+          "global_mean_abs_shap": 0.0007444346203796398
+        }
+      ],
+      "interpretation": "Signed contributions add to the base log-odds to give the model's raw score. Positive values raise the score and negative values lower it. Applying the sigmoid to the total gives the predicted probability. Individual contributions are in log-odds units. They describe model reliance and are not causal effects."
+    },
+    "passed": true
+  }
+}

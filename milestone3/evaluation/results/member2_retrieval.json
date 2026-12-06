@@ -1,0 +1,4691 @@
+{
+  "validation_scope": "Complete ordered rows and actual Neo4j columns on the listed bindings. Rule-mode routing is scored offline.",
+  "graph_intent_coverage": {
+    "driver_season_performance": 6,
+    "driver_circuit_performance": 4,
+    "constructor_performance": 4,
+    "head_to_head": 5,
+    "race_results": 4,
+    "circuit_facts": 4,
+    "qualifying_performance": 6,
+    "grid_position_gains": 4,
+    "pit_stops_strategy": 6,
+    "season_and_history": 4
+  },
+  "routing": {
+    "total": 50,
+    "passed": 50,
+    "accuracy_percent": 100.0,
+    "failure_categories": {},
+    "failed_ids": [],
+    "accuracy_by_check": {
+      "intent": 100.0,
+      "metric": 100.0,
+      "entities": 100.0,
+      "template": 100.0,
+      "parameters": 100.0,
+      "status": 100.0
+    }
+  },
+  "csv_fixture_failures": [],
+  "routing_cases": [
+    {
+      "id": "driver_season_points",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "driver_season_performance",
+      "metric": "points",
+      "entities": {
+        "year": 2021,
+        "driver_id": 1
+      },
+      "failures": []
+    },
+    {
+      "id": "driver_season_wins",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "driver_season_performance",
+      "metric": "wins",
+      "entities": {
+        "year": 2021,
+        "driver_id": 1
+      },
+      "failures": []
+    },
+    {
+      "id": "driver_season_podiums",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "driver_season_performance",
+      "metric": "podiums",
+      "entities": {
+        "year": 2021,
+        "driver_id": 1
+      },
+      "failures": []
+    },
+    {
+      "id": "driver_season_average_finish",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "driver_season_performance",
+      "metric": "average_finish",
+      "entities": {
+        "year": 2021,
+        "driver_id": 1
+      },
+      "failures": []
+    },
+    {
+      "id": "driver_circuit_wins",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "driver_circuit_performance",
+      "metric": "wins",
+      "entities": {
+        "driver_id": 1,
+        "circuit_id": 14
+      },
+      "failures": []
+    },
+    {
+      "id": "driver_circuit_podiums",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "driver_circuit_performance",
+      "metric": "podiums",
+      "entities": {
+        "driver_id": 1,
+        "circuit_id": 14
+      },
+      "failures": []
+    },
+    {
+      "id": "driver_circuit_average_finish",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "driver_circuit_performance",
+      "metric": "average_finish",
+      "entities": {
+        "driver_id": 1,
+        "circuit_id": 14
+      },
+      "failures": []
+    },
+    {
+      "id": "driver_circuit_starts",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "driver_circuit_performance",
+      "metric": "starts",
+      "entities": {
+        "driver_id": 1,
+        "circuit_id": 14
+      },
+      "failures": []
+    },
+    {
+      "id": "constructor_points",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "constructor_performance",
+      "metric": "points",
+      "entities": {
+        "year": 2021,
+        "constructor_id": 6
+      },
+      "failures": []
+    },
+    {
+      "id": "constructor_wins",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "constructor_performance",
+      "metric": "wins",
+      "entities": {
+        "year": 2021,
+        "constructor_id": 6
+      },
+      "failures": []
+    },
+    {
+      "id": "constructor_podiums",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "constructor_performance",
+      "metric": "podiums",
+      "entities": {
+        "year": 2021,
+        "constructor_id": 6
+      },
+      "failures": []
+    },
+    {
+      "id": "constructor_reliability",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "constructor_performance",
+      "metric": "reliability",
+      "entities": {
+        "year": 2021,
+        "constructor_id": 6
+      },
+      "failures": []
+    },
+    {
+      "id": "head_to_head_race_finishes",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "head_to_head",
+      "metric": "race_finishes",
+      "entities": {
+        "year": 2021,
+        "driver_a_id": 1,
+        "driver_b_id": 822
+      },
+      "failures": []
+    },
+    {
+      "id": "head_to_head_qualifying",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "head_to_head",
+      "metric": "qualifying",
+      "entities": {
+        "year": 2021,
+        "driver_a_id": 1,
+        "driver_b_id": 822
+      },
+      "failures": []
+    },
+    {
+      "id": "race_winner",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "race_results",
+      "metric": "winner",
+      "entities": {
+        "year": 2019,
+        "race_id": 1020,
+        "circuit_id": 10
+      },
+      "failures": []
+    },
+    {
+      "id": "race_podium",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "race_results",
+      "metric": "podium",
+      "entities": {
+        "year": 2019,
+        "race_id": 1020,
+        "circuit_id": 10
+      },
+      "failures": []
+    },
+    {
+      "id": "race_top_10",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "race_results",
+      "metric": "top_10",
+      "entities": {
+        "year": 2019,
+        "race_id": 1020,
+        "circuit_id": 10
+      },
+      "failures": []
+    },
+    {
+      "id": "race_classification",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "race_results",
+      "metric": "classification",
+      "entities": {
+        "year": 2019,
+        "race_id": 1020,
+        "circuit_id": 10
+      },
+      "failures": []
+    },
+    {
+      "id": "circuit_location",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "circuit_facts",
+      "metric": "location",
+      "entities": {
+        "year": 2019,
+        "circuit_id": 10,
+        "race_id": 1020
+      },
+      "failures": []
+    },
+    {
+      "id": "circuit_altitude",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "circuit_facts",
+      "metric": "altitude",
+      "entities": {
+        "circuit_id": 13
+      },
+      "failures": []
+    },
+    {
+      "id": "circuit_race_count",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "circuit_facts",
+      "metric": "race_count",
+      "entities": {
+        "year": 2019,
+        "circuit_id": 9,
+        "race_id": 1019
+      },
+      "failures": []
+    },
+    {
+      "id": "circuit_country",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "circuit_facts",
+      "metric": "country",
+      "entities": {
+        "circuit_id": 22
+      },
+      "failures": []
+    },
+    {
+      "id": "qualifying_pole",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "qualifying_performance",
+      "metric": "pole",
+      "entities": {
+        "year": 2019,
+        "race_id": 1020,
+        "circuit_id": 10
+      },
+      "failures": []
+    },
+    {
+      "id": "qualifying_positions",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "qualifying_performance",
+      "metric": "positions",
+      "entities": {
+        "year": 2019,
+        "start_year": 2019,
+        "race_id": 1020,
+        "circuit_id": 10
+      },
+      "failures": []
+    },
+    {
+      "id": "qualifying_q3_appearances",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "qualifying_performance",
+      "metric": "q3_appearances",
+      "entities": {
+        "year": 2021,
+        "driver_id": 1
+      },
+      "failures": []
+    },
+    {
+      "id": "qualifying_q_times",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "qualifying_performance",
+      "metric": "q_times",
+      "entities": {
+        "year": 2019,
+        "race_id": 1020,
+        "circuit_id": 10
+      },
+      "failures": []
+    },
+    {
+      "id": "qualifying_q3_empty",
+      "status": "empty_result",
+      "client_calls": 1,
+      "intent": "qualifying_performance",
+      "metric": "q3_appearances",
+      "entities": {
+        "year": 2021,
+        "driver_id": 34
+      },
+      "failures": []
+    },
+    {
+      "id": "grid_largest_gain",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "grid_position_gains",
+      "metric": "largest_gain",
+      "entities": {
+        "year": 2019,
+        "driver_id": 310,
+        "race_id": 1020,
+        "circuit_id": 10
+      },
+      "failures": []
+    },
+    {
+      "id": "grid_driver_gain",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "grid_position_gains",
+      "metric": "driver_gain",
+      "entities": {
+        "year": 2019,
+        "start_year": 2019,
+        "driver_id": 1,
+        "race_id": 1020,
+        "circuit_id": 10
+      },
+      "failures": []
+    },
+    {
+      "id": "grid_largest_loss",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "grid_position_gains",
+      "metric": "largest_loss",
+      "entities": {
+        "year": 2019,
+        "driver_id": 310,
+        "race_id": 1020,
+        "circuit_id": 10
+      },
+      "failures": []
+    },
+    {
+      "id": "pit_fastest",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "pit_stops_strategy",
+      "metric": "fastest",
+      "entities": {
+        "year": 2019,
+        "race_id": 1020,
+        "circuit_id": 10
+      },
+      "failures": []
+    },
+    {
+      "id": "pit_driver_count",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "pit_stops_strategy",
+      "metric": "driver_count",
+      "entities": {
+        "year": 2019,
+        "driver_id": 1,
+        "race_id": 1020,
+        "circuit_id": 10
+      },
+      "failures": []
+    },
+    {
+      "id": "pit_average_count",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "pit_stops_strategy",
+      "metric": "average_count",
+      "entities": {
+        "year": 2019,
+        "race_id": 1020,
+        "circuit_id": 10
+      },
+      "failures": []
+    },
+    {
+      "id": "pit_driver_stops",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "pit_stops_strategy",
+      "metric": "driver_stops",
+      "entities": {
+        "year": 2019,
+        "driver_id": 1,
+        "race_id": 1020,
+        "circuit_id": 10
+      },
+      "failures": []
+    },
+    {
+      "id": "season_driver_count",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "season_and_history",
+      "metric": "driver_count",
+      "entities": {
+        "year": 2021
+      },
+      "failures": []
+    },
+    {
+      "id": "season_team_count",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "season_and_history",
+      "metric": "team_count",
+      "entities": {
+        "year": 2021
+      },
+      "failures": []
+    },
+    {
+      "id": "season_points_leader",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "season_and_history",
+      "metric": "points_leader",
+      "entities": {
+        "year": 2021
+      },
+      "failures": []
+    },
+    {
+      "id": "season_team_changes",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "season_and_history",
+      "metric": "team_changes",
+      "entities": {
+        "year": 2020,
+        "start_year": 2020,
+        "end_year": 2021
+      },
+      "failures": []
+    },
+    {
+      "id": "scope_weather",
+      "status": "out_of_scope",
+      "client_calls": 0,
+      "intent": "out_of_scope",
+      "metric": null,
+      "entities": {
+        "year": 2021,
+        "driver_id": 1
+      },
+      "failures": []
+    },
+    {
+      "id": "follow_up_season",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "driver_season_performance",
+      "metric": "points",
+      "entities": {
+        "year": 2020,
+        "driver_id": 1
+      },
+      "failures": []
+    },
+    {
+      "id": "ambiguity_schumacher",
+      "status": "clarify_entities",
+      "client_calls": 0,
+      "intent": "driver_season_performance",
+      "metric": "wins",
+      "entities": {
+        "year": 2002
+      },
+      "failures": []
+    },
+    {
+      "id": "route_prediction",
+      "status": "prediction_view",
+      "client_calls": 0,
+      "intent": "podium_prediction",
+      "metric": "predict",
+      "entities": {
+        "year": 2024,
+        "driver_id": 1,
+        "circuit_id": 6,
+        "race_id": 1128
+      },
+      "failures": []
+    },
+    {
+      "id": "h2h_different_teams",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "head_to_head",
+      "metric": "race_finishes",
+      "entities": {
+        "year": 2022,
+        "driver_a_id": 830,
+        "driver_b_id": 844
+      },
+      "failures": []
+    },
+    {
+      "id": "h2h_shared_drives",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "head_to_head",
+      "metric": "race_finishes",
+      "entities": {
+        "year": 1955,
+        "driver_a_id": 475,
+        "driver_b_id": 642
+      },
+      "failures": []
+    },
+    {
+      "id": "h2h_qualifying_mclaren",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "head_to_head",
+      "metric": "qualifying",
+      "entities": {
+        "year": 2020,
+        "driver_a_id": 846,
+        "driver_b_id": 832
+      },
+      "failures": []
+    },
+    {
+      "id": "grid_shared_drive",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "grid_position_gains",
+      "metric": "driver_gain",
+      "entities": {
+        "year": 1955,
+        "start_year": 1955,
+        "driver_id": 642,
+        "race_id": 792,
+        "circuit_id": 25
+      },
+      "failures": []
+    },
+    {
+      "id": "q3_known_zero",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "qualifying_performance",
+      "metric": "q3_appearances",
+      "entities": {
+        "year": 2021,
+        "driver_id": 853
+      },
+      "failures": []
+    },
+    {
+      "id": "points_shared_drive",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "driver_season_performance",
+      "metric": "points",
+      "entities": {
+        "year": 1955,
+        "driver_id": 475
+      },
+      "failures": []
+    },
+    {
+      "id": "pit_known_zero",
+      "status": "success",
+      "client_calls": 1,
+      "intent": "pit_stops_strategy",
+      "metric": "driver_count",
+      "entities": {
+        "year": 2019,
+        "driver_id": 815,
+        "race_id": 1020,
+        "circuit_id": 10
+      },
+      "failures": []
+    },
+    {
+      "id": "pit_absent_coverage",
+      "status": "empty_result",
+      "client_calls": 1,
+      "intent": "pit_stops_strategy",
+      "metric": "driver_count",
+      "entities": {
+        "year": 2008,
+        "driver_id": 1,
+        "race_id": 18,
+        "circuit_id": 1
+      },
+      "failures": []
+    }
+  ],
+  "live": {
+    "total": 47,
+    "passed": 47,
+    "accuracy_percent": 100.0,
+    "failure_categories": {},
+    "failed_ids": [],
+    "correctness_percent": 100.0,
+    "templates_correct": 37,
+    "templates_attempted": 37,
+    "empty_results_correct": 2,
+    "evidence_cases_verified": 16
+  },
+  "live_cases": [
+    {
+      "id": "driver_season_points",
+      "template": "driver_season_points",
+      "policy_status": "pending_team_approval",
+      "parameters": {
+        "driver_id": 1,
+        "year": 2021
+      },
+      "execution_status": "success",
+      "elapsed_ms": 1762.98,
+      "expected_columns": [
+        "driver_id",
+        "driver_name",
+        "season_year",
+        "total_points",
+        "race_entries"
+      ],
+      "actual_columns": [
+        "driver_id",
+        "driver_name",
+        "season_year",
+        "total_points",
+        "race_entries"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "season_year": 2021,
+          "total_points": 385.5,
+          "race_entries": 22
+        }
+      ],
+      "actual_rows": [
+        {
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "season_year": 2021,
+          "total_points": 385.5,
+          "race_entries": 22
+        }
+      ],
+      "failures": [],
+      "evidence_status": "aggregate_or_tabular",
+      "evidence_rows": 0
+    },
+    {
+      "id": "driver_season_wins",
+      "template": "driver_season_wins",
+      "policy_status": "pending_team_approval",
+      "parameters": {
+        "driver_id": 1,
+        "year": 2021
+      },
+      "execution_status": "success",
+      "elapsed_ms": 365.04,
+      "expected_columns": [
+        "driver_id",
+        "driver_name",
+        "season_year",
+        "wins",
+        "race_entries"
+      ],
+      "actual_columns": [
+        "driver_id",
+        "driver_name",
+        "season_year",
+        "wins",
+        "race_entries"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "season_year": 2021,
+          "wins": 8,
+          "race_entries": 22
+        }
+      ],
+      "actual_rows": [
+        {
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "season_year": 2021,
+          "wins": 8,
+          "race_entries": 22
+        }
+      ],
+      "failures": [],
+      "evidence_status": "aggregate_or_tabular",
+      "evidence_rows": 0
+    },
+    {
+      "id": "driver_season_podiums",
+      "template": "driver_season_podiums",
+      "policy_status": "pending_team_approval",
+      "parameters": {
+        "driver_id": 1,
+        "year": 2021
+      },
+      "execution_status": "success",
+      "elapsed_ms": 332.45,
+      "expected_columns": [
+        "driver_id",
+        "driver_name",
+        "season_year",
+        "podiums",
+        "race_entries"
+      ],
+      "actual_columns": [
+        "driver_id",
+        "driver_name",
+        "season_year",
+        "podiums",
+        "race_entries"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "season_year": 2021,
+          "podiums": 17,
+          "race_entries": 22
+        }
+      ],
+      "actual_rows": [
+        {
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "season_year": 2021,
+          "podiums": 17,
+          "race_entries": 22
+        }
+      ],
+      "failures": [],
+      "evidence_status": "aggregate_or_tabular",
+      "evidence_rows": 0
+    },
+    {
+      "id": "driver_season_average_finish",
+      "template": "driver_season_average_finish",
+      "policy_status": "pending_team_approval",
+      "parameters": {
+        "driver_id": 1,
+        "year": 2021
+      },
+      "execution_status": "success",
+      "elapsed_ms": 899.42,
+      "expected_columns": [
+        "driver_id",
+        "driver_name",
+        "season_year",
+        "average_finish",
+        "eligible_starts"
+      ],
+      "actual_columns": [
+        "driver_id",
+        "driver_name",
+        "season_year",
+        "average_finish",
+        "eligible_starts"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "season_year": 2021,
+          "average_finish": 2.761904761904762,
+          "eligible_starts": 21
+        }
+      ],
+      "actual_rows": [
+        {
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "season_year": 2021,
+          "average_finish": 2.7619047619047623,
+          "eligible_starts": 21
+        }
+      ],
+      "failures": [],
+      "evidence_status": "aggregate_or_tabular",
+      "evidence_rows": 0
+    },
+    {
+      "id": "driver_circuit_wins",
+      "template": "driver_circuit_wins",
+      "policy_status": "pending_team_approval",
+      "parameters": {
+        "driver_id": 1,
+        "circuit_id": 14,
+        "year": null,
+        "start_year": null,
+        "end_year": null
+      },
+      "execution_status": "success",
+      "elapsed_ms": 486.41,
+      "expected_columns": [
+        "driver_id",
+        "driver_name",
+        "circuit_id",
+        "circuit_name",
+        "wins",
+        "race_entries"
+      ],
+      "actual_columns": [
+        "driver_id",
+        "driver_name",
+        "circuit_id",
+        "circuit_name",
+        "wins",
+        "race_entries"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "circuit_id": 14,
+          "circuit_name": "Autodromo Nazionale di Monza",
+          "wins": 5,
+          "race_entries": 18
+        }
+      ],
+      "actual_rows": [
+        {
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "circuit_id": 14,
+          "circuit_name": "Autodromo Nazionale di Monza",
+          "wins": 5,
+          "race_entries": 18
+        }
+      ],
+      "failures": [],
+      "evidence_status": "aggregate_or_tabular",
+      "evidence_rows": 0
+    },
+    {
+      "id": "driver_circuit_podiums",
+      "template": "driver_circuit_podiums",
+      "policy_status": "pending_team_approval",
+      "parameters": {
+        "driver_id": 1,
+        "circuit_id": 14,
+        "year": null,
+        "start_year": null,
+        "end_year": null
+      },
+      "execution_status": "success",
+      "elapsed_ms": 989.94,
+      "expected_columns": [
+        "driver_id",
+        "driver_name",
+        "circuit_id",
+        "circuit_name",
+        "podiums",
+        "race_entries"
+      ],
+      "actual_columns": [
+        "driver_id",
+        "driver_name",
+        "circuit_id",
+        "circuit_name",
+        "podiums",
+        "race_entries"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "circuit_id": 14,
+          "circuit_name": "Autodromo Nazionale di Monza",
+          "podiums": 8,
+          "race_entries": 18
+        }
+      ],
+      "actual_rows": [
+        {
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "circuit_id": 14,
+          "circuit_name": "Autodromo Nazionale di Monza",
+          "podiums": 8,
+          "race_entries": 18
+        }
+      ],
+      "failures": [],
+      "evidence_status": "aggregate_or_tabular",
+      "evidence_rows": 0
+    },
+    {
+      "id": "driver_circuit_average_finish",
+      "template": "driver_circuit_average_finish",
+      "policy_status": "pending_team_approval",
+      "parameters": {
+        "driver_id": 1,
+        "circuit_id": 14,
+        "year": null,
+        "start_year": null,
+        "end_year": null
+      },
+      "execution_status": "success",
+      "elapsed_ms": 646.82,
+      "expected_columns": [
+        "driver_id",
+        "driver_name",
+        "circuit_id",
+        "circuit_name",
+        "average_finish",
+        "eligible_starts"
+      ],
+      "actual_columns": [
+        "driver_id",
+        "driver_name",
+        "circuit_id",
+        "circuit_name",
+        "average_finish",
+        "eligible_starts"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "circuit_id": 14,
+          "circuit_name": "Autodromo Nazionale di Monza",
+          "average_finish": 3.6666666666666665,
+          "eligible_starts": 15
+        }
+      ],
+      "actual_rows": [
+        {
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "circuit_id": 14,
+          "circuit_name": "Autodromo Nazionale di Monza",
+          "average_finish": 3.6666666666666665,
+          "eligible_starts": 15
+        }
+      ],
+      "failures": [],
+      "evidence_status": "aggregate_or_tabular",
+      "evidence_rows": 0
+    },
+    {
+      "id": "driver_circuit_starts",
+      "template": "driver_circuit_starts",
+      "policy_status": "pending_team_approval",
+      "parameters": {
+        "driver_id": 1,
+        "circuit_id": 14,
+        "year": null,
+        "start_year": null,
+        "end_year": null
+      },
+      "execution_status": "success",
+      "elapsed_ms": 561.38,
+      "expected_columns": [
+        "driver_id",
+        "driver_name",
+        "circuit_id",
+        "circuit_name",
+        "starts"
+      ],
+      "actual_columns": [
+        "driver_id",
+        "driver_name",
+        "circuit_id",
+        "circuit_name",
+        "starts"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "circuit_id": 14,
+          "circuit_name": "Autodromo Nazionale di Monza",
+          "starts": 18
+        }
+      ],
+      "actual_rows": [
+        {
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "circuit_id": 14,
+          "circuit_name": "Autodromo Nazionale di Monza",
+          "starts": 18
+        }
+      ],
+      "failures": [],
+      "evidence_status": "aggregate_or_tabular",
+      "evidence_rows": 0
+    },
+    {
+      "id": "constructor_points",
+      "template": "constructor_points",
+      "policy_status": "pending_team_approval",
+      "parameters": {
+        "constructor_id": 6,
+        "year": 2021,
+        "start_year": null,
+        "end_year": null
+      },
+      "execution_status": "success",
+      "elapsed_ms": 369.77,
+      "expected_columns": [
+        "constructor_id",
+        "constructor_name",
+        "total_points",
+        "entries"
+      ],
+      "actual_columns": [
+        "constructor_id",
+        "constructor_name",
+        "total_points",
+        "entries"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "constructor_id": 6,
+          "constructor_name": "Ferrari",
+          "entries": 44,
+          "total_points": 322.5
+        }
+      ],
+      "actual_rows": [
+        {
+          "constructor_id": 6,
+          "constructor_name": "Ferrari",
+          "total_points": 322.5,
+          "entries": 44
+        }
+      ],
+      "failures": [],
+      "evidence_status": "aggregate_or_tabular",
+      "evidence_rows": 0
+    },
+    {
+      "id": "constructor_wins",
+      "template": "constructor_wins",
+      "policy_status": "pending_team_approval",
+      "parameters": {
+        "constructor_id": 6,
+        "year": 2021,
+        "start_year": null,
+        "end_year": null
+      },
+      "execution_status": "success",
+      "elapsed_ms": 892.49,
+      "expected_columns": [
+        "constructor_id",
+        "constructor_name",
+        "wins",
+        "entries"
+      ],
+      "actual_columns": [
+        "constructor_id",
+        "constructor_name",
+        "wins",
+        "entries"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "constructor_id": 6,
+          "constructor_name": "Ferrari",
+          "entries": 44,
+          "wins": 0
+        }
+      ],
+      "actual_rows": [
+        {
+          "constructor_id": 6,
+          "constructor_name": "Ferrari",
+          "wins": 0,
+          "entries": 44
+        }
+      ],
+      "failures": [],
+      "evidence_status": "aggregate_or_tabular",
+      "evidence_rows": 0
+    },
+    {
+      "id": "constructor_podiums",
+      "template": "constructor_podiums",
+      "policy_status": "pending_team_approval",
+      "parameters": {
+        "constructor_id": 6,
+        "year": 2021,
+        "start_year": null,
+        "end_year": null
+      },
+      "execution_status": "success",
+      "elapsed_ms": 392.02,
+      "expected_columns": [
+        "constructor_id",
+        "constructor_name",
+        "podiums",
+        "entries"
+      ],
+      "actual_columns": [
+        "constructor_id",
+        "constructor_name",
+        "podiums",
+        "entries"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "constructor_id": 6,
+          "constructor_name": "Ferrari",
+          "entries": 44,
+          "podiums": 5
+        }
+      ],
+      "actual_rows": [
+        {
+          "constructor_id": 6,
+          "constructor_name": "Ferrari",
+          "podiums": 5,
+          "entries": 44
+        }
+      ],
+      "failures": [],
+      "evidence_status": "aggregate_or_tabular",
+      "evidence_rows": 0
+    },
+    {
+      "id": "constructor_reliability",
+      "template": "constructor_reliability",
+      "policy_status": "pending_team_approval",
+      "parameters": {
+        "constructor_id": 6,
+        "year": 2021,
+        "start_year": null,
+        "end_year": null
+      },
+      "execution_status": "success",
+      "elapsed_ms": 415.43,
+      "expected_columns": [
+        "constructor_id",
+        "constructor_name",
+        "entries",
+        "classified",
+        "reliability"
+      ],
+      "actual_columns": [
+        "constructor_id",
+        "constructor_name",
+        "entries",
+        "classified",
+        "reliability"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "constructor_id": 6,
+          "constructor_name": "Ferrari",
+          "entries": 44,
+          "classified": 42,
+          "reliability": 0.9545454545454546
+        }
+      ],
+      "actual_rows": [
+        {
+          "constructor_id": 6,
+          "constructor_name": "Ferrari",
+          "entries": 44,
+          "classified": 42,
+          "reliability": 0.9545454545454546
+        }
+      ],
+      "failures": [],
+      "evidence_status": "aggregate_or_tabular",
+      "evidence_rows": 0
+    },
+    {
+      "id": "head_to_head_race_finishes",
+      "template": "head_to_head_race_finishes",
+      "policy_status": "pending_team_approval",
+      "parameters": {
+        "driver_a_id": 1,
+        "driver_b_id": 822,
+        "year": 2021,
+        "constructor_id": null,
+        "start_year": null,
+        "end_year": null
+      },
+      "execution_status": "success",
+      "elapsed_ms": 597.65,
+      "expected_columns": [
+        "driver_a_id",
+        "driver_a_name",
+        "driver_b_id",
+        "driver_b_name",
+        "shared_races",
+        "driver_a_ahead",
+        "driver_b_ahead",
+        "ties"
+      ],
+      "actual_columns": [
+        "driver_a_id",
+        "driver_a_name",
+        "driver_b_id",
+        "driver_b_name",
+        "shared_races",
+        "driver_a_ahead",
+        "driver_b_ahead",
+        "ties"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "driver_a_id": 1,
+          "driver_a_name": "Lewis Hamilton",
+          "driver_b_id": 822,
+          "driver_b_name": "Valtteri Bottas",
+          "shared_races": 22,
+          "driver_a_ahead": 18,
+          "driver_b_ahead": 4,
+          "ties": 0
+        }
+      ],
+      "actual_rows": [
+        {
+          "driver_a_id": 1,
+          "driver_a_name": "Lewis Hamilton",
+          "driver_b_id": 822,
+          "driver_b_name": "Valtteri Bottas",
+          "shared_races": 22,
+          "driver_a_ahead": 18,
+          "driver_b_ahead": 4,
+          "ties": 0
+        }
+      ],
+      "failures": [],
+      "evidence_status": "aggregate_or_tabular",
+      "evidence_rows": 0
+    },
+    {
+      "id": "head_to_head_qualifying",
+      "template": "head_to_head_qualifying",
+      "policy_status": "pending_team_approval",
+      "parameters": {
+        "driver_a_id": 1,
+        "driver_b_id": 822,
+        "year": 2021,
+        "constructor_id": null,
+        "start_year": null,
+        "end_year": null
+      },
+      "execution_status": "success",
+      "elapsed_ms": 1232.89,
+      "expected_columns": [
+        "driver_a_id",
+        "driver_a_name",
+        "driver_b_id",
+        "driver_b_name",
+        "shared_qualifying_sessions",
+        "driver_a_ahead",
+        "driver_b_ahead",
+        "ties"
+      ],
+      "actual_columns": [
+        "driver_a_id",
+        "driver_a_name",
+        "driver_b_id",
+        "driver_b_name",
+        "shared_qualifying_sessions",
+        "driver_a_ahead",
+        "driver_b_ahead",
+        "ties"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "driver_a_id": 1,
+          "driver_a_name": "Lewis Hamilton",
+          "driver_b_id": 822,
+          "driver_b_name": "Valtteri Bottas",
+          "shared_qualifying_sessions": 22,
+          "driver_a_ahead": 17,
+          "driver_b_ahead": 5,
+          "ties": 0
+        }
+      ],
+      "actual_rows": [
+        {
+          "driver_a_id": 1,
+          "driver_a_name": "Lewis Hamilton",
+          "driver_b_id": 822,
+          "driver_b_name": "Valtteri Bottas",
+          "shared_qualifying_sessions": 22,
+          "driver_a_ahead": 17,
+          "driver_b_ahead": 5,
+          "ties": 0
+        }
+      ],
+      "failures": [],
+      "evidence_status": "aggregate_or_tabular",
+      "evidence_rows": 0
+    },
+    {
+      "id": "race_winner",
+      "template": "race_winner",
+      "policy_status": "pending_team_approval",
+      "parameters": {
+        "race_id": 1020
+      },
+      "execution_status": "success",
+      "elapsed_ms": 396.64,
+      "expected_columns": [
+        "race_id",
+        "race_name",
+        "race_date",
+        "position_order",
+        "driver_id",
+        "driver_name",
+        "constructor_name",
+        "points",
+        "status"
+      ],
+      "actual_columns": [
+        "race_id",
+        "race_name",
+        "race_date",
+        "position_order",
+        "driver_id",
+        "driver_name",
+        "constructor_name",
+        "points",
+        "status"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 830,
+          "driver_name": "Max Verstappen",
+          "race_date": "2019-07-28",
+          "position_order": 1,
+          "constructor_name": "Red Bull",
+          "points": 26.0,
+          "status": "Finished"
+        }
+      ],
+      "actual_rows": [
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "race_date": "2019-07-28",
+          "position_order": 1,
+          "driver_id": 830,
+          "driver_name": "Max Verstappen",
+          "constructor_name": "Red Bull",
+          "points": 26.0,
+          "status": "Finished"
+        }
+      ],
+      "failures": [],
+      "evidence_status": "verified",
+      "evidence_rows": 1
+    },
+    {
+      "id": "race_podium",
+      "template": "race_podium",
+      "policy_status": "pending_team_approval",
+      "parameters": {
+        "race_id": 1020
+      },
+      "execution_status": "success",
+      "elapsed_ms": 282.79,
+      "expected_columns": [
+        "race_id",
+        "race_name",
+        "race_date",
+        "position_order",
+        "driver_id",
+        "driver_name",
+        "constructor_name",
+        "points",
+        "status"
+      ],
+      "actual_columns": [
+        "race_id",
+        "race_name",
+        "race_date",
+        "position_order",
+        "driver_id",
+        "driver_name",
+        "constructor_name",
+        "points",
+        "status"
+      ],
+      "row_count": 3,
+      "gold_facts": [
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 830,
+          "driver_name": "Max Verstappen",
+          "race_date": "2019-07-28",
+          "position_order": 1,
+          "constructor_name": "Red Bull",
+          "points": 26.0,
+          "status": "Finished"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 20,
+          "driver_name": "Sebastian Vettel",
+          "race_date": "2019-07-28",
+          "position_order": 2,
+          "constructor_name": "Ferrari",
+          "points": 18.0,
+          "status": "Finished"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 826,
+          "driver_name": "Daniil Kvyat",
+          "race_date": "2019-07-28",
+          "position_order": 3,
+          "constructor_name": "Toro Rosso",
+          "points": 15.0,
+          "status": "Finished"
+        }
+      ],
+      "actual_rows": [
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "race_date": "2019-07-28",
+          "position_order": 1,
+          "driver_id": 830,
+          "driver_name": "Max Verstappen",
+          "constructor_name": "Red Bull",
+          "points": 26.0,
+          "status": "Finished"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "race_date": "2019-07-28",
+          "position_order": 2,
+          "driver_id": 20,
+          "driver_name": "Sebastian Vettel",
+          "constructor_name": "Ferrari",
+          "points": 18.0,
+          "status": "Finished"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "race_date": "2019-07-28",
+          "position_order": 3,
+          "driver_id": 826,
+          "driver_name": "Daniil Kvyat",
+          "constructor_name": "Toro Rosso",
+          "points": 15.0,
+          "status": "Finished"
+        }
+      ],
+      "failures": [],
+      "evidence_status": "verified",
+      "evidence_rows": 3
+    },
+    {
+      "id": "race_top_10",
+      "template": "race_top_10",
+      "policy_status": "pending_team_approval",
+      "parameters": {
+        "race_id": 1020
+      },
+      "execution_status": "success",
+      "elapsed_ms": 487.24,
+      "expected_columns": [
+        "race_id",
+        "race_name",
+        "race_date",
+        "position_order",
+        "driver_id",
+        "driver_name",
+        "constructor_name",
+        "points",
+        "status"
+      ],
+      "actual_columns": [
+        "race_id",
+        "race_name",
+        "race_date",
+        "position_order",
+        "driver_id",
+        "driver_name",
+        "constructor_name",
+        "points",
+        "status"
+      ],
+      "row_count": 10,
+      "gold_facts": [
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 830,
+          "driver_name": "Max Verstappen",
+          "race_date": "2019-07-28",
+          "position_order": 1,
+          "constructor_name": "Red Bull",
+          "points": 26.0,
+          "status": "Finished"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 20,
+          "driver_name": "Sebastian Vettel",
+          "race_date": "2019-07-28",
+          "position_order": 2,
+          "constructor_name": "Ferrari",
+          "points": 18.0,
+          "status": "Finished"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 826,
+          "driver_name": "Daniil Kvyat",
+          "race_date": "2019-07-28",
+          "position_order": 3,
+          "constructor_name": "Toro Rosso",
+          "points": 15.0,
+          "status": "Finished"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 840,
+          "driver_name": "Lance Stroll",
+          "race_date": "2019-07-28",
+          "position_order": 4,
+          "constructor_name": "Racing Point",
+          "points": 12.0,
+          "status": "Finished"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 832,
+          "driver_name": "Carlos Sainz",
+          "race_date": "2019-07-28",
+          "position_order": 5,
+          "constructor_name": "McLaren",
+          "points": 10.0,
+          "status": "Finished"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 848,
+          "driver_name": "Alexander Albon",
+          "race_date": "2019-07-28",
+          "position_order": 6,
+          "constructor_name": "Toro Rosso",
+          "points": 8.0,
+          "status": "Finished"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 154,
+          "driver_name": "Romain Grosjean",
+          "race_date": "2019-07-28",
+          "position_order": 7,
+          "constructor_name": "Haas F1 Team",
+          "points": 6.0,
+          "status": "Finished"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 825,
+          "driver_name": "Kevin Magnussen",
+          "race_date": "2019-07-28",
+          "position_order": 8,
+          "constructor_name": "Haas F1 Team",
+          "points": 4.0,
+          "status": "Finished"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "race_date": "2019-07-28",
+          "position_order": 9,
+          "constructor_name": "Mercedes",
+          "points": 2.0,
+          "status": "Finished"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 9,
+          "driver_name": "Robert Kubica",
+          "race_date": "2019-07-28",
+          "position_order": 10,
+          "constructor_name": "Williams",
+          "points": 1.0,
+          "status": "Finished"
+        }
+      ],
+      "actual_rows": [
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "race_date": "2019-07-28",
+          "position_order": 1,
+          "driver_id": 830,
+          "driver_name": "Max Verstappen",
+          "constructor_name": "Red Bull",
+          "points": 26.0,
+          "status": "Finished"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "race_date": "2019-07-28",
+          "position_order": 2,
+          "driver_id": 20,
+          "driver_name": "Sebastian Vettel",
+          "constructor_name": "Ferrari",
+          "points": 18.0,
+          "status": "Finished"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "race_date": "2019-07-28",
+          "position_order": 3,
+          "driver_id": 826,
+          "driver_name": "Daniil Kvyat",
+          "constructor_name": "Toro Rosso",
+          "points": 15.0,
+          "status": "Finished"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "race_date": "2019-07-28",
+          "position_order": 4,
+          "driver_id": 840,
+          "driver_name": "Lance Stroll",
+          "constructor_name": "Racing Point",
+          "points": 12.0,
+          "status": "Finished"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "race_date": "2019-07-28",
+          "position_order": 5,
+          "driver_id": 832,
+          "driver_name": "Carlos Sainz",
+          "constructor_name": "McLaren",
+          "points": 10.0,
+          "status": "Finished"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "race_date": "2019-07-28",
+          "position_order": 6,
+          "driver_id": 848,
+          "driver_name": "Alexander Albon",
+          "constructor_name": "Toro Rosso",
+          "points": 8.0,
+          "status": "Finished"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "race_date": "2019-07-28",
+          "position_order": 7,
+          "driver_id": 154,
+          "driver_name": "Romain Grosjean",
+          "constructor_name": "Haas F1 Team",
+          "points": 6.0,
+          "status": "Finished"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "race_date": "2019-07-28",
+          "position_order": 8,
+          "driver_id": 825,
+          "driver_name": "Kevin Magnussen",
+          "constructor_name": "Haas F1 Team",
+          "points": 4.0,
+          "status": "Finished"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "race_date": "2019-07-28",
+          "position_order": 9,
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "constructor_name": "Mercedes",
+          "points": 2.0,
+          "status": "Finished"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "race_date": "2019-07-28",
+          "position_order": 10,
+          "driver_id": 9,
+          "driver_name": "Robert Kubica",
+          "constructor_name": "Williams",
+          "points": 1.0,
+          "status": "Finished"
+        }
+      ],
+      "failures": [],
+      "evidence_status": "verified",
+      "evidence_rows": 10
+    },
+    {
+      "id": "race_classification",
+      "template": "race_classification",
+      "policy_status": "pending_team_approval",
+      "parameters": {
+        "race_id": 1020
+      },
+      "execution_status": "success",
+      "elapsed_ms": 575.98,
+      "expected_columns": [
+        "race_id",
+        "race_name",
+        "race_date",
+        "position",
+        "position_order",
+        "grid",
+        "driver_id",
+        "driver_name",
+        "constructor_name",
+        "points",
+        "status"
+      ],
+      "actual_columns": [
+        "race_id",
+        "race_name",
+        "race_date",
+        "position",
+        "position_order",
+        "grid",
+        "driver_id",
+        "driver_name",
+        "constructor_name",
+        "points",
+        "status"
+      ],
+      "row_count": 20,
+      "gold_facts": [
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 830,
+          "driver_name": "Max Verstappen",
+          "race_date": "2019-07-28",
+          "position_order": 1,
+          "constructor_name": "Red Bull",
+          "points": 26.0,
+          "status": "Finished",
+          "position": 1,
+          "grid": 2
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 20,
+          "driver_name": "Sebastian Vettel",
+          "race_date": "2019-07-28",
+          "position_order": 2,
+          "constructor_name": "Ferrari",
+          "points": 18.0,
+          "status": "Finished",
+          "position": 2,
+          "grid": 20
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 826,
+          "driver_name": "Daniil Kvyat",
+          "race_date": "2019-07-28",
+          "position_order": 3,
+          "constructor_name": "Toro Rosso",
+          "points": 15.0,
+          "status": "Finished",
+          "position": 3,
+          "grid": 14
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 840,
+          "driver_name": "Lance Stroll",
+          "race_date": "2019-07-28",
+          "position_order": 4,
+          "constructor_name": "Racing Point",
+          "points": 12.0,
+          "status": "Finished",
+          "position": 4,
+          "grid": 15
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 832,
+          "driver_name": "Carlos Sainz",
+          "race_date": "2019-07-28",
+          "position_order": 5,
+          "constructor_name": "McLaren",
+          "points": 10.0,
+          "status": "Finished",
+          "position": 5,
+          "grid": 7
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 848,
+          "driver_name": "Alexander Albon",
+          "race_date": "2019-07-28",
+          "position_order": 6,
+          "constructor_name": "Toro Rosso",
+          "points": 8.0,
+          "status": "Finished",
+          "position": 6,
+          "grid": 16
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 154,
+          "driver_name": "Romain Grosjean",
+          "race_date": "2019-07-28",
+          "position_order": 7,
+          "constructor_name": "Haas F1 Team",
+          "points": 6.0,
+          "status": "Finished",
+          "position": 7,
+          "grid": 6
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 825,
+          "driver_name": "Kevin Magnussen",
+          "race_date": "2019-07-28",
+          "position_order": 8,
+          "constructor_name": "Haas F1 Team",
+          "points": 4.0,
+          "status": "Finished",
+          "position": 8,
+          "grid": 12
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "race_date": "2019-07-28",
+          "position_order": 9,
+          "constructor_name": "Mercedes",
+          "points": 2.0,
+          "status": "Finished",
+          "position": 9,
+          "grid": 1
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 9,
+          "driver_name": "Robert Kubica",
+          "race_date": "2019-07-28",
+          "position_order": 10,
+          "constructor_name": "Williams",
+          "points": 1.0,
+          "status": "Finished",
+          "position": 10,
+          "grid": 18
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 847,
+          "driver_name": "George Russell",
+          "race_date": "2019-07-28",
+          "position_order": 11,
+          "constructor_name": "Williams",
+          "points": 0.0,
+          "status": "Finished",
+          "position": 11,
+          "grid": 17
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 8,
+          "driver_name": "Kimi R\u00e4ikk\u00f6nen",
+          "race_date": "2019-07-28",
+          "position_order": 12,
+          "constructor_name": "Alfa Romeo",
+          "points": 0.0,
+          "status": "Finished",
+          "position": 12,
+          "grid": 5
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 841,
+          "driver_name": "Antonio Giovinazzi",
+          "race_date": "2019-07-28",
+          "position_order": 13,
+          "constructor_name": "Alfa Romeo",
+          "points": 0.0,
+          "status": "Finished",
+          "position": 13,
+          "grid": 11
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 842,
+          "driver_name": "Pierre Gasly",
+          "race_date": "2019-07-28",
+          "position_order": 14,
+          "constructor_name": "Red Bull",
+          "points": 0.0,
+          "status": "Collision",
+          "position": 14,
+          "grid": 4
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 822,
+          "driver_name": "Valtteri Bottas",
+          "race_date": "2019-07-28",
+          "position_order": 15,
+          "constructor_name": "Mercedes",
+          "points": 0.0,
+          "status": "Accident",
+          "position": null,
+          "grid": 3
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 807,
+          "driver_name": "Nico H\u00fclkenberg",
+          "race_date": "2019-07-28",
+          "position_order": 16,
+          "constructor_name": "Renault",
+          "points": 0.0,
+          "status": "Accident",
+          "position": null,
+          "grid": 9
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 844,
+          "driver_name": "Charles Leclerc",
+          "race_date": "2019-07-28",
+          "position_order": 17,
+          "constructor_name": "Ferrari",
+          "points": 0.0,
+          "status": "Accident",
+          "position": null,
+          "grid": 10
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 846,
+          "driver_name": "Lando Norris",
+          "race_date": "2019-07-28",
+          "position_order": 18,
+          "constructor_name": "McLaren",
+          "points": 0.0,
+          "status": "Power loss",
+          "position": null,
+          "grid": 19
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 817,
+          "driver_name": "Daniel Ricciardo",
+          "race_date": "2019-07-28",
+          "position_order": 19,
+          "constructor_name": "Renault",
+          "points": 0.0,
+          "status": "Exhaust",
+          "position": null,
+          "grid": 13
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 815,
+          "driver_name": "Sergio P\u00e9rez",
+          "race_date": "2019-07-28",
+          "position_order": 20,
+          "constructor_name": "Racing Point",
+          "points": 0.0,
+          "status": "Spun off",
+          "position": null,
+          "grid": 8
+        }
+      ],
+      "actual_rows": [
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "race_date": "2019-07-28",
+          "position": 1,
+          "position_order": 1,
+          "grid": 2,
+          "driver_id": 830,
+          "driver_name": "Max Verstappen",
+          "constructor_name": "Red Bull",
+          "points": 26.0,
+          "status": "Finished"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "race_date": "2019-07-28",
+          "position": 2,
+          "position_order": 2,
+          "grid": 20,
+          "driver_id": 20,
+          "driver_name": "Sebastian Vettel",
+          "constructor_name": "Ferrari",
+          "points": 18.0,
+          "status": "Finished"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "race_date": "2019-07-28",
+          "position": 3,
+          "position_order": 3,
+          "grid": 14,
+          "driver_id": 826,
+          "driver_name": "Daniil Kvyat",
+          "constructor_name": "Toro Rosso",
+          "points": 15.0,
+          "status": "Finished"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "race_date": "2019-07-28",
+          "position": 4,
+          "position_order": 4,
+          "grid": 15,
+          "driver_id": 840,
+          "driver_name": "Lance Stroll",
+          "constructor_name": "Racing Point",
+          "points": 12.0,
+          "status": "Finished"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "race_date": "2019-07-28",
+          "position": 5,
+          "position_order": 5,
+          "grid": 7,
+          "driver_id": 832,
+          "driver_name": "Carlos Sainz",
+          "constructor_name": "McLaren",
+          "points": 10.0,
+          "status": "Finished"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "race_date": "2019-07-28",
+          "position": 6,
+          "position_order": 6,
+          "grid": 16,
+          "driver_id": 848,
+          "driver_name": "Alexander Albon",
+          "constructor_name": "Toro Rosso",
+          "points": 8.0,
+          "status": "Finished"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "race_date": "2019-07-28",
+          "position": 7,
+          "position_order": 7,
+          "grid": 6,
+          "driver_id": 154,
+          "driver_name": "Romain Grosjean",
+          "constructor_name": "Haas F1 Team",
+          "points": 6.0,
+          "status": "Finished"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "race_date": "2019-07-28",
+          "position": 8,
+          "position_order": 8,
+          "grid": 12,
+          "driver_id": 825,
+          "driver_name": "Kevin Magnussen",
+          "constructor_name": "Haas F1 Team",
+          "points": 4.0,
+          "status": "Finished"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "race_date": "2019-07-28",
+          "position": 9,
+          "position_order": 9,
+          "grid": 1,
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "constructor_name": "Mercedes",
+          "points": 2.0,
+          "status": "Finished"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "race_date": "2019-07-28",
+          "position": 10,
+          "position_order": 10,
+          "grid": 18,
+          "driver_id": 9,
+          "driver_name": "Robert Kubica",
+          "constructor_name": "Williams",
+          "points": 1.0,
+          "status": "Finished"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "race_date": "2019-07-28",
+          "position": 11,
+          "position_order": 11,
+          "grid": 17,
+          "driver_id": 847,
+          "driver_name": "George Russell",
+          "constructor_name": "Williams",
+          "points": 0.0,
+          "status": "Finished"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "race_date": "2019-07-28",
+          "position": 12,
+          "position_order": 12,
+          "grid": 5,
+          "driver_id": 8,
+          "driver_name": "Kimi R\u00e4ikk\u00f6nen",
+          "constructor_name": "Alfa Romeo",
+          "points": 0.0,
+          "status": "Finished"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "race_date": "2019-07-28",
+          "position": 13,
+          "position_order": 13,
+          "grid": 11,
+          "driver_id": 841,
+          "driver_name": "Antonio Giovinazzi",
+          "constructor_name": "Alfa Romeo",
+          "points": 0.0,
+          "status": "Finished"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "race_date": "2019-07-28",
+          "position": 14,
+          "position_order": 14,
+          "grid": 4,
+          "driver_id": 842,
+          "driver_name": "Pierre Gasly",
+          "constructor_name": "Red Bull",
+          "points": 0.0,
+          "status": "Collision"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "race_date": "2019-07-28",
+          "position": null,
+          "position_order": 15,
+          "grid": 3,
+          "driver_id": 822,
+          "driver_name": "Valtteri Bottas",
+          "constructor_name": "Mercedes",
+          "points": 0.0,
+          "status": "Accident"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "race_date": "2019-07-28",
+          "position": null,
+          "position_order": 16,
+          "grid": 9,
+          "driver_id": 807,
+          "driver_name": "Nico H\u00fclkenberg",
+          "constructor_name": "Renault",
+          "points": 0.0,
+          "status": "Accident"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "race_date": "2019-07-28",
+          "position": null,
+          "position_order": 17,
+          "grid": 10,
+          "driver_id": 844,
+          "driver_name": "Charles Leclerc",
+          "constructor_name": "Ferrari",
+          "points": 0.0,
+          "status": "Accident"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "race_date": "2019-07-28",
+          "position": null,
+          "position_order": 18,
+          "grid": 19,
+          "driver_id": 846,
+          "driver_name": "Lando Norris",
+          "constructor_name": "McLaren",
+          "points": 0.0,
+          "status": "Power loss"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "race_date": "2019-07-28",
+          "position": null,
+          "position_order": 19,
+          "grid": 13,
+          "driver_id": 817,
+          "driver_name": "Daniel Ricciardo",
+          "constructor_name": "Renault",
+          "points": 0.0,
+          "status": "Exhaust"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "race_date": "2019-07-28",
+          "position": null,
+          "position_order": 20,
+          "grid": 8,
+          "driver_id": 815,
+          "driver_name": "Sergio P\u00e9rez",
+          "constructor_name": "Racing Point",
+          "points": 0.0,
+          "status": "Spun off"
+        }
+      ],
+      "failures": [],
+      "evidence_status": "verified",
+      "evidence_rows": 20
+    },
+    {
+      "id": "circuit_location",
+      "template": "circuit_location",
+      "policy_status": "approved",
+      "parameters": {
+        "circuit_id": 10
+      },
+      "execution_status": "success",
+      "elapsed_ms": 494.13,
+      "expected_columns": [
+        "circuit_id",
+        "circuit_name",
+        "location",
+        "country"
+      ],
+      "actual_columns": [
+        "circuit_id",
+        "circuit_name",
+        "location",
+        "country"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "circuit_id": 10,
+          "circuit_name": "Hockenheimring",
+          "location": "Hockenheim",
+          "country": "Germany"
+        }
+      ],
+      "actual_rows": [
+        {
+          "circuit_id": 10,
+          "circuit_name": "Hockenheimring",
+          "location": "Hockenheim",
+          "country": "Germany"
+        }
+      ],
+      "failures": [],
+      "evidence_status": "verified",
+      "evidence_rows": 1
+    },
+    {
+      "id": "circuit_altitude",
+      "template": "circuit_altitude",
+      "policy_status": "approved",
+      "parameters": {
+        "circuit_id": 13
+      },
+      "execution_status": "success",
+      "elapsed_ms": 528.26,
+      "expected_columns": [
+        "circuit_id",
+        "circuit_name",
+        "altitude_metres"
+      ],
+      "actual_columns": [
+        "circuit_id",
+        "circuit_name",
+        "altitude_metres"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "circuit_id": 13,
+          "circuit_name": "Circuit de Spa-Francorchamps",
+          "altitude_metres": 401
+        }
+      ],
+      "actual_rows": [
+        {
+          "circuit_id": 13,
+          "circuit_name": "Circuit de Spa-Francorchamps",
+          "altitude_metres": 401
+        }
+      ],
+      "failures": [],
+      "evidence_status": "verified",
+      "evidence_rows": 1
+    },
+    {
+      "id": "circuit_race_count",
+      "template": "circuit_race_count",
+      "policy_status": "approved",
+      "parameters": {
+        "circuit_id": 9,
+        "year": 2019,
+        "start_year": null,
+        "end_year": null
+      },
+      "execution_status": "success",
+      "elapsed_ms": 520.45,
+      "expected_columns": [
+        "circuit_id",
+        "circuit_name",
+        "race_count"
+      ],
+      "actual_columns": [
+        "circuit_id",
+        "circuit_name",
+        "race_count"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "circuit_id": 9,
+          "circuit_name": "Silverstone Circuit",
+          "race_count": 1
+        }
+      ],
+      "actual_rows": [
+        {
+          "circuit_id": 9,
+          "circuit_name": "Silverstone Circuit",
+          "race_count": 1
+        }
+      ],
+      "failures": [],
+      "evidence_status": "aggregate_or_tabular",
+      "evidence_rows": 0
+    },
+    {
+      "id": "circuit_country",
+      "template": "circuit_country",
+      "policy_status": "approved",
+      "parameters": {
+        "circuit_id": 22
+      },
+      "execution_status": "success",
+      "elapsed_ms": 303.63,
+      "expected_columns": [
+        "circuit_id",
+        "circuit_name",
+        "country"
+      ],
+      "actual_columns": [
+        "circuit_id",
+        "circuit_name",
+        "country"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "circuit_id": 22,
+          "circuit_name": "Suzuka Circuit",
+          "country": "Japan"
+        }
+      ],
+      "actual_rows": [
+        {
+          "circuit_id": 22,
+          "circuit_name": "Suzuka Circuit",
+          "country": "Japan"
+        }
+      ],
+      "failures": [],
+      "evidence_status": "verified",
+      "evidence_rows": 1
+    },
+    {
+      "id": "qualifying_pole",
+      "template": "qualifying_pole",
+      "policy_status": "approved",
+      "parameters": {
+        "race_id": 1020
+      },
+      "execution_status": "success",
+      "elapsed_ms": 516.82,
+      "expected_columns": [
+        "race_id",
+        "race_name",
+        "driver_id",
+        "driver_name",
+        "constructor_name",
+        "qualifying_position",
+        "q1",
+        "q2",
+        "q3"
+      ],
+      "actual_columns": [
+        "race_id",
+        "race_name",
+        "driver_id",
+        "driver_name",
+        "constructor_name",
+        "qualifying_position",
+        "q1",
+        "q2",
+        "q3"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "qualifying_position": 1,
+          "constructor_name": "Mercedes",
+          "q1": "1:12.852",
+          "q2": "1:12.149",
+          "q3": "1:11.767"
+        }
+      ],
+      "actual_rows": [
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "constructor_name": "Mercedes",
+          "qualifying_position": 1,
+          "q1": "1:12.852",
+          "q2": "1:12.149",
+          "q3": "1:11.767"
+        }
+      ],
+      "failures": [],
+      "evidence_status": "verified",
+      "evidence_rows": 1
+    },
+    {
+      "id": "qualifying_positions",
+      "template": "qualifying_positions",
+      "policy_status": "approved",
+      "parameters": {
+        "race_id": 1020
+      },
+      "execution_status": "success",
+      "elapsed_ms": 306.53,
+      "expected_columns": [
+        "race_id",
+        "race_name",
+        "qualifying_position",
+        "driver_id",
+        "driver_name",
+        "constructor_name"
+      ],
+      "actual_columns": [
+        "race_id",
+        "race_name",
+        "qualifying_position",
+        "driver_id",
+        "driver_name",
+        "constructor_name"
+      ],
+      "row_count": 20,
+      "gold_facts": [
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "qualifying_position": 1,
+          "constructor_name": "Mercedes"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 830,
+          "driver_name": "Max Verstappen",
+          "qualifying_position": 2,
+          "constructor_name": "Red Bull"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 822,
+          "driver_name": "Valtteri Bottas",
+          "qualifying_position": 3,
+          "constructor_name": "Mercedes"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 842,
+          "driver_name": "Pierre Gasly",
+          "qualifying_position": 4,
+          "constructor_name": "Red Bull"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 8,
+          "driver_name": "Kimi R\u00e4ikk\u00f6nen",
+          "qualifying_position": 5,
+          "constructor_name": "Alfa Romeo"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 154,
+          "driver_name": "Romain Grosjean",
+          "qualifying_position": 6,
+          "constructor_name": "Haas F1 Team"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 832,
+          "driver_name": "Carlos Sainz",
+          "qualifying_position": 7,
+          "constructor_name": "McLaren"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 815,
+          "driver_name": "Sergio P\u00e9rez",
+          "qualifying_position": 8,
+          "constructor_name": "Racing Point"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 807,
+          "driver_name": "Nico H\u00fclkenberg",
+          "qualifying_position": 9,
+          "constructor_name": "Renault"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 844,
+          "driver_name": "Charles Leclerc",
+          "qualifying_position": 10,
+          "constructor_name": "Ferrari"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 841,
+          "driver_name": "Antonio Giovinazzi",
+          "qualifying_position": 11,
+          "constructor_name": "Alfa Romeo"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 825,
+          "driver_name": "Kevin Magnussen",
+          "qualifying_position": 12,
+          "constructor_name": "Haas F1 Team"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 817,
+          "driver_name": "Daniel Ricciardo",
+          "qualifying_position": 13,
+          "constructor_name": "Renault"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 826,
+          "driver_name": "Daniil Kvyat",
+          "qualifying_position": 14,
+          "constructor_name": "Toro Rosso"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 840,
+          "driver_name": "Lance Stroll",
+          "qualifying_position": 15,
+          "constructor_name": "Racing Point"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 846,
+          "driver_name": "Lando Norris",
+          "qualifying_position": 16,
+          "constructor_name": "McLaren"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 848,
+          "driver_name": "Alexander Albon",
+          "qualifying_position": 17,
+          "constructor_name": "Toro Rosso"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 847,
+          "driver_name": "George Russell",
+          "qualifying_position": 18,
+          "constructor_name": "Williams"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 9,
+          "driver_name": "Robert Kubica",
+          "qualifying_position": 19,
+          "constructor_name": "Williams"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 20,
+          "driver_name": "Sebastian Vettel",
+          "qualifying_position": 20,
+          "constructor_name": "Ferrari"
+        }
+      ],
+      "actual_rows": [
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 1,
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "constructor_name": "Mercedes"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 2,
+          "driver_id": 830,
+          "driver_name": "Max Verstappen",
+          "constructor_name": "Red Bull"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 3,
+          "driver_id": 822,
+          "driver_name": "Valtteri Bottas",
+          "constructor_name": "Mercedes"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 4,
+          "driver_id": 842,
+          "driver_name": "Pierre Gasly",
+          "constructor_name": "Red Bull"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 5,
+          "driver_id": 8,
+          "driver_name": "Kimi R\u00e4ikk\u00f6nen",
+          "constructor_name": "Alfa Romeo"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 6,
+          "driver_id": 154,
+          "driver_name": "Romain Grosjean",
+          "constructor_name": "Haas F1 Team"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 7,
+          "driver_id": 832,
+          "driver_name": "Carlos Sainz",
+          "constructor_name": "McLaren"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 8,
+          "driver_id": 815,
+          "driver_name": "Sergio P\u00e9rez",
+          "constructor_name": "Racing Point"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 9,
+          "driver_id": 807,
+          "driver_name": "Nico H\u00fclkenberg",
+          "constructor_name": "Renault"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 10,
+          "driver_id": 844,
+          "driver_name": "Charles Leclerc",
+          "constructor_name": "Ferrari"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 11,
+          "driver_id": 841,
+          "driver_name": "Antonio Giovinazzi",
+          "constructor_name": "Alfa Romeo"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 12,
+          "driver_id": 825,
+          "driver_name": "Kevin Magnussen",
+          "constructor_name": "Haas F1 Team"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 13,
+          "driver_id": 817,
+          "driver_name": "Daniel Ricciardo",
+          "constructor_name": "Renault"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 14,
+          "driver_id": 826,
+          "driver_name": "Daniil Kvyat",
+          "constructor_name": "Toro Rosso"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 15,
+          "driver_id": 840,
+          "driver_name": "Lance Stroll",
+          "constructor_name": "Racing Point"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 16,
+          "driver_id": 846,
+          "driver_name": "Lando Norris",
+          "constructor_name": "McLaren"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 17,
+          "driver_id": 848,
+          "driver_name": "Alexander Albon",
+          "constructor_name": "Toro Rosso"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 18,
+          "driver_id": 847,
+          "driver_name": "George Russell",
+          "constructor_name": "Williams"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 19,
+          "driver_id": 9,
+          "driver_name": "Robert Kubica",
+          "constructor_name": "Williams"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 20,
+          "driver_id": 20,
+          "driver_name": "Sebastian Vettel",
+          "constructor_name": "Ferrari"
+        }
+      ],
+      "failures": [],
+      "evidence_status": "verified",
+      "evidence_rows": 20
+    },
+    {
+      "id": "qualifying_q3_appearances",
+      "template": "qualifying_q3_appearances",
+      "policy_status": "approved",
+      "parameters": {
+        "driver_id": 1,
+        "year": 2021
+      },
+      "execution_status": "success",
+      "elapsed_ms": 300.07,
+      "expected_columns": [
+        "driver_id",
+        "driver_name",
+        "season_year",
+        "q3_appearances"
+      ],
+      "actual_columns": [
+        "driver_id",
+        "driver_name",
+        "season_year",
+        "q3_appearances"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "season_year": 2021,
+          "q3_appearances": 22
+        }
+      ],
+      "actual_rows": [
+        {
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "season_year": 2021,
+          "q3_appearances": 22
+        }
+      ],
+      "failures": [],
+      "evidence_status": "aggregate_or_tabular",
+      "evidence_rows": 0
+    },
+    {
+      "id": "qualifying_q_times",
+      "template": "qualifying_q_times",
+      "policy_status": "approved",
+      "parameters": {
+        "race_id": 1020
+      },
+      "execution_status": "success",
+      "elapsed_ms": 557.14,
+      "expected_columns": [
+        "race_id",
+        "race_name",
+        "qualifying_position",
+        "driver_id",
+        "driver_name",
+        "constructor_name",
+        "q1",
+        "q2",
+        "q3"
+      ],
+      "actual_columns": [
+        "race_id",
+        "race_name",
+        "qualifying_position",
+        "driver_id",
+        "driver_name",
+        "constructor_name",
+        "q1",
+        "q2",
+        "q3"
+      ],
+      "row_count": 20,
+      "gold_facts": [
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "qualifying_position": 1,
+          "constructor_name": "Mercedes",
+          "q1": "1:12.852",
+          "q2": "1:12.149",
+          "q3": "1:11.767"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 830,
+          "driver_name": "Max Verstappen",
+          "qualifying_position": 2,
+          "constructor_name": "Red Bull",
+          "q1": "1:12.593",
+          "q2": "1:12.427",
+          "q3": "1:12.113"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 822,
+          "driver_name": "Valtteri Bottas",
+          "qualifying_position": 3,
+          "constructor_name": "Mercedes",
+          "q1": "1:13.075",
+          "q2": "1:12.424",
+          "q3": "1:12.129"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 842,
+          "driver_name": "Pierre Gasly",
+          "qualifying_position": 4,
+          "constructor_name": "Red Bull",
+          "q1": "1:12.991",
+          "q2": "1:12.385",
+          "q3": "1:12.522"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 8,
+          "driver_name": "Kimi R\u00e4ikk\u00f6nen",
+          "qualifying_position": 5,
+          "constructor_name": "Alfa Romeo",
+          "q1": "1:13.066",
+          "q2": "1:12.519",
+          "q3": "1:12.538"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 154,
+          "driver_name": "Romain Grosjean",
+          "qualifying_position": 6,
+          "constructor_name": "Haas F1 Team",
+          "q1": "1:13.146",
+          "q2": "1:12.769",
+          "q3": "1:12.851"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 832,
+          "driver_name": "Carlos Sainz",
+          "qualifying_position": 7,
+          "constructor_name": "McLaren",
+          "q1": "1:13.221",
+          "q2": "1:12.632",
+          "q3": "1:12.897"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 815,
+          "driver_name": "Sergio P\u00e9rez",
+          "qualifying_position": 8,
+          "constructor_name": "Racing Point",
+          "q1": "1:13.194",
+          "q2": "1:12.776",
+          "q3": "1:13.065"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 807,
+          "driver_name": "Nico H\u00fclkenberg",
+          "qualifying_position": 9,
+          "constructor_name": "Renault",
+          "q1": "1:13.186",
+          "q2": "1:12.766",
+          "q3": "1:13.126"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 844,
+          "driver_name": "Charles Leclerc",
+          "qualifying_position": 10,
+          "constructor_name": "Ferrari",
+          "q1": "1:12.229",
+          "q2": "1:12.344",
+          "q3": null
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 841,
+          "driver_name": "Antonio Giovinazzi",
+          "qualifying_position": 11,
+          "constructor_name": "Alfa Romeo",
+          "q1": "1:13.170",
+          "q2": "1:12.786",
+          "q3": null
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 825,
+          "driver_name": "Kevin Magnussen",
+          "qualifying_position": 12,
+          "constructor_name": "Haas F1 Team",
+          "q1": "1:13.103",
+          "q2": "1:12.789",
+          "q3": null
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 817,
+          "driver_name": "Daniel Ricciardo",
+          "qualifying_position": 13,
+          "constructor_name": "Renault",
+          "q1": "1:13.131",
+          "q2": "1:12.799",
+          "q3": null
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 826,
+          "driver_name": "Daniil Kvyat",
+          "qualifying_position": 14,
+          "constructor_name": "Toro Rosso",
+          "q1": "1:13.278",
+          "q2": "1:13.135",
+          "q3": null
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 840,
+          "driver_name": "Lance Stroll",
+          "qualifying_position": 15,
+          "constructor_name": "Racing Point",
+          "q1": "1:13.256",
+          "q2": "1:13.450",
+          "q3": null
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 846,
+          "driver_name": "Lando Norris",
+          "qualifying_position": 16,
+          "constructor_name": "McLaren",
+          "q1": "1:13.333",
+          "q2": null,
+          "q3": null
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 848,
+          "driver_name": "Alexander Albon",
+          "qualifying_position": 17,
+          "constructor_name": "Toro Rosso",
+          "q1": "1:13.461",
+          "q2": null,
+          "q3": null
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 847,
+          "driver_name": "George Russell",
+          "qualifying_position": 18,
+          "constructor_name": "Williams",
+          "q1": "1:14.721",
+          "q2": null,
+          "q3": null
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 9,
+          "driver_name": "Robert Kubica",
+          "qualifying_position": 19,
+          "constructor_name": "Williams",
+          "q1": "1:14.839",
+          "q2": null,
+          "q3": null
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 20,
+          "driver_name": "Sebastian Vettel",
+          "qualifying_position": 20,
+          "constructor_name": "Ferrari",
+          "q1": null,
+          "q2": null,
+          "q3": null
+        }
+      ],
+      "actual_rows": [
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 1,
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "constructor_name": "Mercedes",
+          "q1": "1:12.852",
+          "q2": "1:12.149",
+          "q3": "1:11.767"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 2,
+          "driver_id": 830,
+          "driver_name": "Max Verstappen",
+          "constructor_name": "Red Bull",
+          "q1": "1:12.593",
+          "q2": "1:12.427",
+          "q3": "1:12.113"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 3,
+          "driver_id": 822,
+          "driver_name": "Valtteri Bottas",
+          "constructor_name": "Mercedes",
+          "q1": "1:13.075",
+          "q2": "1:12.424",
+          "q3": "1:12.129"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 4,
+          "driver_id": 842,
+          "driver_name": "Pierre Gasly",
+          "constructor_name": "Red Bull",
+          "q1": "1:12.991",
+          "q2": "1:12.385",
+          "q3": "1:12.522"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 5,
+          "driver_id": 8,
+          "driver_name": "Kimi R\u00e4ikk\u00f6nen",
+          "constructor_name": "Alfa Romeo",
+          "q1": "1:13.066",
+          "q2": "1:12.519",
+          "q3": "1:12.538"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 6,
+          "driver_id": 154,
+          "driver_name": "Romain Grosjean",
+          "constructor_name": "Haas F1 Team",
+          "q1": "1:13.146",
+          "q2": "1:12.769",
+          "q3": "1:12.851"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 7,
+          "driver_id": 832,
+          "driver_name": "Carlos Sainz",
+          "constructor_name": "McLaren",
+          "q1": "1:13.221",
+          "q2": "1:12.632",
+          "q3": "1:12.897"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 8,
+          "driver_id": 815,
+          "driver_name": "Sergio P\u00e9rez",
+          "constructor_name": "Racing Point",
+          "q1": "1:13.194",
+          "q2": "1:12.776",
+          "q3": "1:13.065"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 9,
+          "driver_id": 807,
+          "driver_name": "Nico H\u00fclkenberg",
+          "constructor_name": "Renault",
+          "q1": "1:13.186",
+          "q2": "1:12.766",
+          "q3": "1:13.126"
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 10,
+          "driver_id": 844,
+          "driver_name": "Charles Leclerc",
+          "constructor_name": "Ferrari",
+          "q1": "1:12.229",
+          "q2": "1:12.344",
+          "q3": null
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 11,
+          "driver_id": 841,
+          "driver_name": "Antonio Giovinazzi",
+          "constructor_name": "Alfa Romeo",
+          "q1": "1:13.170",
+          "q2": "1:12.786",
+          "q3": null
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 12,
+          "driver_id": 825,
+          "driver_name": "Kevin Magnussen",
+          "constructor_name": "Haas F1 Team",
+          "q1": "1:13.103",
+          "q2": "1:12.789",
+          "q3": null
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 13,
+          "driver_id": 817,
+          "driver_name": "Daniel Ricciardo",
+          "constructor_name": "Renault",
+          "q1": "1:13.131",
+          "q2": "1:12.799",
+          "q3": null
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 14,
+          "driver_id": 826,
+          "driver_name": "Daniil Kvyat",
+          "constructor_name": "Toro Rosso",
+          "q1": "1:13.278",
+          "q2": "1:13.135",
+          "q3": null
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 15,
+          "driver_id": 840,
+          "driver_name": "Lance Stroll",
+          "constructor_name": "Racing Point",
+          "q1": "1:13.256",
+          "q2": "1:13.450",
+          "q3": null
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 16,
+          "driver_id": 846,
+          "driver_name": "Lando Norris",
+          "constructor_name": "McLaren",
+          "q1": "1:13.333",
+          "q2": null,
+          "q3": null
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 17,
+          "driver_id": 848,
+          "driver_name": "Alexander Albon",
+          "constructor_name": "Toro Rosso",
+          "q1": "1:13.461",
+          "q2": null,
+          "q3": null
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 18,
+          "driver_id": 847,
+          "driver_name": "George Russell",
+          "constructor_name": "Williams",
+          "q1": "1:14.721",
+          "q2": null,
+          "q3": null
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 19,
+          "driver_id": 9,
+          "driver_name": "Robert Kubica",
+          "constructor_name": "Williams",
+          "q1": "1:14.839",
+          "q2": null,
+          "q3": null
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "qualifying_position": 20,
+          "driver_id": 20,
+          "driver_name": "Sebastian Vettel",
+          "constructor_name": "Ferrari",
+          "q1": null,
+          "q2": null,
+          "q3": null
+        }
+      ],
+      "failures": [],
+      "evidence_status": "verified",
+      "evidence_rows": 20
+    },
+    {
+      "id": "qualifying_q3_empty",
+      "template": "qualifying_q3_appearances",
+      "policy_status": "approved",
+      "parameters": {
+        "driver_id": 34,
+        "year": 2021
+      },
+      "execution_status": "empty_result",
+      "elapsed_ms": 971.14,
+      "expected_columns": [
+        "driver_id",
+        "driver_name",
+        "season_year",
+        "q3_appearances"
+      ],
+      "actual_columns": [
+        "driver_id",
+        "driver_name",
+        "season_year",
+        "q3_appearances"
+      ],
+      "row_count": 0,
+      "gold_facts": [],
+      "actual_rows": [],
+      "failures": [],
+      "evidence_status": "aggregate_or_tabular",
+      "evidence_rows": 0
+    },
+    {
+      "id": "grid_largest_gain",
+      "template": "grid_largest_gain",
+      "policy_status": "pending_team_approval",
+      "parameters": {
+        "race_id": 1020
+      },
+      "execution_status": "success",
+      "elapsed_ms": 351.25,
+      "expected_columns": [
+        "race_id",
+        "driver_id",
+        "driver_name",
+        "grid",
+        "position_order",
+        "positions_change"
+      ],
+      "actual_columns": [
+        "race_id",
+        "driver_id",
+        "driver_name",
+        "grid",
+        "position_order",
+        "positions_change"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "race_id": 1020,
+          "driver_id": 20,
+          "driver_name": "Sebastian Vettel",
+          "grid": 20,
+          "position_order": 2,
+          "positions_change": 18
+        }
+      ],
+      "actual_rows": [
+        {
+          "race_id": 1020,
+          "driver_id": 20,
+          "driver_name": "Sebastian Vettel",
+          "grid": 20,
+          "position_order": 2,
+          "positions_change": 18
+        }
+      ],
+      "failures": [],
+      "evidence_status": "verified",
+      "evidence_rows": 1
+    },
+    {
+      "id": "grid_driver_gain",
+      "template": "grid_driver_gain",
+      "policy_status": "pending_team_approval",
+      "parameters": {
+        "race_id": 1020,
+        "driver_id": 1
+      },
+      "execution_status": "success",
+      "elapsed_ms": 349.65,
+      "expected_columns": [
+        "race_id",
+        "driver_id",
+        "driver_name",
+        "grid",
+        "position_order",
+        "positions_change",
+        "status"
+      ],
+      "actual_columns": [
+        "race_id",
+        "driver_id",
+        "driver_name",
+        "grid",
+        "position_order",
+        "positions_change",
+        "status"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "race_id": 1020,
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "grid": 1,
+          "position_order": 9,
+          "positions_change": -8,
+          "status": "Finished"
+        }
+      ],
+      "actual_rows": [
+        {
+          "race_id": 1020,
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "grid": 1,
+          "position_order": 9,
+          "positions_change": -8,
+          "status": "Finished"
+        }
+      ],
+      "failures": [],
+      "evidence_status": "verified",
+      "evidence_rows": 1
+    },
+    {
+      "id": "grid_largest_loss",
+      "template": "grid_largest_loss",
+      "policy_status": "pending_team_approval",
+      "parameters": {
+        "race_id": 1020
+      },
+      "execution_status": "success",
+      "elapsed_ms": 341.01,
+      "expected_columns": [
+        "race_id",
+        "driver_id",
+        "driver_name",
+        "grid",
+        "position_order",
+        "positions_change"
+      ],
+      "actual_columns": [
+        "race_id",
+        "driver_id",
+        "driver_name",
+        "grid",
+        "position_order",
+        "positions_change"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "race_id": 1020,
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "grid": 1,
+          "position_order": 9,
+          "positions_change": -8
+        }
+      ],
+      "actual_rows": [
+        {
+          "race_id": 1020,
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "grid": 1,
+          "position_order": 9,
+          "positions_change": -8
+        }
+      ],
+      "failures": [],
+      "evidence_status": "verified",
+      "evidence_rows": 1
+    },
+    {
+      "id": "pit_fastest",
+      "template": "pit_fastest",
+      "policy_status": "approved",
+      "parameters": {
+        "race_id": 1020
+      },
+      "execution_status": "success",
+      "elapsed_ms": 360.61,
+      "expected_columns": [
+        "race_id",
+        "race_name",
+        "event_id",
+        "driver_id",
+        "driver_name",
+        "stop_number",
+        "lap",
+        "duration",
+        "milliseconds"
+      ],
+      "actual_columns": [
+        "race_id",
+        "race_name",
+        "event_id",
+        "driver_id",
+        "driver_name",
+        "stop_number",
+        "lap",
+        "duration",
+        "milliseconds"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 830,
+          "driver_name": "Max Verstappen",
+          "event_id": "1020:830:5",
+          "stop_number": 5,
+          "lap": 46,
+          "duration": "19.062",
+          "milliseconds": 19062
+        }
+      ],
+      "actual_rows": [
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "event_id": "1020:830:5",
+          "driver_id": 830,
+          "driver_name": "Max Verstappen",
+          "stop_number": 5,
+          "lap": 46,
+          "duration": "19.062",
+          "milliseconds": 19062
+        }
+      ],
+      "failures": [],
+      "evidence_status": "verified",
+      "evidence_rows": 1
+    },
+    {
+      "id": "pit_driver_count",
+      "template": "pit_driver_count",
+      "policy_status": "approved",
+      "parameters": {
+        "race_id": 1020,
+        "driver_id": 1
+      },
+      "execution_status": "success",
+      "elapsed_ms": 340.32,
+      "expected_columns": [
+        "race_id",
+        "race_name",
+        "driver_id",
+        "driver_name",
+        "pit_stop_count"
+      ],
+      "actual_columns": [
+        "race_id",
+        "race_name",
+        "driver_id",
+        "driver_name",
+        "pit_stop_count"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "pit_stop_count": 6
+        }
+      ],
+      "actual_rows": [
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "pit_stop_count": 6
+        }
+      ],
+      "failures": [],
+      "evidence_status": "aggregate_or_tabular",
+      "evidence_rows": 0
+    },
+    {
+      "id": "pit_average_count",
+      "template": "pit_average_count",
+      "policy_status": "pending_team_approval",
+      "parameters": {
+        "race_id": 1020
+      },
+      "execution_status": "success",
+      "elapsed_ms": 395.63,
+      "expected_columns": [
+        "race_id",
+        "race_name",
+        "eligible_drivers",
+        "drivers_with_stops",
+        "average_pit_stop_count"
+      ],
+      "actual_columns": [
+        "race_id",
+        "race_name",
+        "eligible_drivers",
+        "drivers_with_stops",
+        "average_pit_stop_count"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "eligible_drivers": 20,
+          "drivers_with_stops": 19,
+          "average_pit_stop_count": 3.9
+        }
+      ],
+      "actual_rows": [
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "eligible_drivers": 20,
+          "drivers_with_stops": 19,
+          "average_pit_stop_count": 3.9000000000000004
+        }
+      ],
+      "failures": [],
+      "evidence_status": "aggregate_or_tabular",
+      "evidence_rows": 0
+    },
+    {
+      "id": "pit_driver_stops",
+      "template": "pit_driver_stops",
+      "policy_status": "approved",
+      "parameters": {
+        "race_id": 1020,
+        "driver_id": 1
+      },
+      "execution_status": "success",
+      "elapsed_ms": 344.99,
+      "expected_columns": [
+        "race_id",
+        "race_name",
+        "driver_id",
+        "driver_name",
+        "event_id",
+        "stop_number",
+        "lap",
+        "duration",
+        "milliseconds"
+      ],
+      "actual_columns": [
+        "race_id",
+        "race_name",
+        "driver_id",
+        "driver_name",
+        "event_id",
+        "stop_number",
+        "lap",
+        "duration",
+        "milliseconds"
+      ],
+      "row_count": 6,
+      "gold_facts": [
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "event_id": "1020:1:1",
+          "stop_number": 1,
+          "lap": 3,
+          "duration": "20.203",
+          "milliseconds": 20203
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "event_id": "1020:1:2",
+          "stop_number": 2,
+          "lap": 28,
+          "duration": "22.947",
+          "milliseconds": 22947
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "event_id": "1020:1:3",
+          "stop_number": 3,
+          "lap": 29,
+          "duration": "1:09.022",
+          "milliseconds": 69022
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "event_id": "1020:1:4",
+          "stop_number": 4,
+          "lap": 47,
+          "duration": "27.069",
+          "milliseconds": 27069
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "event_id": "1020:1:5",
+          "stop_number": 5,
+          "lap": 53,
+          "duration": "20.015",
+          "milliseconds": 20015
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "event_id": "1020:1:6",
+          "stop_number": 6,
+          "lap": 56,
+          "duration": "19.610",
+          "milliseconds": 19610
+        }
+      ],
+      "actual_rows": [
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "event_id": "1020:1:1",
+          "stop_number": 1,
+          "lap": 3,
+          "duration": "20.203",
+          "milliseconds": 20203
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "event_id": "1020:1:2",
+          "stop_number": 2,
+          "lap": 28,
+          "duration": "22.947",
+          "milliseconds": 22947
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "event_id": "1020:1:3",
+          "stop_number": 3,
+          "lap": 29,
+          "duration": "1:09.022",
+          "milliseconds": 69022
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "event_id": "1020:1:4",
+          "stop_number": 4,
+          "lap": 47,
+          "duration": "27.069",
+          "milliseconds": 27069
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "event_id": "1020:1:5",
+          "stop_number": 5,
+          "lap": 53,
+          "duration": "20.015",
+          "milliseconds": 20015
+        },
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "event_id": "1020:1:6",
+          "stop_number": 6,
+          "lap": 56,
+          "duration": "19.610",
+          "milliseconds": 19610
+        }
+      ],
+      "failures": [],
+      "evidence_status": "verified",
+      "evidence_rows": 6
+    },
+    {
+      "id": "season_driver_count",
+      "template": "season_driver_count",
+      "policy_status": "approved",
+      "parameters": {
+        "year": 2021
+      },
+      "execution_status": "success",
+      "elapsed_ms": 321.45,
+      "expected_columns": [
+        "season_year",
+        "driver_count"
+      ],
+      "actual_columns": [
+        "season_year",
+        "driver_count"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "season_year": 2021,
+          "driver_count": 21
+        }
+      ],
+      "actual_rows": [
+        {
+          "season_year": 2021,
+          "driver_count": 21
+        }
+      ],
+      "failures": [],
+      "evidence_status": "aggregate_or_tabular",
+      "evidence_rows": 0
+    },
+    {
+      "id": "season_team_count",
+      "template": "season_team_count",
+      "policy_status": "approved",
+      "parameters": {
+        "year": 2021
+      },
+      "execution_status": "success",
+      "elapsed_ms": 319.71,
+      "expected_columns": [
+        "season_year",
+        "team_count"
+      ],
+      "actual_columns": [
+        "season_year",
+        "team_count"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "season_year": 2021,
+          "team_count": 10
+        }
+      ],
+      "actual_rows": [
+        {
+          "season_year": 2021,
+          "team_count": 10
+        }
+      ],
+      "failures": [],
+      "evidence_status": "aggregate_or_tabular",
+      "evidence_rows": 0
+    },
+    {
+      "id": "season_points_leader",
+      "template": "season_points_leader",
+      "policy_status": "pending_team_approval",
+      "parameters": {
+        "year": 2021
+      },
+      "execution_status": "success",
+      "elapsed_ms": 373.16,
+      "expected_columns": [
+        "season_year",
+        "driver_id",
+        "driver_name",
+        "total_points"
+      ],
+      "actual_columns": [
+        "season_year",
+        "driver_id",
+        "driver_name",
+        "total_points"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "driver_id": 830,
+          "driver_name": "Max Verstappen",
+          "season_year": 2021,
+          "total_points": 388.5
+        }
+      ],
+      "actual_rows": [
+        {
+          "season_year": 2021,
+          "driver_id": 830,
+          "driver_name": "Max Verstappen",
+          "total_points": 388.5
+        }
+      ],
+      "failures": [],
+      "evidence_status": "aggregate_or_tabular",
+      "evidence_rows": 0
+    },
+    {
+      "id": "season_team_changes",
+      "template": "season_team_changes",
+      "policy_status": "pending_team_approval",
+      "parameters": {
+        "year": 2020,
+        "end_year": 2021
+      },
+      "execution_status": "success",
+      "elapsed_ms": 394.98,
+      "expected_columns": [
+        "driver_id",
+        "driver_name",
+        "start_year",
+        "start_constructor_name",
+        "end_year",
+        "end_constructor_name"
+      ],
+      "actual_columns": [
+        "driver_id",
+        "driver_name",
+        "start_year",
+        "start_constructor_name",
+        "end_year",
+        "end_constructor_name"
+      ],
+      "row_count": 6,
+      "gold_facts": [
+        {
+          "driver_id": 832,
+          "driver_name": "Carlos Sainz",
+          "start_year": 2020,
+          "end_year": 2021,
+          "start_constructor_name": "McLaren",
+          "end_constructor_name": "Ferrari"
+        },
+        {
+          "driver_id": 817,
+          "driver_name": "Daniel Ricciardo",
+          "start_year": 2020,
+          "end_year": 2021,
+          "start_constructor_name": "Renault",
+          "end_constructor_name": "McLaren"
+        },
+        {
+          "driver_id": 839,
+          "driver_name": "Esteban Ocon",
+          "start_year": 2020,
+          "end_year": 2021,
+          "start_constructor_name": "Renault",
+          "end_constructor_name": "Alpine F1 Team"
+        },
+        {
+          "driver_id": 840,
+          "driver_name": "Lance Stroll",
+          "start_year": 2020,
+          "end_year": 2021,
+          "start_constructor_name": "Racing Point",
+          "end_constructor_name": "Aston Martin"
+        },
+        {
+          "driver_id": 20,
+          "driver_name": "Sebastian Vettel",
+          "start_year": 2020,
+          "end_year": 2021,
+          "start_constructor_name": "Ferrari",
+          "end_constructor_name": "Aston Martin"
+        },
+        {
+          "driver_id": 815,
+          "driver_name": "Sergio P\u00e9rez",
+          "start_year": 2020,
+          "end_year": 2021,
+          "start_constructor_name": "Racing Point",
+          "end_constructor_name": "Red Bull"
+        }
+      ],
+      "actual_rows": [
+        {
+          "driver_id": 832,
+          "driver_name": "Carlos Sainz",
+          "start_year": 2020,
+          "start_constructor_name": "McLaren",
+          "end_year": 2021,
+          "end_constructor_name": "Ferrari"
+        },
+        {
+          "driver_id": 817,
+          "driver_name": "Daniel Ricciardo",
+          "start_year": 2020,
+          "start_constructor_name": "Renault",
+          "end_year": 2021,
+          "end_constructor_name": "McLaren"
+        },
+        {
+          "driver_id": 839,
+          "driver_name": "Esteban Ocon",
+          "start_year": 2020,
+          "start_constructor_name": "Renault",
+          "end_year": 2021,
+          "end_constructor_name": "Alpine F1 Team"
+        },
+        {
+          "driver_id": 840,
+          "driver_name": "Lance Stroll",
+          "start_year": 2020,
+          "start_constructor_name": "Racing Point",
+          "end_year": 2021,
+          "end_constructor_name": "Aston Martin"
+        },
+        {
+          "driver_id": 20,
+          "driver_name": "Sebastian Vettel",
+          "start_year": 2020,
+          "start_constructor_name": "Ferrari",
+          "end_year": 2021,
+          "end_constructor_name": "Aston Martin"
+        },
+        {
+          "driver_id": 815,
+          "driver_name": "Sergio P\u00e9rez",
+          "start_year": 2020,
+          "start_constructor_name": "Racing Point",
+          "end_year": 2021,
+          "end_constructor_name": "Red Bull"
+        }
+      ],
+      "failures": [],
+      "evidence_status": "aggregate_or_tabular",
+      "evidence_rows": 0
+    },
+    {
+      "id": "follow_up_season",
+      "template": "driver_season_points",
+      "policy_status": "pending_team_approval",
+      "parameters": {
+        "driver_id": 1,
+        "year": 2020
+      },
+      "execution_status": "success",
+      "elapsed_ms": 286.12,
+      "expected_columns": [
+        "driver_id",
+        "driver_name",
+        "season_year",
+        "total_points",
+        "race_entries"
+      ],
+      "actual_columns": [
+        "driver_id",
+        "driver_name",
+        "season_year",
+        "total_points",
+        "race_entries"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "season_year": 2020,
+          "total_points": 347.0,
+          "race_entries": 16
+        }
+      ],
+      "actual_rows": [
+        {
+          "driver_id": 1,
+          "driver_name": "Lewis Hamilton",
+          "season_year": 2020,
+          "total_points": 347.0,
+          "race_entries": 16
+        }
+      ],
+      "failures": [],
+      "evidence_status": "aggregate_or_tabular",
+      "evidence_rows": 0
+    },
+    {
+      "id": "h2h_different_teams",
+      "template": "head_to_head_race_finishes",
+      "policy_status": "pending_team_approval",
+      "parameters": {
+        "driver_a_id": 830,
+        "driver_b_id": 844,
+        "year": 2022,
+        "constructor_id": null,
+        "start_year": null,
+        "end_year": null
+      },
+      "execution_status": "success",
+      "elapsed_ms": 1211.21,
+      "expected_columns": [
+        "driver_a_id",
+        "driver_a_name",
+        "driver_b_id",
+        "driver_b_name",
+        "shared_races",
+        "driver_a_ahead",
+        "driver_b_ahead",
+        "ties"
+      ],
+      "actual_columns": [
+        "driver_a_id",
+        "driver_a_name",
+        "driver_b_id",
+        "driver_b_name",
+        "shared_races",
+        "driver_a_ahead",
+        "driver_b_ahead",
+        "ties"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "driver_a_id": 830,
+          "driver_a_name": "Max Verstappen",
+          "driver_b_id": 844,
+          "driver_b_name": "Charles Leclerc",
+          "shared_races": 22,
+          "driver_a_ahead": 16,
+          "driver_b_ahead": 6,
+          "ties": 0
+        }
+      ],
+      "actual_rows": [
+        {
+          "driver_a_id": 830,
+          "driver_a_name": "Max Verstappen",
+          "driver_b_id": 844,
+          "driver_b_name": "Charles Leclerc",
+          "shared_races": 22,
+          "driver_a_ahead": 16,
+          "driver_b_ahead": 6,
+          "ties": 0
+        }
+      ],
+      "failures": [],
+      "evidence_status": "aggregate_or_tabular",
+      "evidence_rows": 0
+    },
+    {
+      "id": "h2h_shared_drives",
+      "template": "head_to_head_race_finishes",
+      "policy_status": "pending_team_approval",
+      "parameters": {
+        "driver_a_id": 475,
+        "driver_b_id": 642,
+        "year": 1955,
+        "constructor_id": null,
+        "start_year": null,
+        "end_year": null
+      },
+      "execution_status": "success",
+      "elapsed_ms": 274.3,
+      "expected_columns": [
+        "driver_a_id",
+        "driver_a_name",
+        "driver_b_id",
+        "driver_b_name",
+        "shared_races",
+        "driver_a_ahead",
+        "driver_b_ahead",
+        "ties"
+      ],
+      "actual_columns": [
+        "driver_a_id",
+        "driver_a_name",
+        "driver_b_id",
+        "driver_b_name",
+        "shared_races",
+        "driver_a_ahead",
+        "driver_b_ahead",
+        "ties"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "driver_a_id": 475,
+          "driver_a_name": "Stirling Moss",
+          "driver_b_id": 642,
+          "driver_b_name": "Nino Farina",
+          "shared_races": 4,
+          "driver_a_ahead": 2,
+          "driver_b_ahead": 2,
+          "ties": 0
+        }
+      ],
+      "actual_rows": [
+        {
+          "driver_a_id": 475,
+          "driver_a_name": "Stirling Moss",
+          "driver_b_id": 642,
+          "driver_b_name": "Nino Farina",
+          "shared_races": 4,
+          "driver_a_ahead": 2,
+          "driver_b_ahead": 2,
+          "ties": 0
+        }
+      ],
+      "failures": [],
+      "evidence_status": "aggregate_or_tabular",
+      "evidence_rows": 0
+    },
+    {
+      "id": "h2h_qualifying_mclaren",
+      "template": "head_to_head_qualifying",
+      "policy_status": "pending_team_approval",
+      "parameters": {
+        "driver_a_id": 846,
+        "driver_b_id": 832,
+        "year": 2020,
+        "constructor_id": null,
+        "start_year": null,
+        "end_year": null
+      },
+      "execution_status": "success",
+      "elapsed_ms": 527.75,
+      "expected_columns": [
+        "driver_a_id",
+        "driver_a_name",
+        "driver_b_id",
+        "driver_b_name",
+        "shared_qualifying_sessions",
+        "driver_a_ahead",
+        "driver_b_ahead",
+        "ties"
+      ],
+      "actual_columns": [
+        "driver_a_id",
+        "driver_a_name",
+        "driver_b_id",
+        "driver_b_name",
+        "shared_qualifying_sessions",
+        "driver_a_ahead",
+        "driver_b_ahead",
+        "ties"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "driver_a_id": 846,
+          "driver_a_name": "Lando Norris",
+          "driver_b_id": 832,
+          "driver_b_name": "Carlos Sainz",
+          "shared_qualifying_sessions": 17,
+          "driver_a_ahead": 9,
+          "driver_b_ahead": 8,
+          "ties": 0
+        }
+      ],
+      "actual_rows": [
+        {
+          "driver_a_id": 846,
+          "driver_a_name": "Lando Norris",
+          "driver_b_id": 832,
+          "driver_b_name": "Carlos Sainz",
+          "shared_qualifying_sessions": 17,
+          "driver_a_ahead": 9,
+          "driver_b_ahead": 8,
+          "ties": 0
+        }
+      ],
+      "failures": [],
+      "evidence_status": "aggregate_or_tabular",
+      "evidence_rows": 0
+    },
+    {
+      "id": "grid_shared_drive",
+      "template": "grid_driver_gain",
+      "policy_status": "pending_team_approval",
+      "parameters": {
+        "race_id": 792,
+        "driver_id": 642
+      },
+      "execution_status": "success",
+      "elapsed_ms": 299.96,
+      "expected_columns": [
+        "race_id",
+        "driver_id",
+        "driver_name",
+        "grid",
+        "position_order",
+        "positions_change",
+        "status"
+      ],
+      "actual_columns": [
+        "race_id",
+        "driver_id",
+        "driver_name",
+        "grid",
+        "position_order",
+        "positions_change",
+        "status"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "race_id": 792,
+          "driver_id": 642,
+          "driver_name": "Nino Farina",
+          "grid": 1,
+          "position_order": 2,
+          "positions_change": -1,
+          "status": "Finished"
+        }
+      ],
+      "actual_rows": [
+        {
+          "race_id": 792,
+          "driver_id": 642,
+          "driver_name": "Nino Farina",
+          "grid": 1,
+          "position_order": 2,
+          "positions_change": -1,
+          "status": "Finished"
+        }
+      ],
+      "failures": [],
+      "evidence_status": "verified",
+      "evidence_rows": 1
+    },
+    {
+      "id": "q3_known_zero",
+      "template": "qualifying_q3_appearances",
+      "policy_status": "approved",
+      "parameters": {
+        "driver_id": 853,
+        "year": 2021
+      },
+      "execution_status": "success",
+      "elapsed_ms": 298.31,
+      "expected_columns": [
+        "driver_id",
+        "driver_name",
+        "season_year",
+        "q3_appearances"
+      ],
+      "actual_columns": [
+        "driver_id",
+        "driver_name",
+        "season_year",
+        "q3_appearances"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "driver_id": 853,
+          "driver_name": "Nikita Mazepin",
+          "season_year": 2021,
+          "q3_appearances": 0
+        }
+      ],
+      "actual_rows": [
+        {
+          "driver_id": 853,
+          "driver_name": "Nikita Mazepin",
+          "season_year": 2021,
+          "q3_appearances": 0
+        }
+      ],
+      "failures": [],
+      "evidence_status": "aggregate_or_tabular",
+      "evidence_rows": 0
+    },
+    {
+      "id": "points_shared_drive",
+      "template": "driver_season_points",
+      "policy_status": "pending_team_approval",
+      "parameters": {
+        "driver_id": 475,
+        "year": 1955
+      },
+      "execution_status": "success",
+      "elapsed_ms": 363.95,
+      "expected_columns": [
+        "driver_id",
+        "driver_name",
+        "season_year",
+        "total_points",
+        "race_entries"
+      ],
+      "actual_columns": [
+        "driver_id",
+        "driver_name",
+        "season_year",
+        "total_points",
+        "race_entries"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "driver_id": 475,
+          "driver_name": "Stirling Moss",
+          "season_year": 1955,
+          "total_points": 23.0,
+          "race_entries": 7
+        }
+      ],
+      "actual_rows": [
+        {
+          "driver_id": 475,
+          "driver_name": "Stirling Moss",
+          "season_year": 1955,
+          "total_points": 23.0,
+          "race_entries": 7
+        }
+      ],
+      "failures": [],
+      "evidence_status": "aggregate_or_tabular",
+      "evidence_rows": 0
+    },
+    {
+      "id": "pit_known_zero",
+      "template": "pit_driver_count",
+      "policy_status": "approved",
+      "parameters": {
+        "race_id": 1020,
+        "driver_id": 815
+      },
+      "execution_status": "success",
+      "elapsed_ms": 395.64,
+      "expected_columns": [
+        "race_id",
+        "race_name",
+        "driver_id",
+        "driver_name",
+        "pit_stop_count"
+      ],
+      "actual_columns": [
+        "race_id",
+        "race_name",
+        "driver_id",
+        "driver_name",
+        "pit_stop_count"
+      ],
+      "row_count": 1,
+      "gold_facts": [
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 815,
+          "driver_name": "Sergio P\u00e9rez",
+          "pit_stop_count": 0
+        }
+      ],
+      "actual_rows": [
+        {
+          "race_id": 1020,
+          "race_name": "German Grand Prix",
+          "driver_id": 815,
+          "driver_name": "Sergio P\u00e9rez",
+          "pit_stop_count": 0
+        }
+      ],
+      "failures": [],
+      "evidence_status": "aggregate_or_tabular",
+      "evidence_rows": 0
+    },
+    {
+      "id": "pit_absent_coverage",
+      "template": "pit_driver_count",
+      "policy_status": "approved",
+      "parameters": {
+        "race_id": 18,
+        "driver_id": 1
+      },
+      "execution_status": "empty_result",
+      "elapsed_ms": 744.66,
+      "expected_columns": [
+        "race_id",
+        "race_name",
+        "driver_id",
+        "driver_name",
+        "pit_stop_count"
+      ],
+      "actual_columns": [
+        "race_id",
+        "race_name",
+        "driver_id",
+        "driver_name",
+        "pit_stop_count"
+      ],
+      "row_count": 0,
+      "gold_facts": [],
+      "actual_rows": [],
+      "failures": [],
+      "evidence_status": "aggregate_or_tabular",
+      "evidence_rows": 0
+    }
+  ]
+}
