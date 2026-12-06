@@ -2,6 +2,7 @@
 
 import re
 import unittest
+from dataclasses import replace
 
 from milestone3.src.cypher_templates import (
     ApprovalStatus,
@@ -92,18 +93,30 @@ class TemplateRegistryTests(unittest.TestCase):
         self.assertIsNone(prepared["start_year"])
         self.assertIsNone(prepared["end_year"])
 
-    def test_development_templates_remain_unapproved_but_executable(self):
-        self.assertEqual(len(REGISTRY.list_templates(ApprovalStatus.APPROVED)), 13)
-        self.assertEqual(len(REGISTRY.list_templates(ApprovalStatus.PENDING_TEAM_APPROVAL)), 24)
+    def test_team_approved_templates_execute_by_default(self):
+        self.assertEqual(len(REGISTRY.list_templates(ApprovalStatus.APPROVED)), 37)
+        self.assertEqual(len(REGISTRY.list_templates(ApprovalStatus.PENDING_TEAM_APPROVAL)), 0)
         self.assertEqual(
             REGISTRY.get("circuit_facts", "country", require_approved=True).name,
             "circuit_country",
         )
+        grid = REGISTRY.get("grid_position_gains", "largest_gain", require_approved=True)
+        self.assertFalse(grid.development_enabled)
+        self.assertEqual(grid.approval_status, ApprovalStatus.APPROVED)
+
+    def test_future_pending_templates_still_require_development_opt_in(self):
+        grid = replace(
+            REGISTRY.get("grid_position_gains", "largest_gain"),
+            approval_status=ApprovalStatus.PENDING_TEAM_APPROVAL,
+            development_enabled=True,
+        )
+        registry = TemplateRegistry((grid,))
         with self.assertRaises(PendingApprovalError):
-            REGISTRY.get("grid_position_gains", "largest_gain", require_approved=True)
-        grid = REGISTRY.get("grid_position_gains", "largest_gain", require_approved=True, allow_development=True)
-        self.assertTrue(grid.development_enabled)
-        self.assertEqual(grid.approval_status, ApprovalStatus.PENDING_TEAM_APPROVAL)
+            registry.get("grid_position_gains", "largest_gain", require_approved=True)
+        self.assertIs(
+            registry.get("grid_position_gains", "largest_gain", require_approved=True, allow_development=True),
+            grid,
+        )
 
     def test_every_template_is_parameterized_read_only_and_described(self):
         writes = ("CREATE", "MERGE", "DELETE", " SET ", " DROP ", "REMOVE", "LOAD CSV")
@@ -150,7 +163,7 @@ class TemplateRegistryTests(unittest.TestCase):
         self.assertIn("avg(toFloat(stop_count))", query)
         self.assertEqual(
             REGISTRY.get("pit_stops_strategy", "average_count").approval_status,
-            ApprovalStatus.PENDING_TEAM_APPROVAL,
+            ApprovalStatus.APPROVED,
         )
 
 

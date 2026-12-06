@@ -52,7 +52,11 @@ answer2 = parser.parse('And in 2020?', previous=previous)
 
 ## Provenance
 
-Entity extraction loads drivers.csv, constructors.csv, circuits.csv, and races.csv directly from the shared milestone2/ directory. No duplicate CSVs are stored in Member 1.
+Entity extraction reads names and aliases from the versioned
+`milestone1/data/raw/` drivers, constructors, circuits, and races CSVs. It uses
+only the ID sets from the versioned `milestone2/` CSVs to limit resolution to
+entities in the unchanged graph. The raw files also contain 2025–2026 races
+that the current graph cannot answer. No duplicate CSVs are stored in Member 1.
 
 ## Evaluation — READ THIS BEFORE REPORTING SCORES
 
@@ -64,6 +68,12 @@ Both required separate evaluations (rule/embedding) were performed; hybrid is an
 
 ## Verification + limitations
 
-19 deterministic unit tests passed during packaging. These test schema labels, CSV row counts, entity disambiguation, follow-ups, output statuses, and hybrid routing (with a fake neural test double). The real embedding model was successfully run on the user's laptop, not in this packaging environment. An additional entity extraction test suite and live Member 2/4 integration are needed before claiming end-to-end completion. No minimum accuracy threshold exists in the MS3 PDF.
+21 deterministic unit tests now pass. These test schema labels, graph-scoped CSV
+row counts, entity disambiguation, follow-ups, output statuses, the later-race
+boundary, and hybrid routing (with a fake neural test double). The real
+embedding model was successfully run on the user's laptop, not in this
+packaging environment. The 50-case offline Member 1-to-Member 2 route check
+passes. App-level integration remains pending. No minimum accuracy threshold
+exists in the MS3 PDF.
 
 **Known limitations:** Free-text paraphrase robustness (the 60-question test shows errors), alias completeness, ambiguous names, historical venue changes, and some unresolved follow-ups. The graph may also lack an answer even for a recognized intent. The LLM must not fill missing graph results from its own knowledge.

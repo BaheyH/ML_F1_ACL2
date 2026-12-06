@@ -1,4 +1,4 @@
-"""Additional Member 1 edge tests against the real MS2 CSVs."""
+"""Additional Member 1 edge tests against graph-scoped M1 raw CSVs."""
 import unittest
 from milestone3.member1.pipeline import Member1Pipeline
 
@@ -25,6 +25,11 @@ class IntegrationEdges(unittest.TestCase):
 
     def test_race_year_not_in_dataset_does_not_invent_id(self):
         result = self.parser.parse('Who won the 2020 German Grand Prix?')
+        self.assertNotEqual(result['status'], 'ready')
+        self.assertNotIn('race_id', result['entities'])
+
+    def test_newer_raw_race_outside_graph_scope_does_not_invent_id(self):
+        result = self.parser.parse('Who won the 2025 Australian Grand Prix?')
         self.assertNotEqual(result['status'], 'ready')
         self.assertNotIn('race_id', result['entities'])
 

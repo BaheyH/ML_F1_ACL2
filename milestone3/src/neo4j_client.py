@@ -97,7 +97,7 @@ class Neo4jConfig:
 
         environment = os.environ if environ is None else environ
         file_values = _read_env_file(
-            env_path if env_path is not None else Path(__file__).resolve().parents[1] / ".env"
+            env_path if env_path is not None else Path(__file__).resolve().parents[2] / ".env"
         )
         values: dict[str, str] = {}
         missing: list[str] = []

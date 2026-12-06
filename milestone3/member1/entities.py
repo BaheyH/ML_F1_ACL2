@@ -4,7 +4,15 @@ import re
 import unicodedata
 from pathlib import Path
 from .intent_specs import BY_NAME, EXTRA_REQUIRED
-DATA = Path(__file__).resolve().parents[2] / 'milestone2'
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+DATA = PROJECT_ROOT / 'milestone1' / 'data' / 'raw'
+GRAPH_SCOPE = PROJECT_ROOT / 'milestone2'
+ID_COLUMNS = {
+    'drivers.csv': 'driverId',
+    'constructors.csv': 'constructorId',
+    'circuits.csv': 'circuitId',
+    'races.csv': 'raceId',
+}
 
 def norm(s):
     s=unicodedata.normalize('NFKD',s or '')
@@ -13,7 +21,17 @@ def norm(s):
     return ' '.join(s.split())
 
 def rows(file):
-    with (DATA/file).open(encoding='utf-8-sig',newline='') as f:return list(csv.DictReader(f))
+    key = ID_COLUMNS[file]
+    # Use M1 raw records for names and aliases, but only resolve IDs present
+    # in the unchanged M2 graph. M1 also contains later seasons absent there.
+    with (GRAPH_SCOPE/file).open(encoding='utf-8-sig',newline='') as f:
+        graph_ids = {row[key] for row in csv.DictReader(f)}
+    with (DATA/file).open(encoding='utf-8-sig',newline='') as f:
+        raw = list(csv.DictReader(f))
+    missing = graph_ids - {row[key] for row in raw}
+    if missing:
+        raise ValueError(f'{file}: {len(missing)} graph IDs have no Milestone 1 raw record')
+    return [row for row in raw if row[key] in graph_ids]
 
 class F1Entities:
     def __init__(self):

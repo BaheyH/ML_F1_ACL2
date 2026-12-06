@@ -87,17 +87,15 @@ class RetrievalEngineTests(TestCase):
         self.assertEqual(unknown_metric["status"], "unsupported_metric")
         self.client.execute.assert_not_called()
 
-    def test_development_template_reaches_client_without_claiming_approval(self):
+    def test_newly_approved_template_reaches_client_by_default(self):
         self.client.execute.return_value = {
             "columns": ["race_id"], "rows": [{"race_id": 1}], "row_count": 1,
         }
         parsed = self._ready(intent="grid_position_gains", metric="largest_gain", entities={"race_id": 1})
-        self.assertEqual(self.engine.retrieve(parsed)["status"], "pending_approval")
-        self.client.execute.assert_not_called()
-        response = RetrievalEngine(self.client, allow_development=True).retrieve(parsed)
+        response = self.engine.retrieve(parsed)
         self.assertEqual(response["status"], "success")
         self.assertEqual(response["template_name"], "grid_largest_gain")
-        self.assertEqual(response["policy_status"], "pending_team_approval")
+        self.assertEqual(response["policy_status"], "approved")
         self.client.execute.assert_called_once_with("grid_position_gains", "largest_gain", {"race_id": 1})
 
     def test_empty_result_is_not_a_database_failure(self):

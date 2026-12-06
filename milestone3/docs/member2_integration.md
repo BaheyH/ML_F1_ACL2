@@ -36,8 +36,8 @@ if result["status"] in {"success", "empty_result", "out_of_scope"}:
 Member 4 retains the last ready parse per conversation, including `intent`,
 `metric`, and `entities`. Preserve it through refusals and clarifications.
 Display the parser's clarification choices or prompt when requested.
-`prediction_view` routes to the prediction UI. Handle graph errors and
-`pending_approval` with the returned message instead of calling the LLM.
+`prediction_view` routes to the prediction UI. Handle graph errors and any
+future `pending_approval` with the returned message instead of calling the LLM.
 Member 3 receives the question, intent, resolved entities, named rows, and
 scope. Its existing comparison function handles empty results and refusals
 without an LLM call.
@@ -53,10 +53,9 @@ the result and scope. A trace with incomplete or unavailable evidence still
 retains the raw result and signals its `evidence_status`. An out-of-scope
 turn returns `None` for the trace.
 
-Use `allow_development=True` on both `Neo4jReadOnlyClient` and
-`RetrievalEngine` for development runs that include proposed metrics.
-The default gates those 24 templates. Always display the policy status
-on development outputs.
+All 37 current templates are approved and run through the default client and
+engine. The development override remains available for future unconfirmed
+templates. Display the template policy status in retrieval traces.
 
 ## Assignment coverage
 
@@ -66,31 +65,30 @@ on development outputs.
 - Distinct question types absent from M2's five verification queries include race podium, circuit location, pole sitter, Q3 appearances, grid gain, fastest pit stop, and season driver count. M2 overlaps remain in season points/wins, reliability, teammate race comparison, circuit starts/wins/average finish, and primary-constructor changes. The new-type count applies to concrete question families, because broad intent buckets also contain related existing metrics.
 - All registered templates bind values as parameters, return named columns, and end in an aggregation or explicit limit. The client executes managed read transactions. The graph schema follows MS2.
 
-## Policy approval checklist
+## Team-approved metric definitions
 
-Thirteen templates are approved. The following 24 templates use proposed
-definitions. Canonical race results prefer a positive grid, then the lowest
-finishing order and lowest Result ID.
+The team accepted the documented definitions for the 24 formerly pending
+templates on 2026-12-06. All 37 templates are now approved. Canonical race
+results prefer a positive grid, then the lowest finishing order and lowest
+Result ID.
 
-| Pending templates | Decision for team confirmation |
+| Templates | Agreed calculation |
 | --- | --- |
 | Driver season points, wins, podiums, average finish (4) | Sum stored points including shared-drive credits. Use canonical race results for wins and podiums. Average only Finished or plus-lap entries. |
 | Driver circuit wins, podiums, average finish, starts (4) | Use the same positional and classification rules. Count positive-grid canonical starts, including retirements. |
-| Constructor points, wins, podiums, reliability (4) | Use one canonical result per race, driver and constructor. Shared-car credits cannot be identified uniquely. Reliability shows the denominator and uses Finished or plus-lap status. Confirm whether M2's 100-entry ranking threshold should apply to a single constructor. |
+| Constructor points, wins, podiums, reliability (4) | Use one canonical result per race, driver and constructor. Shared-car credits cannot be identified uniquely. Reliability shows classified and total entries, using Finished or plus-lap status. No 100-entry threshold applies to a single-constructor result. |
 | Race-finish and qualifying head-to-head (2) | Compare shared events. An explicit constructor filters both drivers. |
-| Race winner, podium, top 10, classification (4) | Display canonical driver rows with fixed limits. Confirm the tie handling for historical shared drives. |
+| Race winner, podium, top 10, classification (4) | Display canonical driver rows with fixed limits. Historical shared-drive ties follow the canonical ordering above. |
 | Grid largest gain, largest loss, driver gain (3) | Use grid minus finishing order on classified canonical entries with a positive grid. |
 | Average pit-stop count (1) | Include positive-grid starters with zero recorded stops when race-level pit coverage exists. |
 | Season points leader and team changes (2) | Sum Grand Prix Result points, excluding sprint points and official tie-breaks. Determine primary constructor by most entries, then lowest ID. Constructor ID changes can include rebrands. |
 
-After the team records its decisions, update the confirmed template metadata
-in `src/cypher_templates.py` from `PENDING_TEAM_APPROVAL` to `APPROVED`.
-If a decision changes a definition, update its query and CSV oracle and rerun
-the affected live cases before marking it approved. With all 24 confirmed
-and promoted, the default client and engine run all 37. Until then, enabling
-`allow_development=True` on both objects keeps the pending status visible
-during development. Q3 and pit-stop counts distinguish recorded zero from
-missing coverage.
+These are graph-derived statistics with stated historical-data limits, not
+official championship standings. In particular, season points leader excludes
+sprint points and official tie-break rules; constructor ID changes can include
+rebrands. Q3 and pit-stop counts distinguish recorded zero from missing
+coverage. Future changes to a definition require updating its query and CSV
+oracle, then rerunning the affected live cases.
 
 ## Prediction and SHAP interface
 
@@ -183,9 +181,10 @@ graph and explicitly enables development policies for the comparison.
 .venv\Scripts\python.exe -m unittest milestone3.tests.test_templates milestone3.tests.test_neo4j_client milestone3.tests.test_retrieval_engine milestone3.tests.test_graph_retrieval_evaluation milestone3.tests.test_prediction milestone3.tests.test_prediction_explanations
 ```
 
-The [retrieval report](../evaluation/results/member2_retrieval.json) records
-50/50 rule-mode routes and 47/47 live case comparisons across all 37 templates.
-The live evaluator runs the question's expected registered template at
+The [post-approval retrieval report](../evaluation/results/member2_retrieval.json)
+records 50/50 rule-mode routes and 47/47 live case comparisons across all 37
+approved templates through the default client and engine. There were no CSV
+fixture failures. The live evaluator runs the question's expected registered template at
 evaluation time, then checks all returned columns, ordered rows, counts, and
 nulls against independent MS2 CSV calculations. It includes all 20 rows in each
 2019 German GP qualifying projection, two correct empty results, 16 matched

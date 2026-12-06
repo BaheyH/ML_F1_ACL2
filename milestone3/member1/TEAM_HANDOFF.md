@@ -3,7 +3,7 @@
 **Proposed contract for team approval before integration.**
 
 ## Pipeline
-`message → intent label → metric/action → CSV-based entities → ready/clarify/predict/out-of-scope`
+`message → intent label → metric/action → graph-scoped M1 raw entities → ready/clarify/predict/out-of-scope`
 
 Member 1 exports `Member1Pipeline.parse(message, previous=None)` from `pipeline.py`. The returned dictionary is JSON-serializable, and includes `intent`, `metric`, `entities`, `status`, `missing`, `ambiguous`, and classification diagnostics as applicable.
 

@@ -2,15 +2,20 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date
+from pathlib import Path
 from unittest import TestCase
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 from neo4j.exceptions import AuthError, ServiceUnavailable
 
 from milestone3.src.cypher_templates import (
+    ApprovalStatus,
     InvalidParameterTypeError,
     PendingApprovalError,
+    REGISTRY,
+    TemplateRegistry,
     UnknownIntentError,
     UnknownMetricError,
 )
@@ -22,6 +27,7 @@ from milestone3.src.neo4j_client import (
     Neo4jQueryExecutionError,
     Neo4jReadOnlyClient,
 )
+from milestone3.src import neo4j_client
 
 
 class _FakePath:
@@ -49,6 +55,16 @@ class _Result(list):
 
 
 class Neo4jReadOnlyClientTests(TestCase):
+    def test_default_configuration_reads_repository_root_env(self) -> None:
+        fake = {"URI": "bolt://example", "USERNAME": "db-user", "PASSWORD": "test-only", "DATABASE": "neo4j"}
+        with patch("milestone3.src.neo4j_client._read_env_file", return_value=fake) as read_env:
+            config = Neo4jConfig.load(environ={})
+        self.assertEqual(config.database, "neo4j")
+        self.assertEqual(
+            read_env.call_args.args[0],
+            Path(neo4j_client.__file__).resolve().parents[2] / ".env",
+        )
+
     def setUp(self) -> None:
         self.config = Neo4jConfig("neo4j+s://example", "neo4j", "secret", "neo4j")
 
@@ -213,8 +229,15 @@ class Neo4jReadOnlyClientTests(TestCase):
             client.execute("circuit_facts", "unknown", {"circuit_id": 1})
         with self.assertRaises(InvalidParameterTypeError):
             client.execute("circuit_facts", "country", {"circuit_id": "1"})
+        pending = replace(
+            REGISTRY.get("grid_position_gains", "largest_gain"),
+            approval_status=ApprovalStatus.PENDING_TEAM_APPROVAL,
+        )
+        pending_client = Neo4jReadOnlyClient(
+            self.config, registry=TemplateRegistry((pending,)), driver_factory=factory,
+        )
         with self.assertRaises(PendingApprovalError):
-            client.execute("grid_position_gains", "largest_gain", {"race_id": 1})
+            pending_client.execute("grid_position_gains", "largest_gain", {"race_id": 1})
         factory.assert_not_called()
 
     def test_context_manager_closes_created_driver(self) -> None:

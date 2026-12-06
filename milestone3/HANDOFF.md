@@ -1,6 +1,6 @@
 # Milestone 3 shared agent handoff
 
-Last verified: **2026-12-04 (Africa/Cairo)**. Branch: **`MS3`**.
+Last verified: **2026-12-06 (Africa/Cairo)**. Branch: **`MS3`**.
 Overall state: **not submission-complete**; the integrated app and real-data
 evaluations are still pending.
 
@@ -26,8 +26,8 @@ and observed; it does not replace either source of requirements.
 
 | Area | Owner from PDF | Verified now | Next work |
 | --- | --- | --- | --- |
-| Intent and entities | Member 1 | A separate `member1/` package now implements 12 proposed labels, rule/embedding/hybrid classifiers, CSV-based entity resolution, follow-ups, tests, and evaluation records. Root-level pipeline import and 20 tests pass. The evaluation CLI imports and root-level instructions have been fixed locally. The older `src/intent_rules.py`, `src/intent_neural.py`, and `src/entities.py` remain scaffolds. | Agree on the intent/metric contract with Member 2; install the neural dependency and rerun the development evaluation; integrate the package into the app and add a full pipeline test. |
-| Graph retrieval and prediction | Member 2 | All 37 registered templates have full-row live CSV checks across 47 cases. Rule-mode routing passed 50 cases. Thirteen templates are approved and 24 retain `pending_team_approval` with explicit development opt-in. The saved LightGBM model, pre-race feature builder, SHAP and optional date-bounded graph context are available. | Confirm proposed metric policies and connect the callable contracts to Members 3 and 4. See the [Member 2 guide](docs/member2_integration.md). |
+| Intent and entities | Member 1 | The `member1/` package implements 12 labels, rule/embedding/hybrid classifiers, graph-scoped entity resolution from M1 raw CSVs, follow-ups, tests, and recorded evaluations. Its 21 tests and the 50-case Member 1-to-Member 2 offline route check pass. The older `src/intent_rules.py`, `src/intent_neural.py`, and `src/entities.py` remain scaffolds. | Review classifier errors and alias/follow-up limits; integrate the package into the app and add a full pipeline test. The real embedding model's recorded results were not rerun in this workspace. |
+| Graph retrieval and prediction | Member 2 | All 37 templates use team-approved counting policies and execute by default. The post-approval live run passed 47/47 cases against CSV gold; 50/50 rule-mode routes and 74 M3 tests pass. The saved LightGBM model, pre-race feature builder, SHAP and optional date-bounded graph context are available. | Connect the callable contracts to Members 3 and 4. See the [Member 2 guide](docs/member2_integration.md). |
 | LLM layer | Member 3 | Grounded prompt, OpenRouter adapter, fixed three-model list, comparison collector, demo scripts, docs, and 9 focused mocked tests exist. A small live demonstration succeeded. | Run zero/few-shot comparison on real retrieved rows; score correctness, faithfulness, refusal, explanation fidelity, latency/tokens; prepare 40-answer two-rater sheet and before/after improvement. |
 | State and integration | Member 4 | `app.py` is a Streamlit shell. `src/session_state.py`, `src/tracing.py`, and `src/graph_visualization.py` are scaffolds. | Connect all stages, build chat/prediction views, clarification and follow-ups, visible cache, graph trace, turn logs, validation, and mocked end-to-end tests. |
 
@@ -65,15 +65,16 @@ and prediction. Do not conflate them.
   `from milestone3.member1.pipeline import Member1Pipeline`, then
   `Member1Pipeline(mode='rule').parse(message, previous=state)`. See
   [`member1/TEAM_HANDOFF.md`](member1/TEAM_HANDOFF.md) and
-  [`member1/INTENT_CONTRACT.csv`](member1/INTENT_CONTRACT.csv). The proposed
-  `(intent, metric)` combinations require team sign-off and matching Member 2
-  templates. Entity resolution now reads the existing `milestone2/` CSVs, so
-  no duplicate Member 1 data is committed. This graph-aligned choice should be
-  reconciled with the `AGENTS.md` raw-source rule before final submission.
+  [`member1/INTENT_CONTRACT.csv`](member1/INTENT_CONTRACT.csv). The registered
+  graph `(intent, metric)` combinations have matching Member 2 templates.
+  Entity names and aliases come from `milestone1/data/raw/`; the versioned
+  `milestone2/` CSV ID sets only limit resolution to nodes in the current graph.
+  No duplicate raw data is committed. The M1 raw files also include 2025–2026
+  races that the current graph lacks, so those IDs are excluded.
 
 ## Actual test flow versus intended app flow
 
-The live checks so far used **fabricated demonstration rows**, not Neo4j:
+The Member 3 LLM checks so far used **fabricated demonstration rows**, not Neo4j:
 
 ```text
 scripts/check_openrouter.py                 -> one openrouter/free request
@@ -135,10 +136,11 @@ prediction view is part of Member 4 integration.
 ## Working-tree and setup notes
 
 - Part 3 work is committed in `7b4cf02`; Member 1's work is in `90376b1` and
-  `a966a7d`. Local uncommitted changes fix Member 1 evaluation imports and
-  root-level instructions. The shared `milestone3/README.md` now explains the
-  existing intents, pending query support, current app shell, and component
-  checks. Inspect current `git status` before editing or committing.
+  `a966a7d`; the Member 1 import fix is in `a8b86ef`; Member 2's implementation
+  is in `134a64b`. The current policy-approval edits are local and uncommitted.
+  The shared `milestone3/README.md` explains the approved query support,
+  current app shell, and component checks. Inspect `git status` before editing
+  or committing.
 - `.env`, `milestone3/logs/`, Python caches, and root `data/` are ignored by
   [`.gitignore`](../.gitignore). Recreate local credentials from
   [`.env.example`](../.env.example); never copy secrets into the repository.
@@ -151,6 +153,32 @@ prediction view is part of Member 4 integration.
   the normal Streamlit app.
 
 ## Change log
+
+- **2026-12-06 - Member 1 entity-source compatibility fix.** Updated
+  `member1/entities.py` to read names and aliases from versioned M1 raw CSVs
+  while limiting results to graph IDs from the versioned M2 CSVs. Added a
+  newer-race boundary check in `member1/tests/test_integration_edges.py` and
+  updated Member 1 provenance notes. The common graph records have the same
+  fields used for entity resolution, while M1 has later entities absent from
+  the graph. Verification: 21 Member 1 tests, 74 M3 tests, and 50/50 offline
+  routing cases pass with no CSV fixture failures. Member 4 still needs an
+  app-level integration check.
+
+- **2026-12-06 - Team approval of Member 2 graph metric policies.** The user
+  accepted the documented counting rules, including no 100-entry minimum for
+  a single-constructor reliability result. Promoted all 24 pending templates
+  in `src/cypher_templates.py`, updated the 30 affected QA case expectations
+  in `evaluation/graph_retrieval_qa.json`, and changed the evaluator to use the
+  default client and engine. Updated registry/retrieval/client tests,
+  `docs/intent_catalog.md`, `docs/member2_integration.md`, and `README.md`.
+  Fixed the Neo4j client to read the ignored root `.env`, matching the LLM
+  client and project setup. Verification: 74 M3 tests, 50/50 rule-mode routes,
+  and 47/47 read-only live cases across all 37 approved templates pass with no
+  CSV fixture failures; see the
+  [retrieval report](evaluation/results/member2_retrieval.json). The connection
+  was checked using local-only credentials, which are not versioned. Next owner:
+  Member 4 integrates the default approved path; Member 3 runs real-row LLM
+  evaluation.
 
 - **2026-12-06 - Member 2 Batch 7 target selection and artifact verification.**
   `src/pre_race_features.py` now resolves target grid and constructor without

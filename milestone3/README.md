@@ -2,15 +2,16 @@
 
 **Current status:** the complete app is not yet implemented. Member 1 has
 defined 12 intent labels and built classification and entity extraction in
-[`member1/`](member1/). Member 2 still needs to implement matching Neo4j query
-templates and prediction; Member 4 still needs to connect the stages in the
-chat and prediction views. Member 3's grounded-answer and OpenRouter code works
-with demonstration rows, while real-data evaluation remains pending.
+[`member1/`](member1/). Member 2 has implemented 37 team-approved Neo4j query
+templates, saved-model prediction, and local explanations. Member 4 still needs
+to connect the stages in the chat and prediction views. Member 3's grounded
+answer and OpenRouter code works with demonstration rows, while real-data LLM
+evaluation remains pending.
 
-Member 1's [`INTENT_CONTRACT.csv`](member1/INTENT_CONTRACT.csv) lists the proposed
-intents and metrics. A question classified as `ready` does not have an answer
-until Member 2 supplies a matching template and retrieved rows. The team must
-agree on which `(intent, metric)` combinations the app supports.
+Member 1's [`INTENT_CONTRACT.csv`](member1/INTENT_CONTRACT.csv) lists the intent
+and metric labels. Member 2's registry covers the graph combinations. A
+question classified as `ready` gets a graph answer only after the app connects
+the parser, retrieval engine, and answer layer.
 
 Read [HANDOFF.md](HANDOFF.md) for each member's current status, verified tests,
 integration boundaries, and next steps. Agents should update it after

@@ -114,7 +114,7 @@ def evaluate_cases(cases=None, *, live_client=None):
         if session and parsed["status"] == "ready":
             sessions[session] = parsed
         fixture = OfflineFixtureClient(gold)
-        engine = RetrievalEngine(fixture, allow_development=True)
+        engine = RetrievalEngine(fixture)
         result = engine.retrieve(parsed)
         ground = GroundingContext(**grounding_payload(case["question"], parsed, result))
         blocked = OfflineFixtureClient(gold)
@@ -150,7 +150,7 @@ def evaluate_cases(cases=None, *, live_client=None):
         reference = {"status": "ready", "intent": template.intent, "metric": template.metric,
                      "entities": parameters}
         started = perf_counter()
-        table = RetrievalEngine(live_client, allow_development=True).retrieve(reference)
+        table = RetrievalEngine(live_client).retrieve(reference)
         elapsed_ms = round((perf_counter() - started) * 1000, 2)
         item = {
             "id": case["id"], "template": name, "policy_status": policy, "parameters": parameters,
@@ -219,7 +219,7 @@ def main():
     cli.add_argument("--output", type=Path, help="Save JSON results to this path")
     args = cli.parse_args()
     if args.live:
-        with Neo4jReadOnlyClient(allow_development=True) as client:
+        with Neo4jReadOnlyClient() as client:
             report = evaluate_cases(live_client=client)
     else:
         report = evaluate_cases()
