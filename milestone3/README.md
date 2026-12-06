@@ -5,8 +5,9 @@ defined 12 intent labels and built classification and entity extraction in
 [`member1/`](member1/). Member 2 has implemented 37 team-approved Neo4j query
 templates, saved-model prediction, and local explanations. Member 4 still needs
 to connect the stages in the chat and prediction views. Member 3's grounded
-answer and OpenRouter code works with demonstration rows, while real-data LLM
-evaluation remains pending.
+answer and OpenRouter code have been tested with real graph rows. The full
+three-model evaluation is partially collected and paused by the provider's
+free-tier daily request limit; see the [partial report](evaluation/results/llm_partial_report.md).
 
 Member 1's [`INTENT_CONTRACT.csv`](member1/INTENT_CONTRACT.csv) lists the intent
 and metric labels. Member 2's registry covers the graph combinations. A
@@ -45,3 +46,18 @@ rows, run `python -m milestone3.scripts.check_openrouter`. To compare the three
 fixed models on the same demonstration rows, run
 `python -m milestone3.scripts.compare_demo_llms`. These two commands make live
 API requests; their outputs are **not** the final Milestone 3 evaluation.
+To run one real Neo4j question through Member 1, Member 2, and one selected
+OpenRouter model in the terminal, use:
+
+```powershell
+python -m milestone3.scripts.check_real_qa
+```
+
+The default question asks for Hamilton's 2021 podium count. The command prints
+the resolved IDs, registered query name, actual graph rows, model answer, token
+counts, and latency. Use `--question`, `--model`, and `--style` to change the
+test. This is a real-data smoke check, not the scored three-model evaluation.
+
+The resumable real-data evaluation and local M1 explanation checks are in
+[`docs/llm_contract.md`](docs/llm_contract.md). The partial report states
+exactly which model answers and human ratings are still missing.

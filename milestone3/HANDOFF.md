@@ -28,7 +28,7 @@ and observed; it does not replace either source of requirements.
 | --- | --- | --- | --- |
 | Intent and entities | Member 1 | The `member1/` package implements 12 labels, rule/embedding/hybrid classifiers, graph-scoped entity resolution from M1 raw CSVs, follow-ups, tests, and recorded evaluations. Its 21 tests and the 50-case Member 1-to-Member 2 offline route check pass. The older `src/intent_rules.py`, `src/intent_neural.py`, and `src/entities.py` remain scaffolds. | Review classifier errors and alias/follow-up limits; integrate the package into the app and add a full pipeline test. The real embedding model's recorded results were not rerun in this workspace. |
 | Graph retrieval and prediction | Member 2 | All 37 templates use team-approved counting policies and execute by default. The post-approval live run passed 47/47 cases against CSV gold; 50/50 rule-mode routes and 74 M3 tests pass. The saved LightGBM model, pre-race feature builder, SHAP and optional date-bounded graph context are available. | Connect the callable contracts to Members 3 and 4. See the [Member 2 guide](docs/member2_integration.md). |
-| LLM layer | Member 3 | Grounded prompt, OpenRouter adapter, fixed three-model list, comparison collector, demo scripts, docs, and 9 focused mocked tests exist. A small live demonstration succeeded. | Run zero/few-shot comparison on real retrieved rows; score correctness, faithfulness, refusal, explanation fidelity, latency/tokens; prepare 40-answer two-rater sheet and before/after improvement. |
+| LLM layer | Member 3 | Grounded prompt, OpenRouter adapter, fixed three-model list, and resumable real-data runners exist. The 50 QA routes and 47 live graph rows passed. A partial three-model, zero/few-shot run saved 49 genuine answers and 74 API fallbacks before the free-tier daily limit was confirmed. Five M1 prediction/SHAP cases passed local checks (4/5 known outcome matches); a partial 25-answer zero-shot two-rater sheet and automated usage summary are saved. | Resume failed and missing model calls after quota reset, run prediction explanation LLM comparisons, obtain two independent human ratings, score quality, and rerun a measured improvement. See the [partial report](evaluation/results/llm_partial_report.md). |
 | State and integration | Member 4 | `app.py` is a Streamlit shell. `src/session_state.py`, `src/tracing.py`, and `src/graph_visualization.py` are scaffolds. | Connect all stages, build chat/prediction views, clarification and follow-ups, visible cache, graph trace, turn logs, validation, and mocked end-to-end tests. |
 
 The PDF assigns the final report across the team. Every member must be able to
@@ -74,7 +74,7 @@ and prediction. Do not conflate them.
 
 ## Actual test flow versus intended app flow
 
-The Member 3 LLM checks so far used **fabricated demonstration rows**, not Neo4j:
+The earlier Member 3 demonstration checks used **fabricated rows**, not Neo4j:
 
 ```text
 scripts/check_openrouter.py                 -> one openrouter/free request
@@ -84,6 +84,12 @@ scripts/compare_demo_llms.py                 -> fixed model IDs
   -> src/openrouter_client.py + settings.py  -> HTTPS request and local key
   -> ignored logs/demo_llm_comparison.jsonl  -> raw answer/usage records
 ```
+
+The real-data evaluation now runs `evaluation/run_real_llm_eval.py` after
+checking live Cypher rows against independent CSV facts. It uses 47 graph
+cases plus empty and out-of-scope cases and saves per-model/shot records under
+`evaluation/results/`. The partial run is described in
+[`evaluation/results/llm_partial_report.md`](evaluation/results/llm_partial_report.md).
 
 The intended app flow, **not yet implemented end to end**, is:
 
@@ -130,8 +136,9 @@ prediction view is part of Member 4 integration.
   observations are not real-data evaluation scores or a model ranking.
 - Member 2 saved the [retrieval QA](evaluation/results/member2_retrieval.json)
   and [prediction checks](evaluation/results/member2_predictions.json).
-- No model-quality scoring, two-rater sheet, or integrated UI check has been
-  completed in M3.
+- The partial automated LLM summary and a 25-answer zero-shot human rating sheet exist;
+  neither contains finished correctness, faithfulness, or fluency scores. The
+  integrated UI check is still pending.
 
 ## Working-tree and setup notes
 
@@ -153,6 +160,95 @@ prediction view is part of Member 4 integration.
   the normal Streamlit app.
 
 ## Change log
+
+- **2026-12-06 - Five-question LLM answer inspection.** Compared all 30
+  successful answers for the five questions with complete three-model,
+  zero/few-shot coverage against their frozen Neo4j rows. The requested names
+  and numbers matched in this narrow scalar-answer sample; full faithfulness
+  and broader correctness scoring remain pending. Recorded per-model sample
+  mean latency, provider output tokens, and visible answer length in the
+  [partial report](evaluation/results/llm_partial_report.md). No final model
+  ranking is claimed. Next: finish the diverse 40-question comparison and
+  independent human ratings.
+
+- **2026-12-06 - Human rating instructions and report integration.** Replaced
+  the evaluation README placeholder with the exact CSV locations, two-rater
+  fluency/causal rubric, correctness/faithfulness checks, and reproducible
+  report command. Added `evaluation/summarize_human_ratings.py` and focused
+  tests. It validates all 120 expected zero-shot model answers and six rating
+  fields per row, aggregates scores by model, and updates a marked section of
+  `docs/report.md` only when complete. A check of the current partial sheet
+  reported 25 answers present and 0 fully rated; no final scores were written.
+  Verification: 84 M3 tests pass and `git diff --check` has no errors. Next:
+  Member 3 completes provider answers; two people rate the final sheet; then
+  run the summarizer with `--update-report`.
+
+- **2026-12-06 - Qualitative-sheet requirement correction.** Rechecked page 7
+  of the PDF: it requires 40 distinct questions, four per intent, with answers
+  from every compared model and two human fluency ratings. It separately asks
+  for zero-shot/few-shot comparisons on the same models and rows, but does not
+  say both styles must receive human ratings for all 40. Changed
+  `evaluation/score_llm_eval.py` to build one consistent prompt-style sheet by
+  default: 40 questions x 3 models = 120 rows. The currently available
+  zero-shot partial sheet has 25 successful answers; all human fields remain
+  blank. The broader two-style runner remains available. Verification: 82 M3
+  tests pass and `git diff --check` reports no errors. Next: Member 3 resumes
+  the model comparison after the provider limit resets.
+
+- **2026-12-06 - Member 3 partial full comparison and rate-limit diagnosis.**
+  Added `evaluation/score_llm_eval.py`,
+  `evaluation/run_prediction_llm_eval.py`, focused mocked tests, and a versioned
+  partial report and review sheet. The full real-data runner again verified
+  50/50 routes and 47/47 live graph facts, then saved 123 combinations: 49
+  provider answers and 74 API fallbacks, with 165 still unattempted. A separate
+  diagnostic returned HTTP 429 `openrouter_free_tier_daily`; the key metadata
+  showed free-tier status. The runner now stops on 429 and enforces a 3.2-second
+  gap between provider calls. Local prediction evaluation passed SHAP
+  additivity on five cases, covered both predicted classes, and matched four
+  known outcomes. The partial rating CSV contains 25 real zero-shot answers with blank
+  human fields. The PDF requires 40 questions answered by every compared model
+  in the qualitative sheet; rating both prompt styles for all 40 was our larger
+  plan, not an explicit PDF minimum. Verification: 82 M3 tests passed; the five prediction contexts
+  passed preparation without exposing actual outcomes to LLM prompts. Next:
+  Member 3 resumes calls when free quota resets; two human raters provide
+  scores; Member 4 handles app integration. No final model ranking is claimed.
+
+- **2026-12-06 - Member 3 live evaluation runner and pilot.** Added
+  `evaluation/run_real_llm_eval.py` and two mocked tests. The runner recomputes
+  correct-template gold facts from Neo4j at evaluation time, checks the 50 QA
+  routes and 47 graph results, freezes identical rows for three fixed models,
+  and appends each zero/few-shot record to JSONL for resumption. The live
+  preparation passed 47/47 queries and 50/50 routes. A one-question,
+  six-record pilot initially produced five model answers and one `API connection
+  error` fallback. Added `--retry-errors`, which retries only failed combinations
+  and replaces the failed record while retaining an attempt count. The failed
+  Baidu zero-shot request succeeded on its second attempt; all six final pilot
+  records have answers. The records are in ignored `logs/real_llm_pilot.jsonl`. Updated
+  `docs/llm_contract.md`. The full multi-question run, answer-quality scoring,
+  five prediction explanations, 40-question two-rater review, and improvement
+  comparison remain. Next owner: Member 3 for automated scoring and run; the
+  team supplies two human raters for the fluency sheet.
+
+- **2026-12-06 - QA question provenance check.** The 50-case
+  `evaluation/graph_retrieval_qa.json` set is hand-authored from the registered
+  intents/templates and real graph-scope entities; expected rows come from the
+  independent M2 CSV oracle. One circuit-altitude question exactly matched a
+  Member 1 classifier seed example, so it was rephrased without changing its
+  expected entity, template, parameters, or gold rows. Verification: zero exact
+  overlaps with Member 1 seed examples and 50/50 offline routes with no CSV
+  fixture failures. The earlier 47/47 live query check remains applicable to
+  the unchanged bound queries. Next: Member 3 should review case balance and
+  answer quality before treating this set as the final LLM evaluation sample.
+
+- **2026-12-06 - Member 3 real-data terminal smoke check.** Added
+  `scripts/check_real_qa.py` and mocked integration tests. The script routes
+  one question through Member 1 parsing, Member 2 approved retrieval, and one
+  selected OpenRouter model, printing actual named Neo4j rows before the model
+  answer. A read-only live run for Hamilton's 2021 podiums retrieved 17 podiums
+  in 22 entries and the selected `liquid/lfm-3-1.7b:free` model answered 17.
+  The two new mocked checks pass. Updated the README and Member 3 contract.
+  This is a one-case smoke check; three-model scoring, 40-answer human review,
+  and the full app flow remain pending.
 
 - **2026-12-06 - Member 1 entity-source compatibility fix.** Updated
   `member1/entities.py` to read names and aliases from versioned M1 raw CSVs

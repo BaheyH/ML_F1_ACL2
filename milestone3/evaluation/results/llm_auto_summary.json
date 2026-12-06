@@ -1,0 +1,91 @@
+{
+  "scope": "Automated collection and review hints; no claimed answer correctness or faithfulness score.",
+  "eligible_qa_cases": 48,
+  "expected_records": 288,
+  "saved_records": 123,
+  "complete": false,
+  "provider_complete": false,
+  "rating_style": "zero_shot",
+  "rating_question_count": 40,
+  "rating_expected_answers": 120,
+  "rating_successful_answers": 25,
+  "rating_complete": false,
+  "missing_records": 165,
+  "records_by_expected_status": {
+    "success": 123
+  },
+  "provider_answers": 49,
+  "api_error_count": 74,
+  "api_errors_by_model": {
+    "liquid/lfm-3-1.7b:free": 26,
+    "baidu/ernie-5.5-flash-preview:free": 26,
+    "nvidia/nemotron-3-ultra-550b-a55b:free": 22
+  },
+  "out_of_scope_refusal": {
+    "correct": 0,
+    "total": 0,
+    "measures": "application refusal; no model call"
+  },
+  "empty_result_handling": {
+    "correct": 0,
+    "total": 0,
+    "measures": "application fallback; no model call"
+  },
+  "unsupported_numeric_review_hints": [],
+  "latency_and_tokens": [
+    {
+      "model_id": "baidu/ernie-5.5-flash-preview:free",
+      "prompt_style": "few_shot",
+      "total_cases": 20,
+      "successful_calls": 7,
+      "mean_latency_seconds": 1.7156293571377839,
+      "mean_input_tokens": 341.85714285714283,
+      "mean_output_tokens": 242.57142857142858
+    },
+    {
+      "model_id": "baidu/ernie-5.5-flash-preview:free",
+      "prompt_style": "zero_shot",
+      "total_cases": 21,
+      "successful_calls": 8,
+      "mean_latency_seconds": 2.2485565999886603,
+      "mean_input_tokens": 245.5,
+      "mean_output_tokens": 290.25
+    },
+    {
+      "model_id": "liquid/lfm-3-1.7b:free",
+      "prompt_style": "few_shot",
+      "total_cases": 20,
+      "successful_calls": 7,
+      "mean_latency_seconds": 2.580491557160193,
+      "mean_input_tokens": 338.42857142857144,
+      "mean_output_tokens": 590.1428571428571
+    },
+    {
+      "model_id": "liquid/lfm-3-1.7b:free",
+      "prompt_style": "zero_shot",
+      "total_cases": 21,
+      "successful_calls": 8,
+      "mean_latency_seconds": 3.292074724980921,
+      "mean_input_tokens": 240.75,
+      "mean_output_tokens": 631.75
+    },
+    {
+      "model_id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "prompt_style": "few_shot",
+      "total_cases": 20,
+      "successful_calls": 10,
+      "mean_latency_seconds": 8.888075019989628,
+      "mean_input_tokens": 354.6,
+      "mean_output_tokens": 226.3
+    },
+    {
+      "model_id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "prompt_style": "zero_shot",
+      "total_cases": 21,
+      "successful_calls": 9,
+      "mean_latency_seconds": 6.998433844445066,
+      "mean_input_tokens": 251.44444444444446,
+      "mean_output_tokens": 196.0
+    }
+  ]
+}
