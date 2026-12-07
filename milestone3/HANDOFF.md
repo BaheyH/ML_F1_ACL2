@@ -171,6 +171,15 @@ prediction view is part of Member 4 integration.
 
 ## Change log
 
+- **2026-12-07 - Member 4 Pixel GP showcase upgrades (Timing Tower, Ghost Delta, Podium/H2H, Fact Highlighter, Liveries, Demo Tour).**
+  Added 6 interactive Member 4 polish upgrades across `src/graph_visualization.py`, `src/app_controller.py`, `app.py`, and `tests/test_integration.py`:
+  1. `score_race_grid` & `render_race_timing_tower_html`: 1-click **Score Full Race Grid** broadcast timing tower (`P1-P20`) with `τ = 0.29` cutoff bar and click-to-inspect top contender buttons.
+  2. `render_ghost_delta_html`: Counterfactual **Ghost Lap Delta** comparison in **Manual What-If Simulator** showing percentage-point shifts, grid deltas, and verdict flips.
+  3. `render_result_highlight_html`: Fact-backed 16-bit 3-step **Podium Stand** (`race_results`/`podium`) and **Head-to-Head Duel** tug-of-war bar above chat comparisons.
+  4. `extract_verified_fact_tokens` & tag-safe `format_answer_html`: Sidebar `Highlight Verified Facts` toggle marking exact retrieved Neo4j numbers and names inside grounded LLM answers without mutating HTML tags.
+  5. `CONSTRUCTOR_LIVERY_COLORS` & `constructor_livery_color`: Team livery accents across Starting Grid slots, Radio Memory constructor chips, Timing Tower stripes, and Podium steps.
+  6. `compute_demo_checklist`: Sidebar `Demo Tour` 5-step presentation tracker.
+
 - **2026-12-07 - Member 4 + `origin/MS3` Groq integration.**
   Merged Member 3's Groq baseline (`origin/MS3`) with Member 4's integrated 16-Bit Pixel GP app and added a sidebar **LLM Provider** toggle (`Groq` / `OpenRouter`) in `app.py` and `src/app_controller.py` supporting both `GROQ_API_KEY` (`GroqClient`, `GROQ_MODEL_IDS`) and `OPENROUTER_API_KEY` (`OpenRouterClient`, `UI_MODEL_IDS`).
 

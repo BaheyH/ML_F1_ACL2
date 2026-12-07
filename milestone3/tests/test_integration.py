@@ -14,25 +14,33 @@ from milestone3.app import STARTER_PROMPTS
 from milestone3.member1.pipeline import Member1Pipeline
 from milestone3.src.app_controller import (
     PROJECT_ROOT,
+    HistoricalRaceCatalog,
     RetryingAnswerClient,
     UnavailableAnswerClient,
     apply_clarification_choice,
     build_prediction_grounding_context,
+    compute_demo_checklist,
     compute_session_telemetry,
     explain_prediction_with_models,
     export_session_markdown,
+    extract_verified_fact_tokens,
     format_answer_html,
     handle_chat_message,
     parse_and_validate_manual_inputs,
+    score_race_grid,
     suggest_followup_prompts,
 )
 from milestone3.src.graph_visualization import (
     build_trace_tables,
+    constructor_livery_color,
     figure_to_png_bytes,
     format_non_causal_shap_summary,
+    render_ghost_delta_html,
     render_interactive_subgraph_html,
     render_pipeline_telemetry_strip_html,
     render_probability_gauge_html,
+    render_race_timing_tower_html,
+    render_result_highlight_html,
     render_sector_race_bar_html,
     render_shap_chart_matplotlib,
     render_starting_grid_html,
@@ -407,9 +415,15 @@ class EndToEndIntegrationTests(TestCase):
         at.run()
         self.assertEqual(len(at.exception), 0, f"Unexpected Chat view exception: {at.exception}")
 
-        # Switch to Prediction view -> Historical tab -> Manual What-If invalid refusal & valid run.
+        # Switch to Prediction view -> Copy Historical to What-If -> Manual invalid refusal & valid run.
         at.radio(key="active_view").set_value("Podium Prediction").run()
         self.assertEqual(len(at.exception), 0, f"Unexpected Prediction view exception: {at.exception}")
+
+        copy_btn = next(b for b in at.button if b.label == "Copy Pre-Race Features to What-If Form →")
+        copy_btn.click().run()
+        self.assertEqual(len(at.exception), 0, f"Copy-to-What-If raised exception: {at.exception}")
+        self.assertEqual(at.session_state["pred_mode"], "Manual What-If Simulator")
+        self.assertIsNotNone(at.session_state["whatif_ghost_baseline"])
 
         at.radio(key="pred_mode").set_value("Manual What-If Simulator").run()
         self.assertEqual(len(at.exception), 0, f"Unexpected Manual mode exception: {at.exception}")
@@ -716,4 +730,147 @@ class EndToEndIntegrationTests(TestCase):
         overflow = render_starting_grid_html(22, driver_label="Driver")
         self.assertIn("BACK OF GRID · P22", overflow)
         self.assertIn("OVERFLOW SLOT P22", overflow)
+
+    def test_fact_highlighter_tag_safety_and_demo_checklist(self) -> None:
+        tokens = extract_verified_fact_tokens(
+            [
+                {
+                    "driver_id": 1,
+                    "driver_name": "Lewis Hamilton",
+                    "season_year": 2021,
+                    "podiums": 17,
+                    "race_entries": 12,
+                }
+            ]
+        )
+        self.assertIn("17", tokens)
+        self.assertIn("12", tokens)
+        self.assertIn("2021", tokens)
+        self.assertIn("Lewis Hamilton", tokens)
+        self.assertNotIn("1", tokens)
+
+        rendered = format_answer_html(
+            "**Lewis Hamilton** got `17` podiums in `2021` (12 top finishes).\n<script>alert(1)</script>",
+            verified_tokens=tokens,
+        )
+        # CSS attributes or tag internals must never be altered even if "12" or "1" is in tokens.
+        self.assertIn('<span class="px-fact-hit">Lewis Hamilton</span>', rendered)
+        self.assertIn('<span class="px-fact-hit">17</span>', rendered)
+        self.assertIn('<span class="px-fact-hit">2021</span>', rendered)
+        self.assertIn('<span class="px-fact-hit">12</span>', rendered)
+        self.assertIn("background:#101322;", rendered)
+        self.assertNotIn("<script>", rendered)
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", rendered)
+
+        checklist_empty = compute_demo_checklist([], has_prediction=False)
+        self.assertEqual(len(checklist_empty), 5)
+        self.assertTrue(all(not item["done"] for item in checklist_empty))
+
+        checklist_full = compute_demo_checklist(
+            [
+                {"status": "clarify_entities", "trace": None},
+                {
+                    "status": "success",
+                    "cache_snapshot": {"retained_slots": ["driver_id"]},
+                    "trace": {"cypher": "MATCH ..."},
+                },
+                {"status": "out_of_scope", "trace": None},
+            ],
+            has_prediction=True,
+        )
+        self.assertTrue(all(item["done"] for item in checklist_full))
+
+    def test_race_timing_tower_ghost_delta_and_chat_result_widgets(self) -> None:
+        self.assertEqual(constructor_livery_color("Ferrari"), "#DC0000")
+        self.assertEqual(constructor_livery_color("McLaren Mercedes"), "#FF8000")
+        self.assertEqual(constructor_livery_color(None), "#D91E18")
+
+        service = PodiumPredictionService()
+        catalog = HistoricalRaceCatalog()
+        races_2024 = catalog.races_for_season(2024)
+        self.assertGreater(len(races_2024), 0)
+        tower = score_race_grid(service, catalog, races_2024[0]["race_id"])
+        self.assertGreaterEqual(len(tower["entries"]), 18)
+        self.assertEqual(tower["entries"][0]["rank"], 1)
+
+        first_id = tower["entries"][0]["driver_id"]
+        tower_html = render_race_timing_tower_html(tower, selected_driver_id=first_id)
+        self.assertIn("TIMING TOWER", tower_html)
+        self.assertIn("ABOVE = PODIUM FINISH", tower_html)
+        self.assertIn("ACTIVE", tower_html)
+
+        xss_tower_html = render_race_timing_tower_html(
+            {
+                "race_name": "<script>gp</script>",
+                "year": 2024,
+                "threshold": 0.29,
+                "entries": [
+                    {
+                        "rank": 1,
+                        "driver_id": 99,
+                        "driver_name": "<script>drv</script>",
+                        "constructor_name": "Ferrari",
+                        "grid": 1,
+                        "probability": 0.75,
+                    },
+                    {
+                        "rank": 2,
+                        "driver_id": 100,
+                        "driver_name": "Driver Two",
+                        "constructor_name": "McLaren",
+                        "grid": 12,
+                        "probability": 0.15,
+                    },
+                ],
+            },
+            selected_driver_id=99,
+        )
+        self.assertNotIn("<script>drv</script>", xss_tower_html)
+        self.assertIn("&lt;script&gt;drv&lt;/script&gt;", xss_tower_html)
+        self.assertIn("#DC0000", xss_tower_html)
+
+        delta_html = render_ghost_delta_html(
+            {"probability": 0.752, "predicted_label": "Podium Finish", "grid": 1, "label": "Max · 2024"},
+            {"probability": 0.214, "predicted_label": "No Podium", "grid": 11},
+        )
+        self.assertIn("GHOST LAP DELTA", delta_html)
+        self.assertIn("-53.8 pp", delta_html)
+        self.assertIn("VERDICT FLIPPED", delta_html)
+        self.assertIn("GRID G1 &rarr; G11", delta_html)
+
+        podium_html = render_result_highlight_html(
+            {
+                "intent": "race_results",
+                "metric": "podium",
+                "rows": [
+                    {"race_name": "Bahrain GP", "race_date": "2023-03-05", "position_order": 1, "driver_name": "Max Verstappen", "constructor_name": "Red Bull", "points": 25},
+                    {"race_name": "Bahrain GP", "race_date": "2023-03-05", "position_order": 2, "driver_name": "Sergio Perez", "constructor_name": "Red Bull", "points": 18},
+                    {"race_name": "Bahrain GP", "race_date": "2023-03-05", "position_order": 3, "driver_name": "Fernando Alonso", "constructor_name": "Aston Martin", "points": 15},
+                ],
+            }
+        )
+        self.assertIn("PODIUM STAND", podium_html)
+        self.assertIn("Fernando Alonso", podium_html)
+
+        h2h_html = render_result_highlight_html(
+            {
+                "intent": "head_to_head",
+                "metric": "race_finishes",
+                "rows": [
+                    {
+                        "driver_a_name": "Lewis Hamilton",
+                        "driver_b_name": "Nico Rosberg",
+                        "driver_a_ahead": 10,
+                        "driver_b_ahead": 9,
+                        "ties": 0,
+                        "shared_races": 21,
+                    }
+                ],
+            }
+        )
+        self.assertIn("HEAD-TO-HEAD", h2h_html)
+        self.assertIn("Lewis Hamilton", h2h_html)
+        self.assertIn("21 SHARED", h2h_html)
+
+        self.assertEqual(render_result_highlight_html({"intent": "driver_season_performance", "metric": "wins", "rows": [{"wins": 8}]}), "")
 

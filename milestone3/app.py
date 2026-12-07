@@ -25,22 +25,29 @@ from milestone3.src.app_controller import (
     UI_MODELS_BY_PROVIDER,
     UnavailableAnswerClient,
     apply_clarification_choice,
+    compute_demo_checklist,
     compute_session_telemetry,
     explain_prediction_with_models,
     export_session_markdown,
+    extract_verified_fact_tokens,
     format_answer_html,
     format_model_label,
     handle_chat_message,
     parse_and_validate_manual_inputs,
+    score_race_grid,
     suggest_followup_prompts,
 )
 from milestone3.src.graph_visualization import (
     DARK_PALETTE,
+    constructor_livery_color,
     figure_to_png_bytes,
     format_non_causal_shap_summary,
+    render_ghost_delta_html,
     render_interactive_subgraph_html,
     render_pipeline_telemetry_strip_html,
     render_probability_gauge_html,
+    render_race_timing_tower_html,
+    render_result_highlight_html,
     render_sector_race_bar_html,
     render_shap_chart_matplotlib,
     render_starting_grid_html,
@@ -482,6 +489,13 @@ def _inject_pixel_css(manual_field_css: str = "") -> None:
     color: #FF4D6D;
     border: 1px solid #FF4D6D;
   }}
+  .px-fact-hit {{
+    background: #0B291E;
+    color: #22FF88;
+    border: 1px solid #22FF88;
+    padding: 0 4px;
+    font-weight: 700;
+  }}
 
   /* Full Pixel GP styling for native Streamlit controls */
   [data-testid="stButton"] button,
@@ -829,8 +843,12 @@ def _init_session() -> ConversationSession:
         st.session_state["m4_session"] = ConversationSession()
     if "active_view" not in st.session_state:
         st.session_state["active_view"] = VIEW_CHAT
+    if "pending_active_view" in st.session_state:
+        st.session_state["active_view"] = st.session_state.pop("pending_active_view")
     if "pred_mode" not in st.session_state:
         st.session_state["pred_mode"] = "Historical Race Lookup"
+    if "pending_pred_mode" in st.session_state:
+        st.session_state["pred_mode"] = st.session_state.pop("pending_pred_mode")
     if "pred_result" not in st.session_state:
         st.session_state["pred_result"] = None
     if "pred_llm_comparison" not in st.session_state:
@@ -920,7 +938,7 @@ def _run_clarification_choice(
 def _render_sidebar(
     session: ConversationSession,
     logger: TurnLogger,
-) -> tuple[tuple[str, str], str, str, str]:
+) -> tuple[tuple[str, str], str, str, str, bool]:
     with st.sidebar:
         st.html(
             f'<div class="px-sidebar-head">'
@@ -972,6 +990,11 @@ def _render_sidebar(
     with st.sidebar:
         st.html('<div class="px-kerb"></div>')
     st.sidebar.markdown("### Diagnostics & State")
+    highlight_facts = st.sidebar.toggle(
+        "Highlight Verified Facts",
+        value=True,
+        key="cfg_highlight_facts",
+    )
 
     if st.sidebar.button("Test Neo4j Connection", width="stretch"):
         with _pixel_loader(
@@ -1060,7 +1083,24 @@ def _render_sidebar(
         width="stretch",
     )
 
-    return (model_a, model_b), prompt_style, classifier_mode, provider
+    demo_steps = compute_demo_checklist(
+        session.history,
+        has_prediction=bool(st.session_state.get("pred_result")),
+    )
+    demo_done = sum(1 for item in demo_steps if item["done"])
+    with st.sidebar.expander(f"Demo Tour ({demo_done}/{len(demo_steps)} Laps)", expanded=False):
+        demo_rows_html = "".join(
+            f'<div style="display:flex;align-items:flex-start;gap:6px;margin-bottom:5px;font-size:11.5px;">'
+            f'<span style="font-family:Silkscreen,monospace;font-size:10px;color:{"#22FF88" if item["done"] else "#64748B"};">'
+            f'{"[OK]" if item["done"] else "[  ]"}</span>'
+            f'<div><div style="color:{"#F4F6FB" if item["done"] else "#9BA7C9"};font-weight:600;">{html.escape(item["label"])}</div>'
+            f'<div style="font-size:10px;color:#64748B;">{html.escape(item["hint"])}</div></div>'
+            f'</div>'
+            for item in demo_steps
+        )
+        st.html(f'<div class="px-sidebar-card">{demo_rows_html}</div>')
+
+    return (model_a, model_b), prompt_style, classifier_mode, provider, highlight_facts
 
 
 def _render_entity_cache_bar(session: ConversationSession, label_index: EntityLabelIndex) -> None:
@@ -1081,8 +1121,12 @@ def _render_entity_cache_bar(session: ConversationSession, label_index: EntityLa
 
     for slot_key, raw_val in cache.entities.items():
         slot_name = SLOT_DISPLAY_NAMES.get(slot_key, slot_key)
-        color = SLOT_COLORS.get(slot_key, "#64748B")
         val_label = label_index.format_slot(slot_key, raw_val)
+        color = (
+            constructor_livery_color(val_label)
+            if slot_key == "constructor_id"
+            else SLOT_COLORS.get(slot_key, "#64748B")
+        )
         tag = ""
         if slot_key in cache.updated_slots:
             tag = ' <span class="px-font" style="color:#22FF88;font-size:9px;font-weight:700;">NEW</span>'
@@ -1103,10 +1147,19 @@ def _render_entity_cache_bar(session: ConversationSession, label_index: EntityLa
             st.rerun()
 
 
-def _render_model_comparison_cards(turn: Mapping[str, Any]) -> None:
+def _render_model_comparison_cards(
+    turn: Mapping[str, Any],
+    *,
+    highlight_facts: bool = False,
+) -> None:
     answers = list(turn.get("answers") or ())
     if not answers:
         return
+    fact_tokens = (
+        extract_verified_fact_tokens(turn.get("rows") or ())
+        if highlight_facts
+        else []
+    )
     cols = st.columns(len(answers))
     for col, ans in zip(cols, answers):
         with col:
@@ -1127,7 +1180,10 @@ def _render_model_comparison_cards(turn: Mapping[str, Any]) -> None:
                 if used_fallback
                 else '<span class="px-pill px-pill-ok">GROUNDED</span>'
             )
-            answer_html = format_answer_html(str(ans.get("answer") or ""))
+            answer_html = format_answer_html(
+                str(ans.get("answer") or ""),
+                verified_tokens=fact_tokens if (highlight_facts and not used_fallback) else None,
+            )
             st.html(
                 f'<div class="px-model-card">'
                 f'<div class="px-model-head">'
@@ -1257,6 +1313,7 @@ def _render_chat_view(
     prompt_style: str,
     classifier_mode: str,
     provider: str = "openrouter",
+    highlight_facts: bool = True,
 ) -> None:
     label_index = _load_label_index()
     if st.session_state.get("classifier_warning"):
@@ -1361,7 +1418,7 @@ def _render_chat_view(
             if handoff:
                 st.caption("Pre-resolved context: " + json.dumps(label_index.format_entities(handoff), ensure_ascii=False))
             if st.button("Open Podium Prediction View →", key=f"goto_pred_{turn['turn_id']}", type="primary"):
-                st.session_state["active_view"] = VIEW_PREDICTION
+                st.session_state["pending_active_view"] = VIEW_PREDICTION
                 st.session_state["pred_handoff"] = dict(handoff)
                 st.rerun()
             st.html(render_pipeline_telemetry_strip_html(turn))
@@ -1374,7 +1431,10 @@ def _render_chat_view(
             continue
 
         if status == "success":
-            _render_model_comparison_cards(turn)
+            highlight_html = render_result_highlight_html(turn)
+            if highlight_html:
+                st.html(highlight_html)
+            _render_model_comparison_cards(turn, highlight_facts=highlight_facts)
             sector_bar_html = render_sector_race_bar_html(
                 turn.get("answers") or (),
                 display_names=MODEL_DISPLAY_NAMES,
@@ -1451,19 +1511,49 @@ def _render_prediction_results(
     if "grid" in feature_values:
         selection = result.get("selection") or {}
         driver_id = selection.get("driver_id")
+        race_id = selection.get("race_id")
         driver_lbl = (
             _load_label_index().driver_name(int(driver_id))
             if driver_id is not None
             else "WHAT-IF DRIVER"
         )
+        con_name: str | None = None
+        if driver_id is not None and race_id is not None:
+            for ent in _load_race_catalog().entries_for_race(int(race_id)):
+                if int(ent["driver_id"]) == int(driver_id):
+                    con_name = str(ent.get("constructor_name") or "") or None
+                    break
         st.html(
             render_starting_grid_html(
                 feature_values.get("grid"),
                 qual_position=feature_values.get("qual_position_imputed"),
                 grid_penalty=feature_values.get("grid_penalty"),
                 driver_label=driver_lbl,
+                constructor_name=con_name,
             )
         )
+
+    ghost_baseline = st.session_state.get("whatif_ghost_baseline")
+    if (
+        (result.get("selection") or {}).get("mode") == "manual"
+        and isinstance(ghost_baseline, Mapping)
+    ):
+        g_col1, g_col2 = st.columns([0.85, 0.15], vertical_alignment="center")
+        with g_col1:
+            st.html(
+                render_ghost_delta_html(
+                    ghost_baseline,
+                    {
+                        "probability": float(result["probability"]),
+                        "predicted_label": str(result["predicted_label"]),
+                        "grid": feature_values.get("grid"),
+                    },
+                )
+            )
+        with g_col2:
+            if st.button("Clear Ghost", key="btn_clear_ghost", width="stretch"):
+                st.session_state.pop("whatif_ghost_baseline", None)
+                st.rerun()
 
     shap_block = result.get("shap") or {}
     col_chart, col_explain = st.columns([1.25, 1.0])
@@ -1629,6 +1719,8 @@ def _render_prediction_view(
         handoff = st.session_state.pop("pred_handoff", None) or {}
 
         default_year = int(handoff["year"]) if handoff.get("year") in seasons else (2024 if 2024 in seasons else seasons[0])
+        if handoff.get("year") in seasons:
+            st.session_state["hist_year"] = int(handoff["year"])
         c_year, c_race, c_driver = st.columns([0.8, 1.4, 1.4])
         with c_year:
             selected_year = st.selectbox(
@@ -1641,6 +1733,8 @@ def _render_prediction_view(
         race_ids = [r["race_id"] for r in races]
         race_labels = {r["race_id"]: f"R{r['round']:02d} · {r['name']} ({r['date']})" for r in races}
         default_race_idx = race_ids.index(int(handoff["race_id"])) if handoff.get("race_id") in race_ids else 0
+        if handoff.get("race_id") in race_ids:
+            st.session_state["hist_race_id"] = int(handoff["race_id"])
         with c_race:
             selected_race_id = st.selectbox(
                 "Grand Prix",
@@ -1656,6 +1750,8 @@ def _render_prediction_view(
             for e in entries
         }
         default_drv_idx = driver_ids.index(int(handoff["driver_id"])) if handoff.get("driver_id") in driver_ids else 0
+        if handoff.get("driver_id") in driver_ids:
+            st.session_state["hist_driver_id"] = int(handoff["driver_id"])
         with c_driver:
             selected_driver_id = st.selectbox(
                 "Driver Entry",
@@ -1665,11 +1761,25 @@ def _render_prediction_view(
                 key="hist_driver_id",
             )
 
+        if handoff.get("auto_predict") and driver_ids:
+            try:
+                st.session_state["pred_llm_comparison"] = None
+                st.session_state["pred_result"] = PredictionExperience(
+                    service, explainer=explainer
+                ).predict_historical(
+                    driver_id=int(selected_driver_id),
+                    race_id=int(selected_race_id),
+                    include_graph_context=False,
+                )
+            except (PredictionInputError, PredictionError) as exc:
+                st.session_state["pred_result"] = None
+                st.error(str(exc))
+
         opt1, opt2 = st.columns(2)
         include_graph = opt1.checkbox("Include strictly pre-race Neo4j graph context", value=True, key="hist_inc_graph")
         auto_llm = opt2.checkbox("Generate 2-model LLM explanation automatically", value=False, key="hist_auto_llm")
 
-        btn_run, btn_copy = st.columns([1.0, 1.0])
+        btn_run, btn_tower, btn_copy = st.columns([1.0, 1.0, 1.1])
         if btn_run.button("Run Prediction & SHAP", type="primary", width="stretch"):
             st.session_state["pred_llm_comparison"] = None
             with _pixel_loader(
@@ -1725,19 +1835,80 @@ def _render_prediction_view(
                     st.session_state["pred_result"] = None
                     st.error(str(exc))
 
+        if btn_tower.button("Score Full Race Grid", key="btn_score_grid", width="stretch"):
+            with _pixel_loader(
+                "PIT WALL · SCORING FULL STARTING GRID",
+                "Running saved Milestone 1 LightGBM across every driver entered in this Grand Prix...",
+            ):
+                st.session_state["pred_timing_tower"] = score_race_grid(
+                    service, catalog, int(selected_race_id)
+                )
+
         if btn_copy.button("Copy Pre-Race Features to What-If Form →", width="stretch"):
             try:
                 hist = service.feature_engineer.build_historical(
                     driver_id=int(selected_driver_id),
                     race_id=int(selected_race_id),
                 )
+                base_res = PredictionExperience(
+                    service, explainer=explainer
+                ).predict_historical(
+                    driver_id=int(selected_driver_id),
+                    race_id=int(selected_race_id),
+                    include_graph_context=False,
+                )
+                sel_entry = next(
+                    (e for e in entries if int(e["driver_id"]) == int(selected_driver_id)),
+                    None,
+                )
+                sel_race = next(
+                    (r for r in races if int(r["race_id"]) == int(selected_race_id)),
+                    None,
+                )
+                drv_nm = (sel_entry or {}).get("driver_name") or f"Driver #{selected_driver_id}"
+                race_nm = (sel_race or {}).get("name") or f"Race #{selected_race_id}"
+                st.session_state["whatif_ghost_baseline"] = {
+                    "probability": float(base_res["probability"]),
+                    "predicted_label": str(base_res["predicted_label"]),
+                    "grid": hist.features.get("grid"),
+                    "label": f"{drv_nm} · {selected_year} {race_nm}",
+                }
                 for fname, val in hist.features.items():
                     fval = float(val)
                     st.session_state[f"manual_{fname}"] = str(int(fval)) if fval.is_integer() else f"{fval:.3f}".rstrip("0").rstrip(".")
-                st.session_state["pred_mode"] = "Manual What-If Simulator"
+                st.session_state["pred_result"] = None
+                st.session_state["pred_llm_comparison"] = None
+                st.session_state["pending_pred_mode"] = "Manual What-If Simulator"
                 st.rerun()
             except Exception as exc:
                 st.error(str(exc))
+
+        tower_data = st.session_state.get("pred_timing_tower")
+        if isinstance(tower_data, Mapping) and int(tower_data.get("race_id") or 0) == int(selected_race_id):
+            st.html(
+                render_race_timing_tower_html(
+                    tower_data,
+                    selected_driver_id=int(selected_driver_id),
+                )
+            )
+            top_entries = list(tower_data.get("entries") or ())[:5]
+            if top_entries:
+                t_cols = st.columns(len(top_entries))
+                for t_idx, t_entry in enumerate(top_entries):
+                    surname = str(t_entry.get("driver_name") or "").split()[-1][:10].upper()
+                    with t_cols[t_idx]:
+                        if st.button(
+                            f"Inspect P{t_entry['rank']} {surname}",
+                            key=f"tower_pick_{selected_race_id}_{t_entry['driver_id']}",
+                            width="stretch",
+                        ):
+                            st.session_state["pred_handoff"] = {
+                                "year": int(selected_year),
+                                "race_id": int(selected_race_id),
+                                "driver_id": int(t_entry["driver_id"]),
+                                "auto_predict": True,
+                            }
+                            st.rerun()
 
         if st.session_state.get("pred_result"):
             _render_prediction_results(
@@ -1867,6 +2038,18 @@ def _render_prediction_view(
                 "Running saved Milestone 1 LightGBM inference and local SHAP...",
             ):
                 try:
+                    prev_res = st.session_state.get("pred_result")
+                    if (
+                        not st.session_state.get("whatif_ghost_baseline")
+                        and isinstance(prev_res, Mapping)
+                        and (prev_res.get("selection") or {}).get("mode") == "manual"
+                    ):
+                        st.session_state["whatif_ghost_baseline"] = {
+                            "probability": float(prev_res["probability"]),
+                            "predicted_label": str(prev_res["predicted_label"]),
+                            "grid": (prev_res.get("feature_values") or {}).get("grid"),
+                            "label": "Previous What-If Setup",
+                        }
                     res = PredictionExperience(service, explainer=explainer).predict_manual(validated_values)
                     st.session_state["pred_result"] = res
                     turn_id = session.next_turn_id()
@@ -1924,7 +2107,7 @@ def main() -> None:
 
     session = _init_session()
     logger = _get_logger(session)
-    model_pair, prompt_style, classifier_mode, provider = _render_sidebar(session, logger)
+    model_pair, prompt_style, classifier_mode, provider, highlight_facts = _render_sidebar(session, logger)
 
     _, llm_ready = _get_answer_client(provider)
     neo4j_ready = _is_neo4j_configured()
@@ -1975,7 +2158,14 @@ def main() -> None:
 
     manual_css = ""
     if view == VIEW_CHAT:
-        _render_chat_view(session, model_pair, prompt_style, classifier_mode, provider=provider)
+        _render_chat_view(
+            session,
+            model_pair,
+            prompt_style,
+            classifier_mode,
+            provider=provider,
+            highlight_facts=highlight_facts,
+        )
     else:
         manual_css = _render_prediction_view(session, logger, model_pair, prompt_style, provider=provider)
 

@@ -24,6 +24,7 @@ from milestone3.src.grounded_answer import (
 )
 from milestone3.src.llm_models import DEFAULT_MODEL_IDS, GROQ_MODEL_IDS
 from milestone3.src.pre_race_features import FEATURE_ORDER
+from milestone3.src.prediction import PredictionError, PredictionInputError
 from milestone3.src.retrieval_engine import RetrievalEngine
 from milestone3.src.retrieval_trace import grounding_payload, retrieval_trace
 from milestone3.src.session_state import (
@@ -159,18 +160,91 @@ class RetryingAnswerClient:
                 self._sleep(self.retry_delay_seconds * attempt)
 
 
-def format_answer_html(text: str) -> str:
-    """Escape raw HTML first, then render safe `code` and **bold** inline spans."""
+_INLINE_TOKEN_RE = re.compile(r"(`[^`\n]+`|\*\*[^\n]+?\*\*)")
+
+
+def _highlight_plain_segment(segment: str, pattern: re.Pattern[str] | None) -> str:
+    if not segment or pattern is None:
+        return segment
+    return pattern.sub(lambda m: f'<span class="px-fact-hit">{m.group(0)}</span>', segment)
+
+
+def extract_verified_fact_tokens(rows: Sequence[Mapping[str, Any]]) -> list[str]:
+    """Extract display-safe verified numbers and labels from retrieved Neo4j rows."""
+    tokens: list[str] = []
+    seen: set[str] = set()
+
+    def _push(raw: str) -> None:
+        clean = raw.strip()
+        if not clean or clean in seen:
+            return
+        seen.add(clean)
+        tokens.append(clean)
+
+    for row in rows:
+        if not isinstance(row, Mapping):
+            continue
+        for key, value in row.items():
+            key_str = str(key)
+            if key_str == "id" or key_str.endswith("_id") or value is None or isinstance(value, bool):
+                continue
+            if isinstance(value, int):
+                _push(str(value))
+            elif isinstance(value, float):
+                if math.isfinite(value):
+                    _push(str(int(value)) if value.is_integer() else f"{value:g}")
+            elif isinstance(value, str):
+                text_val = value.strip()
+                if len(text_val) >= 3:
+                    _push(text_val)
+                    if key_str.endswith("_name"):
+                        parts = text_val.split()
+                        if len(parts) >= 2 and len(parts[-1]) >= 4:
+                            _push(parts[-1])
+            if len(tokens) >= 24:
+                return tokens
+    return tokens
+
+
+def format_answer_html(
+    text: str,
+    *,
+    verified_tokens: Sequence[str] | None = None,
+) -> str:
+    """Escape raw HTML first, optionally highlight verified facts, then render markdown spans."""
     escaped = html.escape(text)
-    escaped = _CODE_SPAN_RE.sub(
-        r'<code style="background:#101322;padding:1px 5px;border:1px solid #343D5E;color:#7CF5C8;">\1</code>',
-        escaped,
-    )
-    escaped = _BOLD_SPAN_RE.sub(
-        r'<strong style="color:#F4F6FB;">\1</strong>',
-        escaped,
-    )
-    return escaped.replace("\n", "<br/>")
+    pattern: re.Pattern[str] | None = None
+    if verified_tokens:
+        esc_tokens = sorted(
+            {
+                html.escape(str(tok).strip())
+                for tok in verified_tokens
+                if str(tok).strip()
+            },
+            key=len,
+            reverse=True,
+        )
+        if esc_tokens:
+            pattern = re.compile(
+                r"(?<!\w)(" + "|".join(re.escape(tok) for tok in esc_tokens) + r")(?!\w)"
+            )
+
+    rendered_parts: list[str] = []
+    for part in _INLINE_TOKEN_RE.split(escaped):
+        if not part:
+            continue
+        if len(part) >= 2 and part.startswith("`") and part.endswith("`"):
+            inner = _highlight_plain_segment(part[1:-1], pattern)
+            rendered_parts.append(
+                f'<code style="background:#101322;padding:1px 5px;border:1px solid #343D5E;color:#7CF5C8;">{inner}</code>'
+            )
+        elif len(part) >= 4 and part.startswith("**") and part.endswith("**"):
+            inner = _highlight_plain_segment(part[2:-2], pattern)
+            rendered_parts.append(f'<strong style="color:#F4F6FB;">{inner}</strong>')
+        else:
+            rendered_parts.append(_highlight_plain_segment(part, pattern))
+
+    return "".join(rendered_parts).replace("\n", "<br/>")
 
 
 def format_model_label(model_id: str) -> str:
@@ -1100,4 +1174,103 @@ def export_session_markdown(
         lines.append("")
 
     return "\n".join(lines)
+
+
+def score_race_grid(
+    service: Any,
+    catalog: HistoricalRaceCatalog,
+    race_id: int,
+) -> dict[str, Any]:
+    """Score every valid entry in a historical Grand Prix for the Timing Tower."""
+    race = catalog.race_by_id(int(race_id)) or {"race_id": int(race_id), "name": f"Race #{race_id}", "year": ""}
+    entries = catalog.entries_for_race(int(race_id))
+    scored: list[dict[str, Any]] = []
+    skipped = 0
+
+    for entry in entries:
+        try:
+            res = service.predict_historical(
+                driver_id=int(entry["driver_id"]),
+                race_id=int(race_id),
+            )
+        except (PredictionInputError, PredictionError):
+            skipped += 1
+            continue
+
+        actual = res.get("actual_outcome")
+        scored.append(
+            {
+                "driver_id": int(entry["driver_id"]),
+                "driver_name": entry["driver_name"],
+                "constructor_id": int(entry["constructor_id"]),
+                "constructor_name": entry["constructor_name"],
+                "grid": int(entry["grid"]),
+                "probability": float(res["probability"]),
+                "predicted_label": str(res["predicted_label"]),
+                "actual_position": actual.get("position_order") if isinstance(actual, Mapping) else None,
+                "actual_is_podium": bool(actual.get("is_podium")) if isinstance(actual, Mapping) else False,
+            }
+        )
+
+    scored.sort(key=lambda item: (-item["probability"], item["grid"] if item["grid"] > 0 else 999, item["driver_name"]))
+    for rank, item in enumerate(scored, start=1):
+        item["rank"] = rank
+
+    return {
+        "race_id": int(race_id),
+        "race_name": str(race.get("name") or f"Race #{race_id}"),
+        "year": race.get("year"),
+        "threshold": float(service.threshold),
+        "entries": scored,
+        "skipped": skipped,
+    }
+
+
+def compute_demo_checklist(
+    history: Sequence[Mapping[str, Any]],
+    *,
+    has_prediction: bool = False,
+) -> list[dict[str, Any]]:
+    """Track live demonstration milestones across chat and prediction views."""
+    has_followup = any(
+        str(t.get("status") or "") in {"success", "empty_result"}
+        and bool(((t.get("cache_snapshot") or {}).get("retained_slots")) if isinstance(t.get("cache_snapshot"), Mapping) else False)
+        for t in history
+    )
+    has_clarify = any(str(t.get("status") or "").startswith("clarify") for t in history)
+    has_trace = any(str(t.get("status") or "") == "success" and bool(t.get("trace")) for t in history)
+    has_oos = any(str(t.get("status") or "") == "out_of_scope" and t.get("trace") is None for t in history)
+
+    return [
+        {
+            "id": "followup",
+            "label": "Multi-Hop Follow-Up",
+            "hint": "Reuse Radio Memory across turns",
+            "done": has_followup,
+        },
+        {
+            "id": "clarify",
+            "label": "Ambiguity Clarification",
+            "hint": "Trigger & resolve Yellow Flag",
+            "done": has_clarify,
+        },
+        {
+            "id": "trace",
+            "label": "Graph / Cypher Trace",
+            "hint": "Inspect verified Neo4j subgraph",
+            "done": has_trace,
+        },
+        {
+            "id": "oos",
+            "label": "Out-of-Scope Refusal",
+            "hint": "Refuse cleanly (0 DB · 0 LLM)",
+            "done": has_oos,
+        },
+        {
+            "id": "prediction",
+            "label": "Pre-Race Podium + SHAP",
+            "hint": "Score LightGBM & SHAP additivity",
+            "done": bool(has_prediction),
+        },
+    ]
 

@@ -7,6 +7,7 @@ import io
 import json
 import math
 import re
+import unicodedata
 from typing import Any, Mapping, Sequence
 
 from matplotlib.backends.backend_agg import FigureCanvasAgg
@@ -1318,7 +1319,6 @@ def render_sector_race_bar_html(
     """Render a 16-bit Purple Sector speed & token bar below a 2-model comparison."""
     if not answers:
         return ""
-
     entries: list[dict[str, Any]] = []
     grounded_latencies: list[float] = []
     max_latency = 0.0
@@ -1522,12 +1522,54 @@ def render_pipeline_telemetry_strip_html(turn: Mapping[str, Any]) -> str:
     )
 
 
+CONSTRUCTOR_LIVERY_COLORS: tuple[tuple[str, str], ...] = (
+    ("red bull", "#3671C6"),
+    ("ferrari", "#DC0000"),
+    ("mercedes", "#00D2BE"),
+    ("mclaren", "#FF8000"),
+    ("aston martin", "#006F62"),
+    ("alpine", "#0090FF"),
+    ("renault", "#FFD700"),
+    ("williams", "#005AFF"),
+    ("haas", "#B6BABD"),
+    ("alfa romeo", "#900000"),
+    ("sauber", "#52E252"),
+    ("kick", "#52E252"),
+    ("alphatauri", "#4E7C9B"),
+    ("toro rosso", "#4E7C9B"),
+    ("racing point", "#F596C8"),
+    ("force india", "#F596C8"),
+    ("lotus", "#FFB800"),
+    ("brawn", "#B8F227"),
+    ("jordan", "#FFD700"),
+    ("benetton", "#00A8E8"),
+    ("rb", "#4E7C9B"),
+)
+
+
+def constructor_livery_color(name: str | None) -> str:
+    """Return an authentic 16-bit F1 constructor livery hex color."""
+    cleaned = str(name or "").strip().lower()
+    if not cleaned:
+        return "#D91E18"
+    best: tuple[int, int, str] | None = None
+    for keyword, hex_color in CONSTRUCTOR_LIVERY_COLORS:
+        match = re.search(rf"\b{re.escape(keyword)}\b", cleaned)
+        if match is None:
+            continue
+        candidate = (match.start(), -len(keyword), hex_color)
+        if best is None or candidate < best:
+            best = candidate
+    return best[2] if best is not None else "#D91E18"
+
+
 def render_starting_grid_html(
     grid: Any,
     *,
     qual_position: Any = None,
     grid_penalty: Any = None,
     driver_label: str = "DRIVER",
+    constructor_name: str | None = None,
 ) -> str:
     """Render a 16-bit staggered 2-row F1 starting grid (P1-P20, Pit Lane, penalties)."""
     try:
@@ -1548,6 +1590,7 @@ def render_starting_grid_html(
     if penalty_val == 0 and qual_val is not None and grid_val > 0 and qual_val != grid_val:
         penalty_val = grid_val - qual_val
 
+    livery = constructor_livery_color(constructor_name)
     badges: list[tuple[str, str]] = []
     if grid_val == 0:
         badges.append(("PIT LANE START", DARK_PALETTE["amber"]))
@@ -1565,6 +1608,9 @@ def render_starting_grid_html(
         quali_tag = f" (Q{qual_val}->P{grid_val})" if qual_val else f" ({penalty_val})"
         badges.append((f"PROMOTED {abs(penalty_val)}P{quali_tag}", DARK_PALETTE["emerald"]))
 
+    if constructor_name and str(constructor_name).strip():
+        badges.append((str(constructor_name).strip().upper(), livery))
+
     badges_html = "".join(
         f'<span style="font-family:Silkscreen,monospace;font-size:9px;padding:2px 6px;'
         f'border:1px solid {color};color:{color};background:#0D0F18;">{html.escape(text)}</span>'
@@ -1572,9 +1618,9 @@ def render_starting_grid_html(
     )
 
     def _slot_box(pos: int, *, active: bool, margin_top: int) -> str:
-        bg = "#D91E18" if active else "#101322"
+        bg = livery if active else "#101322"
         border = "#FFD700" if active else "#343D5E"
-        txt = "#FFFFFF" if active else "#9BA7C9"
+        txt = "#0D0F18" if (active and livery in {"#FFD700", "#00D2BE", "#B8F227", "#52E252", "#FFB800", "#B6BABD"}) else ("#FFFFFF" if active else "#9BA7C9")
         weight = "700" if active else "500"
         marker = "&#9658; " if active else ""
         return (
@@ -1615,7 +1661,7 @@ def render_starting_grid_html(
 
     safe_driver = html.escape(str(driver_label or "DRIVER").upper())
     return (
-        '<div style="background:#161A2B;border:2px solid #343D5E;padding:8px 10px;'
+        f'<div style="background:#161A2B;border:2px solid #343D5E;border-left:4px solid {livery};padding:8px 10px;'
         'margin:6px 0 8px 0;box-shadow:3px 3px 0 #07080F;">'
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">'
         f'<span style="font-family:Silkscreen,monospace;font-size:10px;color:#F4F6FB;">STARTING GRID · {safe_driver}</span>'
@@ -1628,4 +1674,284 @@ def render_starting_grid_html(
         f'{extra_slot}'
         '</div>'
     )
+
+
+def _driver_short_code(name: str) -> str:
+    parts = [p for p in str(name or "").strip().split() if p]
+    if not parts:
+        return "DRV"
+    normalized = unicodedata.normalize("NFKD", parts[-1]).encode("ascii", "ignore").decode("ascii")
+    surname = re.sub(r"[^A-Za-z0-9]", "", normalized).upper()
+    return (surname[:3] or "DRV").ljust(3, " ")
+
+
+def render_race_timing_tower_html(
+    tower_data: Mapping[str, Any],
+    *,
+    selected_driver_id: int | None = None,
+) -> str:
+    """Render an F1 broadcast 16-bit Pre-Race Timing Tower for all race entries."""
+    entries = list(tower_data.get("entries") or ())
+    if not entries:
+        return ""
+    threshold = float(tower_data.get("threshold") or 0.29)
+    thresh_pct = threshold * 100.0
+    race_name = html.escape(str(tower_data.get("race_name") or "GRAND PRIX").upper())
+    year_val = html.escape(str(tower_data.get("year") or ""))
+    above_count = sum(1 for e in entries if float(e.get("probability") or 0.0) >= threshold)
+    skipped = int(tower_data.get("skipped") or 0)
+
+    rows_html: list[str] = []
+    cutoff_inserted = False
+    for entry in entries:
+        prob = max(0.0, min(1.0, float(entry.get("probability") or 0.0)))
+        if (not cutoff_inserted) and prob < threshold:
+            cutoff_inserted = True
+            rows_html.append(
+                f'<div style="display:flex;align-items:center;gap:8px;margin:4px 0;">'
+                f'<div style="flex:1;border-top:2px dashed #FF2A2A;"></div>'
+                f'<span style="font-family:Silkscreen,monospace;font-size:9px;color:#FF6B6B;white-space:nowrap;">'
+                f'CUTOFF &tau; = {thresh_pct:.1f}% (ABOVE = PODIUM FINISH)</span>'
+                f'<div style="flex:1;border-top:2px dashed #FF2A2A;"></div>'
+                f'</div>'
+            )
+
+        rank = int(entry.get("rank") or 0)
+        did = entry.get("driver_id")
+        is_selected = selected_driver_id is not None and did == selected_driver_id
+        driver_name = str(entry.get("driver_name") or f"Driver #{did}")
+        constructor_name = str(entry.get("constructor_name") or "")
+        livery = constructor_livery_color(constructor_name)
+        grid = int(entry.get("grid") or 0)
+        grid_tag = f"G{grid:02d}" if grid > 0 else "PL "
+        code = html.escape(_driver_short_code(driver_name))
+        is_podium_pred = prob >= threshold
+        bar_color = "#22FF88" if is_podium_pred else "#64748B"
+        blocks = 12
+        filled = max(1, min(blocks, int(round(prob * blocks))))
+        seg = "".join(
+            f'<span style="display:inline-block;width:8px;height:9px;'
+            f'background:{bar_color if b < filled else "#161A2B"};'
+            f'border:1px solid {bar_color if b < filled else "#27304D"};"></span>'
+            for b in range(blocks)
+        )
+        actual_badge = ""
+        act_pos = entry.get("actual_position")
+        if act_pos is not None:
+            act_color = "#FFD700" if entry.get("actual_is_podium") else "#9BA7C9"
+            actual_badge = (
+                f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;'
+                f'color:{act_color};min-width:46px;text-align:right;">ACT P{html.escape(str(act_pos))}</span>'
+            )
+
+        row_border = "#00E5FF" if is_selected else "#2A3250"
+        row_bg = "#162038" if is_selected else "#101322"
+        sel_tag = (
+            '<span style="font-family:Silkscreen,monospace;font-size:8px;color:#00E5FF;margin-left:4px;">ACTIVE</span>'
+            if is_selected
+            else ""
+        )
+        rows_html.append(
+            f'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;'
+            f'padding:4px 8px;background:{row_bg};border:1px solid {row_border};border-left:5px solid {livery};">'
+            f'<div style="display:flex;align-items:center;gap:8px;min-width:210px;">'
+            f'<span style="font-family:Silkscreen,monospace;font-size:10px;color:#FFD700;min-width:24px;">{rank:02d}</span>'
+            f'<span style="font-family:Silkscreen,monospace;font-size:10px;color:#F4F6FB;min-width:30px;">{code}</span>'
+            f'<span style="font-size:12px;color:#F4F6FB;font-weight:600;">{html.escape(driver_name)}</span>'
+            f'<span style="font-size:10.5px;color:#9BA7C9;">({html.escape(constructor_name)})</span>'
+            f'{sel_tag}'
+            f'</div>'
+            f'<div style="display:flex;align-items:center;gap:8px;">'
+            f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:#9BA7C9;'
+            f'background:#0D0F18;border:1px solid #343D5E;padding:1px 5px;">{grid_tag}</span>'
+            f'<div style="display:flex;gap:2px;">{seg}</div>'
+            f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:11px;font-weight:700;color:{bar_color};'
+            f'min-width:48px;text-align:right;">{prob * 100:.1f}%</span>'
+            f'{actual_badge}'
+            f'</div>'
+            f'</div>'
+        )
+
+    skip_note = f" · {skipped} skipped" if skipped else ""
+    return (
+        '<div style="background:#161A2B;border:2px solid #343D5E;padding:10px 12px;'
+        'margin:8px 0 12px 0;box-shadow:4px 4px 0 #07080F;">'
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">'
+        f'<span style="font-family:Silkscreen,monospace;font-size:11px;color:#FFD700;">'
+        f'TIMING TOWER · {year_val} {race_name}</span>'
+        f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:10.5px;color:#9BA7C9;">'
+        f'{above_count}/{len(entries)} ABOVE &tau; = {thresh_pct:.1f}%{skip_note}</span>'
+        '</div>'
+        f'<div style="display:flex;flex-direction:column;gap:4px;">{"".join(rows_html)}</div>'
+        '</div>'
+    )
+
+
+def render_ghost_delta_html(
+    baseline: Mapping[str, Any],
+    current: Mapping[str, Any],
+) -> str:
+    """Render a Ghost Lap Delta counterfactual comparison bar for What-If mode."""
+    base_prob = float(baseline.get("probability") or 0.0) * 100.0
+    curr_prob = float(current.get("probability") or 0.0) * 100.0
+    delta_pp = curr_prob - base_prob
+    base_label = str(baseline.get("predicted_label") or "Unknown")
+    curr_label = str(current.get("predicted_label") or "Unknown")
+    flipped = base_label.strip().lower() != curr_label.strip().lower()
+
+    if abs(delta_pp) < 0.05:
+        delta_color = DARK_PALETTE["muted"]
+        delta_txt = "0.0 pp"
+    elif delta_pp > 0:
+        delta_color = DARK_PALETTE["emerald"]
+        delta_txt = f"+{delta_pp:.1f} pp"
+    else:
+        delta_color = DARK_PALETTE["rose"]
+        delta_txt = f"{delta_pp:.1f} pp"
+
+    verdict_badge = (
+        f'<span style="font-family:Silkscreen,monospace;font-size:9px;padding:2px 6px;'
+        f'border:1px solid #FFD700;color:#FFD700;background:#2A220A;">'
+        f'VERDICT FLIPPED: {html.escape(base_label.upper())} &rarr; {html.escape(curr_label.upper())}</span>'
+        if flipped
+        else f'<span style="font-family:Silkscreen,monospace;font-size:9px;padding:2px 6px;'
+        f'border:1px solid #343D5E;color:#9BA7C9;background:#0D0F18;">VERDICT UNCHANGED</span>'
+    )
+
+    grid_shift = ""
+    base_grid = baseline.get("grid")
+    curr_grid = current.get("grid")
+    if base_grid is not None and curr_grid is not None:
+        try:
+            bg, cg = int(round(float(base_grid))), int(round(float(curr_grid)))
+            if bg != cg:
+                grid_shift = (
+                    f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:10.5px;color:#00E5FF;">'
+                    f'GRID G{bg} &rarr; G{cg}</span>'
+                )
+        except (TypeError, ValueError):
+            pass
+
+    base_name = html.escape(str(baseline.get("label") or "Baseline"))
+    return (
+        '<div style="background:#101322;border:2px solid #00E5FF;padding:8px 12px;'
+        'margin:6px 0 8px 0;box-shadow:3px 3px 0 #07080F;">'
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">'
+        '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">'
+        '<span style="font-family:Silkscreen,monospace;font-size:10px;color:#00E5FF;">GHOST LAP DELTA</span>'
+        f'<span style="font-size:11.5px;color:#9BA7C9;">vs {base_name}</span>'
+        f'{grid_shift}'
+        '</div>'
+        f'<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">'
+        f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:12px;color:#CBD5E1;">'
+        f'{base_prob:.1f}% &rarr; <strong style="color:#F4F6FB;">{curr_prob:.1f}%</strong></span>'
+        f'<span style="font-family:Silkscreen,monospace;font-size:11px;color:{delta_color};'
+        f'background:#0D0F18;border:1px solid {delta_color};padding:2px 7px;">{delta_txt}</span>'
+        f'{verdict_badge}'
+        '</div>'
+        '</div>'
+        '</div>'
+    )
+
+
+def render_result_highlight_html(turn: Mapping[str, Any]) -> str:
+    """Render result-aware 16-bit Podium Stand or Head-to-Head Duel bar from Neo4j rows."""
+    intent = str(turn.get("intent") or "")
+    metric = str(turn.get("metric") or "")
+    rows = list(turn.get("rows") or ())
+    if not rows:
+        return ""
+    if intent == "race_results" and metric == "podium":
+        by_pos: dict[int, Mapping[str, Any]] = {}
+        for row in rows:
+            if not isinstance(row, Mapping):
+                continue
+            try:
+                pos = int(row.get("position_order") or 0)
+            except (TypeError, ValueError):
+                pos = 0
+            if pos in {1, 2, 3} and pos not in by_pos:
+                by_pos[pos] = row
+        if not by_pos:
+            return ""
+        race_title = html.escape(str(rows[0].get("race_name") or "RACE PODIUM").upper())
+        race_date = html.escape(str(rows[0].get("race_date") or ""))
+        step_specs = (
+            (2, "P2", "#C0C7D6", 62),
+            (1, "P1", "#FFD700", 82),
+            (3, "P3", "#CD7F32", 48),
+        )
+        steps_html: list[str] = []
+        for pos, badge, metal_color, height_px in step_specs:
+            row = by_pos.get(pos)
+            if row is None:
+                continue
+            drv = html.escape(str(row.get("driver_name") or f"P{pos}"))
+            con = str(row.get("constructor_name") or "")
+            livery = constructor_livery_color(con)
+            pts = row.get("points")
+            pts_txt = f" · {float(pts):g} pts" if isinstance(pts, (int, float)) else ""
+            steps_html.append(
+                f'<div style="flex:1;min-width:130px;display:flex;flex-direction:column;justify-content:flex-end;">'
+                f'<div style="padding:6px 8px;background:#101322;border:2px solid {metal_color};'
+                f'border-top:4px solid {livery};text-align:center;">'
+                f'<div style="font-size:12px;font-weight:700;color:#F4F6FB;">{drv}</div>'
+                f'<div style="font-size:10.5px;color:#9BA7C9;">{html.escape(con)}{pts_txt}</div>'
+                f'</div>'
+                f'<div style="height:{height_px}px;background:#1A2038;border:2px solid {metal_color};'
+                f'border-top:none;display:flex;align-items:center;justify-content:center;">'
+                f'<span style="font-family:Silkscreen,monospace;font-size:15px;color:{metal_color};">{badge}</span>'
+                f'</div>'
+                f'</div>'
+            )
+
+        return (
+            '<div style="background:#161A2B;border:2px solid #343D5E;padding:10px 12px;'
+            'margin:4px 0 8px 0;box-shadow:3px 3px 0 #07080F;">'
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">'
+            f'<span style="font-family:Silkscreen,monospace;font-size:10px;color:#FFD700;">PODIUM STAND · {race_title}</span>'
+            f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:#9BA7C9;">{race_date}</span>'
+            '</div>'
+            f'<div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">{"".join(steps_html)}</div>'
+            '</div>'
+        )
+
+    if intent == "head_to_head" and isinstance(rows[0], Mapping):
+        row = rows[0]
+        if "driver_a_ahead" not in row or "driver_b_ahead" not in row:
+            return ""
+        name_a = html.escape(str(row.get("driver_a_name") or "Driver A"))
+        name_b = html.escape(str(row.get("driver_b_name") or "Driver B"))
+        a_ahead = int(row.get("driver_a_ahead") or 0)
+        b_ahead = int(row.get("driver_b_ahead") or 0)
+        ties = int(row.get("ties") or 0)
+        shared = int(row.get("shared_races") or row.get("shared_qualifying_sessions") or (a_ahead + b_ahead + ties))
+        total_decisive = max(1, a_ahead + b_ahead)
+        pct_a = max(6, min(94, int(round((a_ahead / total_decisive) * 100)))) if (a_ahead or b_ahead) else 50
+        pct_b = 100 - pct_a
+        mode_lbl = "QUALIFYING DUEL" if metric == "qualifying" else "RACE FINISHES DUEL"
+        return (
+            '<div style="background:#161A2B;border:2px solid #343D5E;padding:10px 12px;'
+            'margin:4px 0 8px 0;box-shadow:3px 3px 0 #07080F;">'
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">'
+            f'<span style="font-family:Silkscreen,monospace;font-size:10px;color:#00E5FF;">HEAD-TO-HEAD · {mode_lbl}</span>'
+            f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:#9BA7C9;">'
+            f'{shared} SHARED · {ties} TIES</span>'
+            '</div>'
+            '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;gap:8px;flex-wrap:wrap;">'
+            f'<div><span style="font-family:Silkscreen,monospace;font-size:14px;color:#C084FC;">{a_ahead}</span> '
+            f'<span style="font-size:12.5px;font-weight:700;color:#F4F6FB;">{name_a}</span></div>'
+            '<span style="font-family:Silkscreen,monospace;font-size:10px;color:#FFD700;">VS</span>'
+            f'<div><span style="font-size:12.5px;font-weight:700;color:#F4F6FB;">{name_b}</span> '
+            f'<span style="font-family:Silkscreen,monospace;font-size:14px;color:#00E5FF;">{b_ahead}</span></div>'
+            '</div>'
+            '<div style="display:flex;height:12px;border:2px solid #343D5E;background:#0D0F18;">'
+            f'<div style="width:{pct_a}%;background:#C084FC;"></div>'
+            '<div style="width:3px;background:#FFD700;"></div>'
+            f'<div style="width:{pct_b}%;background:#00E5FF;"></div>'
+            '</div>'
+            '</div>'
+        )
+
+    return ""
 
