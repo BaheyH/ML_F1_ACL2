@@ -8,24 +8,34 @@ import tempfile
 from pathlib import Path
 from unittest import TestCase
 from unittest.mock import MagicMock
+from urllib.error import HTTPError
 
+from milestone3.app import STARTER_PROMPTS
 from milestone3.member1.pipeline import Member1Pipeline
 from milestone3.src.app_controller import (
     PROJECT_ROOT,
+    RetryingAnswerClient,
     UnavailableAnswerClient,
     apply_clarification_choice,
     build_prediction_grounding_context,
+    compute_session_telemetry,
     explain_prediction_with_models,
+    export_session_markdown,
+    format_answer_html,
     handle_chat_message,
     parse_and_validate_manual_inputs,
+    suggest_followup_prompts,
 )
 from milestone3.src.graph_visualization import (
     build_trace_tables,
     figure_to_png_bytes,
     format_non_causal_shap_summary,
     render_interactive_subgraph_html,
+    render_pipeline_telemetry_strip_html,
     render_probability_gauge_html,
+    render_sector_race_bar_html,
     render_shap_chart_matplotlib,
+    render_starting_grid_html,
     render_subgraph_matplotlib,
 )
 from milestone3.src.grounded_answer import API_ERROR, NO_DATA, OUT_OF_SCOPE, ModelResponse
@@ -419,3 +429,291 @@ class EndToEndIntegrationTests(TestCase):
         self.assertEqual(len(at.exception), 0)
         self.assertIsNotNone(at.session_state["pred_result"])
         self.assertEqual(at.session_state["pred_result"]["threshold"], 0.29)
+
+    def test_format_answer_html_renders_safe_markdown_and_escapes_scripts(self) -> None:
+        raw = "Driver **Lewis Hamilton** has `17` podiums.\n<script>alert(1)</script>"
+        rendered = format_answer_html(raw)
+        self.assertIn("<strong", rendered)
+        self.assertIn("Lewis Hamilton</strong>", rendered)
+        self.assertIn("<code", rendered)
+        self.assertIn("17</code>", rendered)
+        self.assertIn("<br/>", rendered)
+        self.assertNotIn("<script>", rendered)
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", rendered)
+
+    def test_retrying_answer_client_retries_429_and_not_404(self) -> None:
+        sleeps: list[float] = []
+        inner = MagicMock()
+        err_429 = HTTPError("https://openrouter.ai", 429, "Too Many Requests", hdrs=None, fp=None)
+        inner.complete.side_effect = [err_429, ModelResponse("Recovered OK", 40, 12)]
+
+        client = RetryingAnswerClient(inner, max_retries=1, retry_delay_seconds=1.5, sleep_fn=sleeps.append)
+        resp = client.complete("liquid/lfm-3-1.7b:free", "prompt")
+        self.assertEqual(resp.text, "Recovered OK")
+        self.assertEqual(inner.complete.call_count, 2)
+        self.assertEqual(sleeps, [1.5])
+
+        sleeps.clear()
+        inner_burst = MagicMock()
+        inner_burst.complete.side_effect = [
+            err_429,
+            err_429,
+            err_429,
+            ModelResponse("Recovered after burst", 40, 15),
+        ]
+        default_client = RetryingAnswerClient(inner_burst, sleep_fn=sleeps.append)
+        burst_resp = default_client.complete("liquid/lfm-3-1.7b:free", "prompt")
+        self.assertEqual(burst_resp.text, "Recovered after burst")
+        self.assertEqual(inner_burst.complete.call_count, 4)
+        self.assertEqual(sleeps, [2.0, 4.0, 6.0])
+
+        sleeps.clear()
+        inner_404 = MagicMock()
+        inner_404.complete.side_effect = HTTPError("https://openrouter.ai", 404, "Not Found", hdrs=None, fp=None)
+        client_404 = RetryingAnswerClient(inner_404, max_retries=1, retry_delay_seconds=1.5, sleep_fn=sleeps.append)
+        with self.assertRaises(HTTPError):
+            client_404.complete("baidu/ernie-5.5-flash-preview:free", "prompt")
+        self.assertEqual(inner_404.complete.call_count, 1)
+        self.assertEqual(sleeps, [])
+
+    def test_followup_suggestions_parse_ready_and_session_telemetry_export(self) -> None:
+        parser = Member1Pipeline(mode="rule")
+        label_index = EntityLabelIndex()
+        session = ConversationSession()
+
+        self.assertEqual(suggest_followup_prompts(session.cache, label_index=label_index), [])
+
+        expected_starter_statuses = [
+            "ready",
+            "ready",
+            "ready",
+            "clarify_entities",
+            "ready",
+            "out_of_scope",
+        ]
+        self.assertEqual(len(STARTER_PROMPTS), len(expected_starter_statuses))
+        for starter, exp_status in zip(STARTER_PROMPTS, expected_starter_statuses):
+            starter_parsed = parser.parse(starter["question"], previous=None)
+            self.assertEqual(
+                starter_parsed["status"],
+                exp_status,
+                f"Starter prompt {starter['title']!r} returned {starter_parsed}",
+            )
+
+        seed_queries = [
+            "How many podiums did Lewis Hamilton get in 2021?",
+            "How many wins did Ferrari get in 2004?",
+            "Compare Lewis Hamilton versus Nico Rosberg in race finishes in 2016.",
+            "Who was the winner of the 2023 Bahrain Grand Prix?",
+            "How many wins did Lewis Hamilton get at Silverstone?",
+            "Where is the circuit at Monza located?",
+            "Show qualifying positions from the 2019 German Grand Prix.",
+            "Which driver improved the most positions from the starting grid at Monaco in 2021?",
+            "What was the quickest pit stop during the 2023 Qatar GP?",
+            "Who led the Grand Prix points table for 2020?",
+        ]
+        for query in seed_queries:
+            parsed = parser.parse(query, previous=None)
+            self.assertEqual(parsed["status"], "ready", f"Seed failed: {query} -> {parsed}")
+            session.record_ready(parsed["intent"], parsed["metric"], parsed["entities"])
+            suggestions = suggest_followup_prompts(session.cache, label_index=label_index)
+            self.assertGreaterEqual(len(suggestions), 1)
+            self.assertLessEqual(len(suggestions), 3)
+            for chip in suggestions:
+                followup_parsed = parser.parse(chip["prompt"], previous=session.cache.as_previous())
+                self.assertEqual(
+                    followup_parsed["status"],
+                    "ready",
+                    f"Follow-up '{chip}' after '{query}' did not parse ready: {followup_parsed}",
+                )
+
+        # Build representative session turns and verify telemetry + sanitized markdown export.
+        test_session = ConversationSession()
+        test_session.history.append(
+            {
+                "turn_id": test_session.next_turn_id(),
+                "timestamp": "2026-12-07T10:00:00 UTC",
+                "question": "How many podiums did Lewis Hamilton get in 2021?",
+                "status": "success",
+                "intent": "driver_season_performance",
+                "metric": "podiums",
+                "entities": {"driver_id": 1, "year": 2021},
+                "entity_labels": {"driver_id": "Lewis Hamilton (#1)", "year": "2021"},
+                "cache_snapshot": {"status": "updated", "retained_slots": []},
+                "template_name": "driver_season_podiums",
+                "rows": [{"podiums": 17}],
+                "scope": "Driver podiums in one season.",
+                "answers": [
+                    {
+                        "model_id": "liquid/lfm-3-1.7b:free",
+                        "answer": "Lewis Hamilton scored 17 podiums.",
+                        "used_fallback": False,
+                        "error": None,
+                        "latency_seconds": 1.45,
+                        "input_tokens": 120,
+                        "output_tokens": 25,
+                    },
+                    {
+                        "model_id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+                        "answer": "Retrieved facts fallback.",
+                        "used_fallback": True,
+                        "error": "API connection error",
+                        "latency_seconds": 0.27,
+                        "input_tokens": 0,
+                        "output_tokens": 0,
+                    },
+                ],
+                "trace": _sample_result_trace(),
+            }
+        )
+        test_session.history.append(
+            {
+                "turn_id": test_session.next_turn_id(),
+                "timestamp": "2026-12-07T10:00:10 UTC",
+                "question": "What about 2020?",
+                "status": "success",
+                "intent": "driver_season_performance",
+                "metric": "podiums",
+                "entities": {"driver_id": 1, "year": 2020},
+                "entity_labels": {"driver_id": "Lewis Hamilton (#1)", "year": "2020"},
+                "cache_snapshot": {"status": "updated", "retained_slots": ["driver_id"]},
+                "template_name": "driver_season_podiums",
+                "rows": [{"podiums": 14}],
+                "scope": "Driver podiums in one season.",
+                "answers": [
+                    {
+                        "model_id": "liquid/lfm-3-1.7b:free",
+                        "answer": "14 podiums in 2020.",
+                        "used_fallback": False,
+                        "error": None,
+                        "latency_seconds": 1.15,
+                        "input_tokens": 110,
+                        "output_tokens": 18,
+                    },
+                ],
+                "trace": _sample_result_trace(),
+            }
+        )
+        test_session.history.append(
+            {
+                "turn_id": test_session.next_turn_id(),
+                "timestamp": "2026-12-07T10:00:20 UTC",
+                "question": "What is Lewis Hamilton's current salary?",
+                "status": "out_of_scope",
+                "message": "Out of scope: salary data is unavailable.",
+                "cache_snapshot": {"status": "preserved", "retained_slots": ["driver_id", "year"]},
+                "answers": [
+                    {
+                        "model_id": "liquid/lfm-3-1.7b:free",
+                        "answer": "Out of scope: salary data is unavailable.",
+                        "used_fallback": True,
+                        "error": None,
+                        "latency_seconds": 0.0,
+                        "input_tokens": 0,
+                        "output_tokens": 0,
+                    }
+                ],
+                "trace": None,
+            }
+        )
+
+        stats = compute_session_telemetry(test_session.history)
+        self.assertEqual(stats["total_turns"], 3)
+        self.assertEqual(stats["ready_turns"], 2)
+        self.assertEqual(stats["followup_turns"], 1)
+        self.assertEqual(stats["refusal_turns"], 1)
+        self.assertEqual(stats["grounded_calls"], 2)
+        self.assertEqual(stats["fallback_calls"], 1)
+        self.assertEqual(stats["total_tokens"], 273)
+        liquid_stats = next(m for m in stats["model_stats"] if m["model_id"] == "liquid/lfm-3-1.7b:free")
+        self.assertEqual(liquid_stats["avg_latency_s"], 1.3)
+
+        report_md = export_session_markdown(test_session, label_index=label_index)
+        self.assertIn("Laps (Turns):** 3", report_md)
+        self.assertIn("Lewis Hamilton scored 17 podiums.", report_md)
+        self.assertIn("avg grounded latency 1.30s", report_md)
+        self.assertIn("### T03 · out_of_scope", report_md)
+        oos_section = report_md.split("### T03 · out_of_scope", 1)[1]
+        self.assertIn("Out of scope: salary data is unavailable.", oos_section)
+        self.assertNotIn("Cypher", oos_section)
+        self.assertNotIn("Retrieval:", oos_section)
+
+    def test_pixel_ux_widgets_sector_bar_pipeline_strip_and_starting_grid(self) -> None:
+        # 1) Sector Race Bar must crown faster grounded model, never a 0.25s fallback error.
+        sector_html = render_sector_race_bar_html(
+            [
+                {
+                    "model_id": "liquid/lfm-3-1.7b:free",
+                    "used_fallback": False,
+                    "error": None,
+                    "latency_seconds": 1.80,
+                    "output_tokens": 90,
+                },
+                {
+                    "model_id": "<script>bad</script>",
+                    "used_fallback": True,
+                    "error": "API connection error",
+                    "latency_seconds": 0.25,
+                    "output_tokens": 0,
+                },
+            ],
+            display_names={"liquid/lfm-3-1.7b:free": "Liquid LFM3 1.7B"},
+        )
+        self.assertIn("PURPLE SECTOR", sector_html)
+        self.assertIn("DNF · FALLBACK", sector_html)
+        self.assertIn("FASTEST GROUNDED LAP: 1.80s", sector_html)
+        self.assertIn("&lt;script&gt;bad&lt;/script&gt;", sector_html)
+        self.assertNotIn("<script>bad</script>", sector_html)
+
+        no_winner_html = render_sector_race_bar_html(
+            [
+                {
+                    "model_id": "m1",
+                    "used_fallback": True,
+                    "error": "API connection error",
+                    "latency_seconds": 0.27,
+                    "output_tokens": 0,
+                }
+            ]
+        )
+        self.assertNotIn("PURPLE SECTOR", no_winner_html)
+        self.assertIn("NO GROUNDED MODEL", no_winner_html)
+
+        # 2) Pipeline telemetry strip handles out_of_scope vs success accurately.
+        oos_strip = render_pipeline_telemetry_strip_html({"status": "out_of_scope"})
+        self.assertIn("REFUSED", oos_strip)
+        self.assertIn("BYPASSED", oos_strip)
+        self.assertNotIn("Cypher", oos_strip)
+
+        ok_strip = render_pipeline_telemetry_strip_html(
+            {
+                "status": "success",
+                "rows": [{"x": 1}, {"x": 2}],
+                "trace": {"cypher": "MATCH ..."},
+                "answers": [
+                    {"used_fallback": False, "error": None},
+                    {"used_fallback": True, "error": "API connection error"},
+                ],
+            }
+        )
+        self.assertIn("2 ROWS", ok_strip)
+        self.assertIn("TRACE", ok_strip)
+        self.assertIn("1/2 MIXED", ok_strip)
+
+        # 3) Starting Grid Preview covers Front Row, Pit Lane, Grid Penalty, Overflow, & XSS.
+        front_row = render_starting_grid_html(2, qual_position=2, grid_penalty=0, driver_label="Hamilton")
+        self.assertIn("FRONT ROW", front_row)
+        self.assertIn("HAMILTON", front_row)
+
+        pit_lane = render_starting_grid_html(0, driver_label="<script>xss</script>")
+        self.assertIn("PIT LANE START", pit_lane)
+        self.assertIn("PIT LANE BOX (GRID 0)", pit_lane)
+        self.assertNotIn("<script>xss</script>", pit_lane)
+
+        penalty = render_starting_grid_html(12, qual_position=2, grid_penalty=10, driver_label="Verstappen")
+        self.assertIn("GRID PENALTY +10", penalty)
+
+        overflow = render_starting_grid_html(22, driver_label="Driver")
+        self.assertIn("BACK OF GRID · P22", overflow)
+        self.assertIn("OVERFLOW SLOT P22", overflow)
+

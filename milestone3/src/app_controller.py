@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import csv
+import html
 import math
+import re
+import time
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
+from urllib.error import HTTPError
 
 from milestone3.member1.intent_specs import BY_NAME
 from milestone3.member1.rule_classifier import detect_metric
@@ -24,6 +28,7 @@ from milestone3.src.retrieval_engine import RetrievalEngine
 from milestone3.src.retrieval_trace import grounding_payload, retrieval_trace
 from milestone3.src.session_state import (
     ConversationSession,
+    EntityCache,
     EntityLabelIndex,
     PendingClarification,
     build_clarification_options,
@@ -34,8 +39,18 @@ from milestone3.src.tracing import TurnLogger
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 RAW_DATA_DIR = PROJECT_ROOT / "milestone1" / "data" / "raw"
 
+UI_MODEL_IDS: tuple[str, ...] = (
+    "liquid/lfm-3-1.7b:free",
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    "nvidia/nemotron-3.5-super-vl:free",
+    "nvidia/nemotron-3.5-lightning:free",
+)
+
 MODEL_DISPLAY_NAMES: dict[str, str] = {
     "liquid/lfm-3-1.7b:free": "Liquid LFM3 1.7B",
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": "NVIDIA Nemotron 3 Nano 30B",
+    "nvidia/nemotron-3.5-super-vl:free": "NVIDIA Nemotron 3.5 Super VL",
+    "nvidia/nemotron-3.5-lightning:free": "NVIDIA Nemotron 3.5 Lightning",
     "baidu/ernie-5.5-flash-preview:free": "Baidu ERNIE 5.5 Flash",
     "nvidia/nemotron-3-ultra-550b-a55b:free": "NVIDIA Nemotron 3 Ultra",
 }
@@ -101,6 +116,53 @@ class UnavailableAnswerClient:
     def complete(self, model_id: str, prompt: str) -> ModelResponse:
         del model_id, prompt
         raise RuntimeError("LLM API unavailable")
+
+
+_TRANSIENT_HTTP_CODES = frozenset({429, 502, 503, 504})
+_CODE_SPAN_RE = re.compile(r"`([^`\n]+)`")
+_BOLD_SPAN_RE = re.compile(r"\*\*([^\n]+?)\*\*")
+
+
+class RetryingAnswerClient:
+    """Wrap an AnswerClient to retry transient rate-limit/gateway HTTP errors with progressive backoff."""
+
+    def __init__(
+        self,
+        inner: Any,
+        *,
+        max_retries: int = 3,
+        retry_delay_seconds: float = 2.0,
+        sleep_fn: Callable[[float], None] = time.sleep,
+    ) -> None:
+        self._inner = inner
+        self.max_retries = max(0, int(max_retries))
+        self.retry_delay_seconds = max(0.0, float(retry_delay_seconds))
+        self._sleep = sleep_fn
+
+    def complete(self, model_id: str, prompt: str) -> ModelResponse:
+        attempt = 0
+        while True:
+            try:
+                return self._inner.complete(model_id, prompt)
+            except HTTPError as exc:
+                if exc.code not in _TRANSIENT_HTTP_CODES or attempt >= self.max_retries:
+                    raise
+                attempt += 1
+                self._sleep(self.retry_delay_seconds * attempt)
+
+
+def format_answer_html(text: str) -> str:
+    """Escape raw HTML first, then render safe `code` and **bold** inline spans."""
+    escaped = html.escape(text)
+    escaped = _CODE_SPAN_RE.sub(
+        r'<code style="background:#101322;padding:1px 5px;border:1px solid #343D5E;color:#7CF5C8;">\1</code>',
+        escaped,
+    )
+    escaped = _BOLD_SPAN_RE.sub(
+        r'<strong style="color:#F4F6FB;">\1</strong>',
+        escaped,
+    )
+    return escaped.replace("\n", "<br/>")
 
 
 def format_model_label(model_id: str) -> str:
@@ -684,3 +746,350 @@ class HistoricalRaceCatalog:
             if race["race_id"] == int(race_id):
                 return dict(race)
         return None
+
+
+_DEFAULT_FOLLOWUP_DRIVERS: tuple[tuple[int, str], ...] = (
+    (1, "Lewis Hamilton"),
+    (830, "Max Verstappen"),
+    (4, "Fernando Alonso"),
+)
+_DEFAULT_FOLLOWUP_CONSTRUCTORS: tuple[tuple[int, str], ...] = (
+    (6, "Ferrari"),
+    (131, "Mercedes"),
+    (9, "Red Bull"),
+)
+_DEFAULT_FOLLOWUP_CIRCUITS: tuple[tuple[int, str], ...] = (
+    (9, "Silverstone"),
+    (14, "Monza"),
+    (6, "Monaco"),
+)
+
+
+def _alternate_year(year: int) -> int:
+    if year >= 2024:
+        return year - 1
+    if year <= 1950:
+        return year + 1
+    return year - 1
+
+
+def _pick_alternate_entity(
+    candidates: tuple[tuple[int, str], ...],
+    current_id: Any,
+) -> tuple[int, str]:
+    try:
+        current_int = int(current_id) if current_id is not None else None
+    except (TypeError, ValueError):
+        current_int = None
+    for cid, cname in candidates:
+        if cid != current_int:
+            return cid, cname
+    return candidates[0]
+
+
+def suggest_followup_prompts(
+    cache: EntityCache,
+    label_index: EntityLabelIndex | None = None,
+) -> list[dict[str, str]]:
+    """Return up to 3 elliptical follow-up chips derived from ``EntityCache``."""
+    del label_index  # Reserved for future entity-specific prompt formatting.
+    intent = cache.intent
+    if not intent or cache.status == "empty":
+        return []
+
+    entities = dict(cache.entities or {})
+    metric = str(cache.metric or "").strip().lower()
+    suggestions: list[dict[str, str]] = []
+
+    def _add(label: str, prompt: str) -> None:
+        clean_prompt = prompt.strip()
+        if not clean_prompt:
+            return
+        if any(item["prompt"].lower() == clean_prompt.lower() for item in suggestions):
+            return
+        suggestions.append({"label": label, "prompt": clean_prompt})
+
+    year = entities.get("year")
+    alt_year = _alternate_year(year) if isinstance(year, int) else None
+
+    if intent == "driver_season_performance":
+        if alt_year is not None:
+            _add(f"SEASON {alt_year}", f"What about {alt_year}?")
+        alt_metric = "wins" if metric != "wins" else "podiums"
+        _add(f"METRIC · {alt_metric.upper()}", f"And {alt_metric}?")
+        _, alt_driver = _pick_alternate_entity(_DEFAULT_FOLLOWUP_DRIVERS, entities.get("driver_id"))
+        _add(f"DRIVER · {alt_driver.split()[-1].upper()}", f"What about {alt_driver}?")
+    elif intent == "driver_circuit_performance":
+        alt_metric = "wins" if metric != "wins" else "podiums"
+        _add(f"METRIC · {alt_metric.upper()}", f"And {alt_metric}?")
+        _, alt_circuit = _pick_alternate_entity(_DEFAULT_FOLLOWUP_CIRCUITS, entities.get("circuit_id"))
+        _add(f"TRACK · {alt_circuit.upper()}", f"What about {alt_circuit}?")
+        _, alt_driver = _pick_alternate_entity(_DEFAULT_FOLLOWUP_DRIVERS, entities.get("driver_id"))
+        _add(f"DRIVER · {alt_driver.split()[-1].upper()}", f"What about {alt_driver}?")
+    elif intent == "constructor_performance":
+        if alt_year is not None:
+            _add(f"SEASON {alt_year}", f"What about {alt_year}?")
+        alt_metric = "wins" if metric != "wins" else "podiums"
+        _add(f"METRIC · {alt_metric.upper()}", f"And {alt_metric}?")
+        _, alt_team = _pick_alternate_entity(
+            _DEFAULT_FOLLOWUP_CONSTRUCTORS, entities.get("constructor_id")
+        )
+        _add(f"TEAM · {alt_team.upper()}", f"What about {alt_team}?")
+    elif intent == "head_to_head":
+        if metric != "qualifying":
+            _add("METRIC · QUALIFYING", "And head-to-head in qualifying?")
+        else:
+            _add("METRIC · FINISHES", "And head-to-head race finishes?")
+        if alt_year is not None:
+            _add(f"SEASON {alt_year}", f"What about {alt_year}?")
+    elif intent == "race_results":
+        if metric != "top_10":
+            _add("METRIC · TOP 10", "And top 10?")
+        if metric != "winner":
+            _add("METRIC · WINNER", "And winner?")
+        if metric != "podium":
+            _add("METRIC · PODIUM", "And podium?")
+        if metric != "classification":
+            _add("METRIC · ORDER", "And classification?")
+    elif intent == "circuit_facts":
+        if metric != "country":
+            _add("FACT · COUNTRY", "And country?")
+        if metric != "altitude":
+            _add("FACT · ALTITUDE", "And altitude?")
+        _, alt_circuit = _pick_alternate_entity(_DEFAULT_FOLLOWUP_CIRCUITS, entities.get("circuit_id"))
+        _add(f"TRACK · {alt_circuit.upper()}", f"What about {alt_circuit}?")
+    elif intent == "qualifying_performance":
+        if metric == "q3_appearances":
+            if alt_year is not None:
+                _add(f"SEASON {alt_year}", f"What about {alt_year}?")
+            _, alt_driver = _pick_alternate_entity(_DEFAULT_FOLLOWUP_DRIVERS, entities.get("driver_id"))
+            _add(f"DRIVER · {alt_driver.split()[-1].upper()}", f"What about {alt_driver}?")
+        else:
+            if metric != "pole":
+                _add("QUALI · POLE", "And pole position?")
+            if metric != "positions":
+                _add("QUALI · GRID", "And qualifying positions?")
+            if metric != "q_times":
+                _add("QUALI · TIMES", "And Q1 times?")
+    elif intent == "grid_position_gains":
+        if metric != "largest_gain":
+            _add("GRID · BIGGEST GAIN", "And biggest gain?")
+        if metric != "largest_loss":
+            _add("GRID · BIGGEST LOSS", "And lost the most?")
+    elif intent == "pit_stops_strategy":
+        if metric != "fastest":
+            _add("PITS · FASTEST", "And fastest pit stop?")
+        if metric != "average_count":
+            _add("PITS · AVERAGE", "And average pit stops?")
+    elif intent == "season_and_history":
+        if alt_year is not None:
+            _add(f"SEASON {alt_year}", f"What about {alt_year}?")
+        if metric != "points_leader":
+            _add("SEASON · LEADER", "And points leader?")
+        if metric != "team_count":
+            _add("SEASON · TEAMS", "And how many teams?")
+        if metric != "driver_count":
+            _add("SEASON · DRIVERS", "And how many drivers?")
+
+    return suggestions[:3]
+
+
+def compute_session_telemetry(history: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """Aggregate live session turn, grounding, token, and latency metrics."""
+    ready_turns = 0
+    followup_turns = 0
+    clarify_turns = 0
+    refusal_turns = 0
+    prediction_turns = 0
+    grounded_calls = 0
+    fallback_calls = 0
+    total_input_tokens = 0
+    total_output_tokens = 0
+    per_model: dict[str, dict[str, Any]] = {}
+
+    for turn in history:
+        status = str(turn.get("status") or "")
+        if status in {"success", "empty_result"}:
+            ready_turns += 1
+        elif status.startswith("clarify"):
+            clarify_turns += 1
+        elif status == "out_of_scope":
+            refusal_turns += 1
+        elif status == "prediction_view":
+            prediction_turns += 1
+
+        cache_snap = turn.get("cache_snapshot") or {}
+        if (
+            status in {"success", "empty_result"}
+            and isinstance(cache_snap, Mapping)
+            and (cache_snap.get("retained_slots") or [])
+        ):
+            followup_turns += 1
+
+        if status != "success":
+            continue
+
+        for ans in turn.get("answers") or ():
+            if not isinstance(ans, Mapping):
+                continue
+            model_id = str(ans.get("model_id") or "unknown")
+            stats = per_model.setdefault(
+                model_id,
+                {
+                    "model_id": model_id,
+                    "display_name": MODEL_DISPLAY_NAMES.get(model_id, model_id),
+                    "calls": 0,
+                    "grounded": 0,
+                    "fallback": 0,
+                    "_latencies": [],
+                    "total_tokens": 0,
+                },
+            )
+            stats["calls"] += 1
+            is_fallback = (
+                bool(ans.get("used_fallback"))
+                or bool(ans.get("fallback_used"))
+                or bool(ans.get("error"))
+            )
+            if is_fallback:
+                fallback_calls += 1
+                stats["fallback"] += 1
+            else:
+                grounded_calls += 1
+                stats["grounded"] += 1
+                lat = ans.get("latency_seconds")
+                if lat is None:
+                    lat = ans.get("latency_s")
+                if isinstance(lat, (int, float)) and not isinstance(lat, bool):
+                    stats["_latencies"].append(float(lat))
+
+            in_tok = int(ans.get("input_tokens") or 0)
+            out_tok = int(ans.get("output_tokens") or 0)
+            total_input_tokens += in_tok
+            total_output_tokens += out_tok
+            stats["total_tokens"] += in_tok + out_tok
+
+    model_stats: list[dict[str, Any]] = []
+    for stats in per_model.values():
+        lats = stats.pop("_latencies")
+        stats["avg_latency_s"] = round(sum(lats) / len(lats), 2) if lats else None
+        model_stats.append(stats)
+
+    return {
+        "total_turns": len(history),
+        "ready_turns": ready_turns,
+        "followup_turns": followup_turns,
+        "clarify_turns": clarify_turns,
+        "refusal_turns": refusal_turns,
+        "prediction_turns": prediction_turns,
+        "grounded_calls": grounded_calls,
+        "fallback_calls": fallback_calls,
+        "total_input_tokens": total_input_tokens,
+        "total_output_tokens": total_output_tokens,
+        "total_tokens": total_input_tokens + total_output_tokens,
+        "model_stats": model_stats,
+    }
+
+
+def export_session_markdown(
+    session: ConversationSession,
+    label_index: EntityLabelIndex | None = None,
+) -> str:
+    """Render a sanitized Markdown report of the current pit-wall session."""
+    telemetry = compute_session_telemetry(session.history)
+    cache_entities = (
+        label_index.format_entities(session.cache.entities)
+        if label_index is not None
+        else {str(k): str(v) for k, v in session.cache.entities.items()}
+    )
+    lines: list[str] = [
+        "# F1 Pixel GP — Session Telemetry Report",
+        "",
+        f"- **Generated (UTC):** {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
+        f"- **Laps (Turns):** {telemetry['total_turns']}",
+        f"- **Follow-ups:** {telemetry['followup_turns']}",
+        f"- **Grounded / Fallback LLM Calls:** {telemetry['grounded_calls']} / {telemetry['fallback_calls']}",
+        f"- **Total Tokens:** {telemetry['total_tokens']:,} (In: {telemetry['total_input_tokens']:,}, Out: {telemetry['total_output_tokens']:,})",
+        "",
+        "## Radio Memory (Entity Cache)",
+        "",
+        f"- **Status:** `{session.cache.status}`",
+        f"- **Intent:** `{session.cache.intent or 'None'}`",
+        f"- **Metric:** `{session.cache.metric or 'None'}`",
+    ]
+    if cache_entities:
+        entity_str = ", ".join(f"{k}={v}" for k, v in cache_entities.items())
+        lines.append(f"- **Entities:** {entity_str}")
+    else:
+        lines.append("- **Entities:** None")
+
+    if telemetry["model_stats"]:
+        lines.extend(["", "## Model Performance", ""])
+        for m in telemetry["model_stats"]:
+            avg_lat = f"{m['avg_latency_s']:.2f}s" if m["avg_latency_s"] is not None else "—"
+            lines.append(
+                f"- **{m['display_name']}** (`{m['model_id']}`): "
+                f"{m['grounded']} grounded / {m['fallback']} fallback · avg grounded latency {avg_lat} · {m['total_tokens']:,} tokens"
+            )
+
+    lines.extend(["", "## Turn Transcript", ""])
+    if not session.history:
+        lines.append("_No turns recorded yet._")
+        return "\n".join(lines) + "\n"
+
+    for turn in session.history:
+        turn_id = int(turn.get("turn_id") or 0)
+        status = str(turn.get("status") or "")
+        timestamp = str(turn.get("timestamp") or "")
+        question = str(turn.get("question") or "").strip()
+        lines.append(f"### T{turn_id:02d} · {status} ({timestamp})")
+        if question:
+            lines.append(f"- **Question:** {question}")
+        if status == "out_of_scope":
+            lines.append(f"- **Refusal:** {turn.get('message') or 'Out-of-scope request refused cleanly.'}")
+            lines.append("")
+            continue
+
+        if turn.get("intent"):
+            lines.append(
+                f"- **Intent / Metric:** `{turn['intent']}` / `{turn.get('metric') or '—'}`"
+            )
+        labels = turn.get("entity_labels") or {}
+        if isinstance(labels, Mapping) and labels:
+            lines.append(
+                "- **Entities:** " + ", ".join(f"{k}={v}" for k, v in labels.items())
+            )
+        if turn.get("message"):
+            lines.append(f"- **Status Note:** {turn['message']}")
+        if turn.get("template_name"):
+            row_count = len(turn.get("rows") or ())
+            lines.append(f"- **Retrieval:** `{turn['template_name']}` ({row_count} rows)")
+        if turn.get("scope"):
+            lines.append(f"- **Data Scope:** {turn['scope']}")
+
+        for ans in turn.get("answers") or ():
+            if not isinstance(ans, Mapping):
+                continue
+            model_id = str(ans.get("model_id") or "")
+            display = MODEL_DISPLAY_NAMES.get(model_id, model_id)
+            is_fallback = (
+                bool(ans.get("used_fallback"))
+                or bool(ans.get("fallback_used"))
+                or bool(ans.get("error"))
+            )
+            mode = "FALLBACK" if is_fallback else "GROUNDED"
+            lat = ans.get("latency_seconds")
+            if lat is None:
+                lat = ans.get("latency_s")
+            lat_txt = f"{float(lat):.2f}s" if isinstance(lat, (int, float)) else "—"
+            lines.append(f"- **{display}** (`{mode}`, {lat_txt}):")
+            if ans.get("error"):
+                lines.append(f"  - Error: `{ans['error']}`")
+            text_body = str(ans.get("answer") or ans.get("text") or "").strip()
+            if text_body:
+                lines.append(f"  - {text_body}")
+
+        lines.append("")
+
+    return "\n".join(lines)
+

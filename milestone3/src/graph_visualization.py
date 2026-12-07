@@ -1226,7 +1226,7 @@ def render_probability_gauge_html(
         pts_text = f"{float(pts):g} pts" if pts is not None else ""
         actual_html = (
             f'<div style="margin-top:10px;padding-top:8px;border-top:1px solid #27304D;font-size:12px;color:#9BA7C9;">'
-            f'Post-race display metadata (excluded from model &amp; LLM): '
+            f'Post-race actual (excluded from model &amp; LLM): '
             f'<span style="color:#F4F6FB;font-family:ui-monospace,monospace;">'
             f'Actual P{html.escape(str(pos))} · {html.escape(pts_text)} · '
             f'{"Podium" if actual_podium else "Non-Podium"}</span> '
@@ -1252,21 +1252,21 @@ def render_probability_gauge_html(
       <span style="display:inline-block;padding:5px 12px;border-radius:0px;background:{badge_bg};color:{badge_fg};border:2px solid {badge_border};box-shadow:2px 2px 0 #05060B;font-size:12px;font-weight:700;font-family:ui-monospace,monospace;letter-spacing:0.05em;">
         {html.escape(predicted_label.upper())}
       </span>
-      <div style="font-size:11px;color:#9BA7C9;font-family:ui-monospace,monospace;margin-top:6px;">
-        Decision threshold τ = {thresh_pct:.1f}% ({thresh_clamped:.2f})
-      </div>
     </div>
   </div>
   <div style="position:relative;margin-top:14px;padding:3px;background:#0D0F18;border:2px solid #343D5E;">
     <div style="display:flex;gap:2px;">
       {blocks_html}
     </div>
-    <div title="Threshold {thresh_pct:.1f}%" style="position:absolute;left:{thresh_pct:.2f}%;top:-6px;bottom:-6px;width:4px;background:#FF2A2A;box-shadow:0 0 8px rgba(255,42,42,0.85);"></div>
+    <div title="Threshold {thresh_pct:.1f}%" style="position:absolute;left:{thresh_pct:.2f}%;top:-6px;bottom:-6px;width:4px;transform:translateX(-50%);background:#FF2A2A;box-shadow:0 0 8px rgba(255,42,42,0.85);"></div>
   </div>
-  <div style="display:flex;justify-content:space-between;font-size:10.5px;color:#9BA7C9;font-family:ui-monospace,monospace;margin-top:7px;">
-    <span>0%</span>
-    <span style="color:#FF6B6B;font-weight:700;">▲ THRESHOLD {thresh_pct:.1f}%</span>
-    <span>100%</span>
+  <div style="position:relative;height:28px;font-size:10.5px;color:#9BA7C9;font-family:ui-monospace,monospace;margin-top:6px;">
+    <span style="position:absolute;left:0;top:2px;">0%</span>
+    <span style="position:absolute;left:{thresh_pct:.2f}%;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;line-height:1.15;white-space:nowrap;color:#FF6B6B;font-weight:700;">
+      <span>&#9650;</span>
+      <span>THRESHOLD {thresh_pct:.1f}% (&tau; = {thresh_clamped:.2f})</span>
+    </span>
+    <span style="position:absolute;right:0;top:2px;">100%</span>
   </div>
   {actual_html}
 </div>
@@ -1309,3 +1309,323 @@ def format_non_causal_shap_summary(
         "These SHAP values describe saved-model reliance in log-odds units and do not represent causal effects."
     )
     return " ".join(parts)
+
+
+def render_sector_race_bar_html(
+    answers: Sequence[Mapping[str, Any]],
+    display_names: Mapping[str, str] | None = None,
+) -> str:
+    """Render a 16-bit Purple Sector speed & token bar below a 2-model comparison."""
+    if not answers:
+        return ""
+
+    entries: list[dict[str, Any]] = []
+    grounded_latencies: list[float] = []
+    max_latency = 0.0
+    max_tokens = 0
+
+    for idx, ans in enumerate(answers):
+        model_id = str(ans.get("model_id") or f"model_{idx + 1}")
+        label = (display_names or {}).get(model_id, model_id)
+        is_grounded = (
+            (not bool(ans.get("used_fallback")))
+            and (not bool(ans.get("fallback_used")))
+            and (not bool(ans.get("error")))
+        )
+        raw_lat = ans.get("latency_seconds")
+        if raw_lat is None:
+            raw_lat = ans.get("latency_s")
+        lat = (
+            float(raw_lat)
+            if isinstance(raw_lat, (int, float)) and not isinstance(raw_lat, bool) and raw_lat >= 0
+            else None
+        )
+        out_tok = int(ans.get("output_tokens") or 0)
+        in_tok = int(ans.get("input_tokens") or 0)
+        if lat is not None:
+            max_latency = max(max_latency, lat)
+            if is_grounded:
+                grounded_latencies.append(lat)
+        max_tokens = max(max_tokens, out_tok)
+        entries.append(
+            {
+                "slot": f"CAR {chr(65 + idx)}",
+                "label": html.escape(label),
+                "is_grounded": is_grounded,
+                "latency_s": lat,
+                "out_tokens": out_tok,
+                "in_tokens": in_tok,
+            }
+        )
+
+    fastest_grounded = min(grounded_latencies) if grounded_latencies else None
+    max_latency_safe = max(max_latency, 0.25)
+
+    rows_html: list[str] = []
+    for item in entries:
+        lat = item["latency_s"]
+        is_purple = (
+            item["is_grounded"]
+            and fastest_grounded is not None
+            and lat is not None
+            and abs(lat - fastest_grounded) < 1e-9
+        )
+        if is_purple:
+            badge_text = "PURPLE SECTOR"
+            badge_color = "#C084FC"
+            bar_color = "#C084FC"
+        elif item["is_grounded"]:
+            badge_text = "GROUNDED"
+            badge_color = DARK_PALETTE["emerald"]
+            bar_color = DARK_PALETTE["cyan"]
+        else:
+            badge_text = "DNF · FALLBACK"
+            badge_color = DARK_PALETTE["rose"]
+            bar_color = DARK_PALETTE["rose"]
+
+        pct = 12 if lat is None else max(8, min(100, int(round((lat / max_latency_safe) * 100))))
+        blocks = 14
+        filled = max(1, min(blocks, int(round((pct / 100.0) * blocks))))
+        seg_cells = "".join(
+            f'<span style="display:inline-block;width:9px;height:10px;'
+            f'background:{bar_color if b < filled else "#1A2038"};'
+            f'border:1px solid {bar_color if b < filled else "#2E3758"};"></span>'
+            for b in range(blocks)
+        )
+        lat_txt = f"{lat:.2f}s" if lat is not None else "—"
+        tok_txt = f"OUT {item['out_tokens']}" if item["is_grounded"] else "FALLBACK"
+        rows_html.append(
+            '<div style="display:flex;align-items:center;justify-content:space-between;'
+            'gap:10px;padding:6px 8px;background:#101322;border:1px solid #2A3250;flex-wrap:wrap;">'
+            '<div style="display:flex;align-items:center;gap:8px;min-width:190px;">'
+            f'<span style="font-family:Silkscreen,monospace;font-size:10px;color:#9BA7C9;">{item["slot"]}</span>'
+            f'<span style="font-size:12px;font-weight:700;color:#F4F6FB;">{item["label"]}</span>'
+            f'<span style="font-family:Silkscreen,monospace;font-size:9px;padding:2px 6px;'
+            f'border:1px solid {badge_color};color:{badge_color};background:#0D0F18;">{badge_text}</span>'
+            '</div>'
+            '<div style="display:flex;align-items:center;gap:8px;">'
+            f'<div style="display:flex;gap:2px;">{seg_cells}</div>'
+            f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:11px;color:#F4F6FB;min-width:52px;text-align:right;">{lat_txt}</span>'
+            f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:11px;color:#9BA7C9;min-width:66px;text-align:right;">{tok_txt}</span>'
+            '</div>'
+            '</div>'
+        )
+
+    header_note = (
+        f"FASTEST GROUNDED LAP: {fastest_grounded:.2f}s"
+        if fastest_grounded is not None
+        else "NO GROUNDED MODEL · ERROR LATENCY EXCLUDED"
+    )
+    return (
+        '<div style="background:#161A2B;border:2px solid #343D5E;padding:8px 10px;'
+        'margin:6px 0 8px 0;box-shadow:3px 3px 0 #07080F;">'
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap;">'
+        '<span style="font-family:Silkscreen,monospace;font-size:10px;letter-spacing:0.06em;color:#C084FC;">'
+        'SECTOR TIMING · MODEL RACE'
+        '</span>'
+        f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:#9BA7C9;">{header_note}</span>'
+        '</div>'
+        f'<div style="display:flex;flex-direction:column;gap:5px;">{"".join(rows_html)}</div>'
+        '</div>'
+    )
+
+
+def render_pipeline_telemetry_strip_html(turn: Mapping[str, Any]) -> str:
+    """Render the 4-stage pixel telemetry bar (PARSE -> NEO4J -> GRAPH -> LLMS) for a turn."""
+    status = str(turn.get("status") or "")
+    rows = turn.get("rows") or ()
+    has_trace = bool(turn.get("trace"))
+    answers = turn.get("answers") or ()
+
+    if status == "out_of_scope":
+        stages = [
+            ("1. PARSE", "REFUSED", DARK_PALETTE["rose"]),
+            ("2. NEO4J", "BYPASSED", DARK_PALETTE["muted"]),
+            ("3. GRAPH", "BYPASSED", DARK_PALETTE["muted"]),
+            ("4. LLMS", "BYPASSED", DARK_PALETTE["muted"]),
+        ]
+    elif status.startswith("clarify"):
+        stages = [
+            ("1. PARSE", "CLARIFY", DARK_PALETTE["amber"]),
+            ("2. NEO4J", "STANDBY", DARK_PALETTE["muted"]),
+            ("3. GRAPH", "STANDBY", DARK_PALETTE["muted"]),
+            ("4. LLMS", "STANDBY", DARK_PALETTE["muted"]),
+        ]
+    elif status == "prediction_view":
+        stages = [
+            ("1. PARSE", "HANDOFF", DARK_PALETTE["cyan"]),
+            ("2. NEO4J", "STANDBY", DARK_PALETTE["muted"]),
+            ("3. GRAPH", "STANDBY", DARK_PALETTE["muted"]),
+            ("4. LLMS", "STANDBY", DARK_PALETTE["muted"]),
+        ]
+    elif status == "empty_result":
+        stages = [
+            ("1. PARSE", "READY", DARK_PALETTE["emerald"]),
+            ("2. NEO4J", "0 ROWS", DARK_PALETTE["amber"]),
+            ("3. GRAPH", "EMPTY", DARK_PALETTE["muted"]),
+            ("4. LLMS", "BYPASSED", DARK_PALETTE["muted"]),
+        ]
+    elif status == "success":
+        grounded_count = sum(
+            1
+            for ans in answers
+            if isinstance(ans, Mapping)
+            and (not bool(ans.get("used_fallback")))
+            and (not bool(ans.get("fallback_used")))
+            and (not bool(ans.get("error")))
+        )
+        total_ans = len(answers)
+        if total_ans == 0:
+            llm_state, llm_color = "BYPASSED", DARK_PALETTE["muted"]
+        elif grounded_count == total_ans:
+            llm_state, llm_color = f"{grounded_count}/{total_ans} OK", DARK_PALETTE["emerald"]
+        elif grounded_count > 0:
+            llm_state, llm_color = f"{grounded_count}/{total_ans} MIXED", DARK_PALETTE["amber"]
+        else:
+            llm_state, llm_color = "FALLBACK", DARK_PALETTE["rose"]
+
+        stages = [
+            ("1. PARSE", "READY", DARK_PALETTE["emerald"]),
+            ("2. NEO4J", f"{len(rows)} ROWS", DARK_PALETTE["emerald"]),
+            ("3. GRAPH", "TRACE" if has_trace else "SUMMARY", DARK_PALETTE["cyan"]),
+            ("4. LLMS", llm_state, llm_color),
+        ]
+    else:
+        stages = [
+            ("1. PARSE", "READY" if not turn.get("error_code") else "ALERT", DARK_PALETTE["amber"]),
+            ("2. NEO4J", "ERROR", DARK_PALETTE["rose"]),
+            ("3. GRAPH", "BYPASSED", DARK_PALETTE["muted"]),
+            ("4. LLMS", "BYPASSED", DARK_PALETTE["muted"]),
+        ]
+
+    cells_html: list[str] = []
+    for idx, (stage_name, stage_val, stage_color) in enumerate(stages):
+        arrow = (
+            '<span style="font-family:Silkscreen,monospace;font-size:10px;color:#4B5578;padding:0 2px;">&gt;&gt;</span>'
+            if idx < len(stages) - 1
+            else ""
+        )
+        cells_html.append(
+            f'<div style="display:flex;align-items:center;gap:6px;background:#101322;'
+            f'border:1px solid {stage_color};padding:3px 7px;">'
+            f'<span style="font-family:Silkscreen,monospace;font-size:9px;color:#9BA7C9;">{stage_name}</span>'
+            f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;font-weight:700;color:{stage_color};">{html.escape(stage_val)}</span>'
+            f'</div>{arrow}'
+        )
+
+    return (
+        '<div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;'
+        'background:#0D0F18;border:1px solid #343D5E;padding:5px 8px;margin:4px 0 6px 0;">'
+        '<span style="font-family:Silkscreen,monospace;font-size:9px;color:#9BA7C9;margin-right:4px;">TELEMETRY</span>'
+        f'{"".join(cells_html)}'
+        '</div>'
+    )
+
+
+def render_starting_grid_html(
+    grid: Any,
+    *,
+    qual_position: Any = None,
+    grid_penalty: Any = None,
+    driver_label: str = "DRIVER",
+) -> str:
+    """Render a 16-bit staggered 2-row F1 starting grid (P1-P20, Pit Lane, penalties)."""
+    try:
+        grid_val = int(round(float(grid)))
+    except (TypeError, ValueError):
+        grid_val = 0
+
+    try:
+        qual_val = int(round(float(qual_position))) if qual_position is not None else None
+    except (TypeError, ValueError):
+        qual_val = None
+
+    try:
+        penalty_val = int(round(float(grid_penalty))) if grid_penalty is not None else 0
+    except (TypeError, ValueError):
+        penalty_val = 0
+
+    if penalty_val == 0 and qual_val is not None and grid_val > 0 and qual_val != grid_val:
+        penalty_val = grid_val - qual_val
+
+    badges: list[tuple[str, str]] = []
+    if grid_val == 0:
+        badges.append(("PIT LANE START", DARK_PALETTE["amber"]))
+    elif 1 <= grid_val <= 2:
+        badges.append(("FRONT ROW", DARK_PALETTE["amber"]))
+    elif grid_val > 20:
+        badges.append((f"BACK OF GRID · P{grid_val}", DARK_PALETTE["rose"]))
+    else:
+        badges.append((f"GRID P{grid_val}", DARK_PALETTE["cyan"]))
+
+    if penalty_val > 0:
+        quali_tag = f" (Q{qual_val}->P{grid_val})" if qual_val else f" (+{penalty_val})"
+        badges.append((f"GRID PENALTY +{penalty_val}{quali_tag}", DARK_PALETTE["rose"]))
+    elif penalty_val < 0:
+        quali_tag = f" (Q{qual_val}->P{grid_val})" if qual_val else f" ({penalty_val})"
+        badges.append((f"PROMOTED {abs(penalty_val)}P{quali_tag}", DARK_PALETTE["emerald"]))
+
+    badges_html = "".join(
+        f'<span style="font-family:Silkscreen,monospace;font-size:9px;padding:2px 6px;'
+        f'border:1px solid {color};color:{color};background:#0D0F18;">{html.escape(text)}</span>'
+        for text, color in badges
+    )
+
+    def _slot_box(pos: int, *, active: bool, margin_top: int) -> str:
+        bg = "#D91E18" if active else "#101322"
+        border = "#FFD700" if active else "#343D5E"
+        txt = "#FFFFFF" if active else "#9BA7C9"
+        weight = "700" if active else "500"
+        marker = "&#9658; " if active else ""
+        return (
+            f'<div style="margin-top:{margin_top}px;background:{bg};border:2px solid {border};'
+            f'border-bottom:none;padding:3px 4px;text-align:center;min-width:34px;">'
+            f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;font-weight:{weight};color:{txt};">'
+            f'{marker}P{pos}</span></div>'
+        )
+
+    pairs_html: list[str] = []
+    for row_idx in range(10):
+        odd_pos = row_idx * 2 + 1
+        even_pos = row_idx * 2 + 2
+        pairs_html.append(
+            '<div style="display:flex;flex-direction:column;gap:4px;">'
+            f'{_slot_box(odd_pos, active=(grid_val == odd_pos), margin_top=0)}'
+            f'{_slot_box(even_pos, active=(grid_val == even_pos), margin_top=6)}'
+            '</div>'
+        )
+
+    extra_slot = ""
+    if grid_val == 0:
+        extra_slot = (
+            '<div style="margin-top:6px;padding:4px 8px;background:#2A1216;'
+            'border:2px solid #FFD700;display:inline-block;">'
+            '<span style="font-family:Silkscreen,monospace;font-size:10px;color:#FFD700;">'
+            '&#9658; PIT LANE BOX (GRID 0)'
+            '</span></div>'
+        )
+    elif grid_val > 20:
+        extra_slot = (
+            f'<div style="margin-top:6px;padding:4px 8px;background:#2A1216;'
+            f'border:2px solid #FF4D6D;display:inline-block;">'
+            f'<span style="font-family:Silkscreen,monospace;font-size:10px;color:#FF4D6D;">'
+            f'&#9658; OVERFLOW SLOT P{grid_val}'
+            '</span></div>'
+        )
+
+    safe_driver = html.escape(str(driver_label or "DRIVER").upper())
+    return (
+        '<div style="background:#161A2B;border:2px solid #343D5E;padding:8px 10px;'
+        'margin:6px 0 8px 0;box-shadow:3px 3px 0 #07080F;">'
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">'
+        f'<span style="font-family:Silkscreen,monospace;font-size:10px;color:#F4F6FB;">STARTING GRID · {safe_driver}</span>'
+        f'<div style="display:flex;gap:6px;flex-wrap:wrap;">{badges_html}</div>'
+        '</div>'
+        '<div style="display:grid;grid-template-columns:repeat(10,minmax(36px,1fr));gap:5px;'
+        'padding:6px;background:#0D0F18;border:1px solid #2A3250;overflow-x:auto;">'
+        f'{"".join(pairs_html)}'
+        '</div>'
+        f'{extra_slot}'
+        '</div>'
+    )
+

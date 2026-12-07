@@ -19,21 +19,30 @@ from milestone3.member1.pipeline import Member1Pipeline
 from milestone3.src.app_controller import (
     MANUAL_PRESETS,
     MODEL_DISPLAY_NAMES,
+    UI_MODEL_IDS,
     HistoricalRaceCatalog,
+    RetryingAnswerClient,
     UnavailableAnswerClient,
     apply_clarification_choice,
+    compute_session_telemetry,
     explain_prediction_with_models,
+    export_session_markdown,
+    format_answer_html,
     format_model_label,
     handle_chat_message,
     parse_and_validate_manual_inputs,
+    suggest_followup_prompts,
 )
 from milestone3.src.graph_visualization import (
     DARK_PALETTE,
     figure_to_png_bytes,
     format_non_causal_shap_summary,
     render_interactive_subgraph_html,
+    render_pipeline_telemetry_strip_html,
     render_probability_gauge_html,
+    render_sector_race_bar_html,
     render_shap_chart_matplotlib,
+    render_starting_grid_html,
     render_subgraph_matplotlib,
 )
 from milestone3.src.llm_models import DEFAULT_MODEL_IDS
@@ -63,7 +72,7 @@ STARTER_PROMPTS: tuple[dict[str, str], ...] = (
     {
         "tag": "Detail Subgraph",
         "title": "2023 Bahrain Podium",
-        "question": "Who finished on the podium in the 2023 Bahrain Grand Prix?",
+        "question": "List the podium finishers in the 2023 Bahrain Grand Prix.",
         "hint": "Inspect Driver-Result-Race-Constructor edges",
     },
     {
@@ -81,7 +90,7 @@ STARTER_PROMPTS: tuple[dict[str, str], ...] = (
     {
         "tag": "Multi-Entity Duel",
         "title": "Hamilton vs Rosberg",
-        "question": "Compare Hamilton versus Rosberg in race finishes in 2016.",
+        "question": "Compare Lewis Hamilton versus Nico Rosberg in race finishes in 2016.",
         "hint": "Head-to-head race comparison",
     },
     {
@@ -483,7 +492,22 @@ def _inject_pixel_css(manual_field_css: str = "") -> None:
     font-size: 11.5px !important;
     letter-spacing: 0.03em !important;
     text-transform: uppercase !important;
+    height: auto !important;
+    min-height: 2.5rem !important;
+    padding: 6px 10px !important;
+    white-space: normal !important;
+    line-height: 1.3 !important;
     transition: transform 0.06s ease, border-color 0.1s ease !important;
+  }}
+  [data-testid="stButton"] button p,
+  [data-testid="stDownloadButton"] button p,
+  [data-testid="stButton"] button [data-testid="stMarkdownContainer"],
+  [data-testid="stDownloadButton"] button [data-testid="stMarkdownContainer"] {{
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    line-height: 1.3 !important;
+    text-align: center !important;
   }}
   [data-testid="stButton"] button[kind="primary"] {{
     background-color: #D91E18 !important;
@@ -505,17 +529,31 @@ def _inject_pixel_css(manual_field_css: str = "") -> None:
     border-radius: 0px !important;
     box-shadow: 4px 4px 0 #05060B !important;
     padding: 10px 12px !important;
+    height: 100% !important;
   }}
+  [data-testid="stMetricLabel"],
+  [data-testid="stMetricLabel"] > div,
   [data-testid="stMetricLabel"] p {{
     font-family: 'Silkscreen', ui-monospace, monospace !important;
-    font-size: 10px !important;
+    font-size: 9.5px !important;
     text-transform: uppercase !important;
     color: #9BA7C9 !important;
-    letter-spacing: 0.04em !important;
+    letter-spacing: 0.03em !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    line-height: 1.3 !important;
   }}
-  [data-testid="stMetricValue"] {{
+  [data-testid="stMetricValue"],
+  [data-testid="stMetricValue"] > div {{
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
     font-variant-numeric: tabular-nums !important;
+    font-size: clamp(1.05rem, 1.55vw, 1.45rem) !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    line-height: 1.25 !important;
+    overflow-wrap: break-word !important;
   }}
   [data-testid="stExpander"] {{
     border: 2px solid #343D5E !important;
@@ -754,7 +792,7 @@ def _get_answer_client() -> tuple[Any, bool]:
     except RuntimeError:
         return UnavailableAnswerClient(), False
     try:
-        return OpenRouterClient.from_env(timeout_seconds=45.0), True
+        return RetryingAnswerClient(OpenRouterClient.from_env(timeout_seconds=45.0)), True
     except Exception:
         return UnavailableAnswerClient(), False
 
@@ -873,12 +911,12 @@ def _render_sidebar(
 
     model_a = st.sidebar.selectbox(
         "Model A (Primary)",
-        options=list(DEFAULT_MODEL_IDS),
+        options=list(UI_MODEL_IDS),
         index=0,
         format_func=format_model_label,
         key="cfg_model_a",
     )
-    model_b_choices = [m for m in DEFAULT_MODEL_IDS if m != model_a]
+    model_b_choices = [m for m in UI_MODEL_IDS if m != model_a]
     model_b = st.sidebar.selectbox(
         "Model B (Comparison)",
         options=model_b_choices,
@@ -945,8 +983,31 @@ def _render_sidebar(
 
     with st.sidebar:
         st.html('<div class="px-kerb"></div>')
+    telemetry = compute_session_telemetry(session.history)
+    if telemetry["total_turns"] > 0:
+        model_rows_list: list[str] = []
+        for m in telemetry["model_stats"]:
+            avg_txt = f"{m['avg_latency_s']:.2f}s" if m["avg_latency_s"] is not None else "—"
+            model_rows_list.append(
+                f'<div style="font-size:11px;color:#9BA7C9;margin-top:2px;">'
+                f'{html.escape(str(m["display_name"]))}: '
+                f'<span style="color:#F4F6FB;">{avg_txt}</span> '
+                f'({m["grounded"]}/{m["calls"]})</div>'
+            )
+        model_rows_html = "".join(model_rows_list)
+        with st.sidebar:
+            st.html(
+                '<div class="px-sidebar-card">'
+                '<div class="px-font" style="font-size:10px;color:#00E5FF;margin-bottom:5px;">SESSION SCOREBOARD</div>'
+                f'<div><span style="color:#9BA7C9;">Laps / Follow-ups:</span> <span style="color:#F4F6FB;">{telemetry["total_turns"]} / {telemetry["followup_turns"]}</span></div>'
+                f'<div><span style="color:#9BA7C9;">Grounded / Fallback:</span> <span style="color:#22FF88;">{telemetry["grounded_calls"]}</span> / <span style="color:#FF4D6D;">{telemetry["fallback_calls"]}</span></div>'
+                f'<div><span style="color:#9BA7C9;">Total Tokens:</span> <span style="color:#FFD700;">{telemetry["total_tokens"]:,}</span></div>'
+                f'{model_rows_html}'
+                '</div>'
+            )
+
     log_count = logger.record_count()
-    st.sidebar.markdown("### Turn Logs (JSONL)")
+    st.sidebar.markdown("### Turn Logs & Export")
     st.sidebar.caption(f"Path: `{_relative_log_label(logger)}`")
     st.sidebar.caption(f"Logged records: **{log_count}**")
     st.sidebar.download_button(
@@ -955,6 +1016,16 @@ def _render_sidebar(
         file_name=logger.log_path.name,
         mime="application/x-ndjson",
         disabled=log_count == 0,
+        width="stretch",
+    )
+    st.sidebar.download_button(
+        "Export Session Report (.md)",
+        data=export_session_markdown(session, label_index=_load_label_index())
+        if session.history
+        else "",
+        file_name=f"{logger.log_path.stem}_report.md",
+        mime="text/markdown",
+        disabled=len(session.history) == 0,
         width="stretch",
     )
 
@@ -1025,7 +1096,7 @@ def _render_model_comparison_cards(turn: Mapping[str, Any]) -> None:
                 if used_fallback
                 else '<span class="px-pill px-pill-ok">GROUNDED</span>'
             )
-            answer_html = html.escape(str(ans.get("answer") or "")).replace("\n", "<br/>")
+            answer_html = format_answer_html(str(ans.get("answer") or ""))
             st.html(
                 f'<div class="px-model-card">'
                 f'<div class="px-model-head">'
@@ -1210,6 +1281,7 @@ def _render_chat_view(
                 f'<div style="margin-top:8px;font-size:13.5px;color:#F4F6FB;">{html.escape(str(turn.get("message") or ""))}</div>'
                 f'</div>'
             )
+            st.html(render_pipeline_telemetry_strip_html(turn))
             continue
 
         if status in {"clarify_intent", "clarify_metric", "clarify_entities"}:
@@ -1246,6 +1318,7 @@ def _render_chat_view(
                 if st.button("Cancel clarification", key=f"cancel_clarify_{turn['turn_id']}"):
                     session.clear_pending_clarification()
                     st.rerun()
+            st.html(render_pipeline_telemetry_strip_html(turn))
             continue
 
         if status == "prediction_view":
@@ -1257,23 +1330,53 @@ def _render_chat_view(
                 st.session_state["active_view"] = VIEW_PREDICTION
                 st.session_state["pred_handoff"] = dict(handoff)
                 st.rerun()
+            st.html(render_pipeline_telemetry_strip_html(turn))
             continue
 
         if status == "empty_result":
             st.info(f"{turn.get('message')} (LLM bypassed · 0 API calls)")
+            st.html(render_pipeline_telemetry_strip_html(turn))
             _render_retrieval_trace_drawer(turn)
             continue
 
         if status == "success":
             _render_model_comparison_cards(turn)
+            sector_bar_html = render_sector_race_bar_html(
+                turn.get("answers") or (),
+                display_names=MODEL_DISPLAY_NAMES,
+            )
+            if sector_bar_html:
+                st.html(sector_bar_html)
             if turn.get("scope"):
                 st.caption(f"Data scope: {turn['scope']}")
+            st.html(render_pipeline_telemetry_strip_html(turn))
             _render_retrieval_trace_drawer(turn)
             continue
 
         st.error(f"{turn.get('message') or 'Request failed.'} (code: {turn.get('error_code') or status})")
+        st.html(render_pipeline_telemetry_strip_html(turn))
 
     _render_entity_cache_bar(session, label_index)
+    if session.pending_clarification is None:
+        next_laps = suggest_followup_prompts(session.cache, label_index=label_index)
+        if next_laps:
+            st.caption("NEXT LAP · 1-CLICK FOLLOW-UPS")
+            f_cols = st.columns(len(next_laps))
+            for f_idx, item in enumerate(next_laps):
+                with f_cols[f_idx]:
+                    if st.button(
+                        f"{item['label']} · {item['prompt']}",
+                        key=f"next_lap_{f_idx}",
+                        width="stretch",
+                    ):
+                        _run_chat_question(
+                            session,
+                            item["prompt"],
+                            classifier_mode=classifier_mode,
+                            model_pair=model_pair,
+                            prompt_style=prompt_style,
+                        )
+                        st.rerun()
 
     prompt_text = st.chat_input(
         "Ask about F1 drivers, circuits, qualifying, pit stops, head-to-head duels, or follow up..."
@@ -1307,16 +1410,23 @@ def _render_prediction_results(
             model_name=str(result.get("model_name") or "LightGBM"),
         )
     )
-
-    k1, k2, k3, k4 = st.columns(4)
-    k1.metric("Podium Probability", f"{float(result['probability']) * 100:.2f}%")
-    k2.metric("Decision Threshold", f"{float(result['threshold']):.2f}")
-    k3.metric("Predicted Class", str(result["predicted_label"]))
-    actual = result.get("actual_outcome")
-    if actual is not None:
-        k4.metric("Actual Finish (Post-Race)", f"P{actual.get('position_order')} ({'Podium' if actual.get('is_podium') else 'Outside Top 3'})")
-    else:
-        k4.metric("Input Mode", "Manual What-If")
+    feature_values = result.get("feature_values") or {}
+    if "grid" in feature_values:
+        selection = result.get("selection") or {}
+        driver_id = selection.get("driver_id")
+        driver_lbl = (
+            _load_label_index().driver_name(int(driver_id))
+            if driver_id is not None
+            else "WHAT-IF DRIVER"
+        )
+        st.html(
+            render_starting_grid_html(
+                feature_values.get("grid"),
+                qual_position=feature_values.get("qual_position_imputed"),
+                grid_penalty=feature_values.get("grid_penalty"),
+                driver_label=driver_lbl,
+            )
+        )
 
     shap_block = result.get("shap") or {}
     col_chart, col_explain = st.columns([1.25, 1.0])
@@ -1353,11 +1463,17 @@ def _render_prediction_results(
         provenance = result.get("feature_provenance") or {}
         for item in shap_block.get("feature_contributions") or ():
             fname = str(item["feature"])
+            raw_val = item["feature_value"]
+            val_display = (
+                round(float(raw_val), 2)
+                if isinstance(raw_val, (int, float)) and not isinstance(raw_val, bool)
+                else raw_val
+            )
             rows_tbl.append(
                 {
                     "feature": fname,
                     "label": feature_labels.get(fname, fname),
-                    "value": item["feature_value"],
+                    "value": val_display,
                     "shap_log_odds": round(float(item["shap_value"]), 5),
                     "global_mean_abs_shap": round(float(item["global_mean_abs_shap"]), 5),
                     "provenance": provenance.get(fname, ""),
@@ -1367,11 +1483,12 @@ def _render_prediction_results(
             rows_tbl,
             width="stretch",
             hide_index=True,
+            column_config={"value": st.column_config.NumberColumn("value", format="%.2f")},
             alt="All 15 pre-race features with values, local SHAP log-odds contributions, global importance, and provenance",
         )
 
     st.divider()
-    ex_col1, ex_col2 = st.columns([0.75, 0.25])
+    ex_col1, ex_col2 = st.columns([0.62, 0.38], vertical_alignment="center")
     with ex_col1:
         st.markdown("#### Side-by-Side Grounded Prediction Explanation")
         st.caption("Actual race finish is strictly excluded from the prompt passed to both models.")
@@ -1458,7 +1575,6 @@ def _render_prediction_view(
         f'<div><div class="px-font" style="font-size:13px;font-weight:700;color:#FFD700;">PRE-RACE PODIUM PREDICTOR</div>'
         f'<div style="font-size:11.5px;color:#9BA7C9;font-family:ui-monospace,monospace;">Saved Milestone 1 LightGBM + Local TreeExplainer SHAP · Zero Post-Race Leakage</div></div>'
         f'</div>'
-        f'<span class="px-pill px-pill-ok">THRESHOLD τ = {service.threshold:.2f}</span>'
         f'</div>'
     )
 
@@ -1668,6 +1784,30 @@ def _render_prediction_view(
             st.caption(f"{spec['unit']} · range [{spec['minimum']:.3g}, {spec['maximum']:.3g}]")
             if fname in field_errors:
                 st.error(field_errors[fname])
+
+    raw_grid = str(raw_inputs.get("grid") or "").strip()
+    if raw_grid:
+        try:
+            grid_preview = float(raw_grid)
+        except ValueError:
+            grid_preview = None
+        if grid_preview is not None:
+            try:
+                qual_preview = float(str(raw_inputs.get("qual_position_imputed") or "").strip())
+            except ValueError:
+                qual_preview = None
+            try:
+                pen_preview = float(str(raw_inputs.get("grid_penalty") or "").strip())
+            except ValueError:
+                pen_preview = None
+            st.html(
+                render_starting_grid_html(
+                    grid_preview,
+                    qual_position=qual_preview,
+                    grid_penalty=pen_preview,
+                    driver_label="MANUAL SETUP",
+                )
+            )
 
     auto_manual_llm = st.checkbox(
         "Generate 2-model LLM explanation automatically",
