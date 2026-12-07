@@ -1,8 +1,8 @@
 # Milestone 3 shared agent handoff
 
-Last verified: **2026-12-06 (Africa/Cairo)**. Branch: **`MS3`**.
-Overall state: **not submission-complete**; the integrated app and real-data
-evaluations are still pending.
+Last verified: **2026-12-07 (Africa/Cairo)**. Branch: **`MS3`**.
+Overall state: **not submission-complete**; the integrated app, human ratings,
+and final error/improvement analysis are still pending.
 
 This is the working snapshot for all four members and their agents. Read the
 repository [implementation contract](../AGENTS.md) and, if available, the
@@ -28,7 +28,7 @@ and observed; it does not replace either source of requirements.
 | --- | --- | --- | --- |
 | Intent and entities | Member 1 | The `member1/` package implements 12 labels, rule/embedding/hybrid classifiers, graph-scoped entity resolution from M1 raw CSVs, follow-ups, tests, and recorded evaluations. Its 21 tests and the 50-case Member 1-to-Member 2 offline route check pass. The older `src/intent_rules.py`, `src/intent_neural.py`, and `src/entities.py` remain scaffolds. | Review classifier errors and alias/follow-up limits; integrate the package into the app and add a full pipeline test. The real embedding model's recorded results were not rerun in this workspace. |
 | Graph retrieval and prediction | Member 2 | All 37 templates use team-approved counting policies and execute by default. The post-approval live run passed 47/47 cases against CSV gold; 50/50 rule-mode routes and 74 M3 tests pass. The saved LightGBM model, pre-race feature builder, SHAP and optional date-bounded graph context are available. | Connect the callable contracts to Members 3 and 4. See the [Member 2 guide](docs/member2_integration.md). |
-| LLM layer | Member 3 | Grounded prompt, OpenRouter adapter, fixed three-model list, and resumable real-data runners exist. The 50 QA routes and 47 live graph rows passed. A partial three-model, zero/few-shot run saved 49 genuine answers and 74 API fallbacks before the free-tier daily limit was confirmed. Five M1 prediction/SHAP cases passed local checks (4/5 known outcome matches); a partial 25-answer zero-shot two-rater sheet and automated usage summary are saved. | Resume failed and missing model calls after quota reset, run prediction explanation LLM comparisons, obtain two independent human ratings, score quality, and rerun a measured improvement. See the [partial report](evaluation/results/llm_partial_report.md). |
+| LLM layer | Member 3 | The separate Groq comparison is complete: 50/50 QA routes, 47/47 live graph checks, 288/288 graph answer records (270 provider answers, 18 app-handled cases, zero API errors), and 30/30 prediction explanation answers over five local M1 cases. The 120-answer zero-shot sheet is ready with blank human ratings. The OpenRouter pilot stays separate. An end-to-end real Neo4j-to-Groq terminal check succeeded. See the [Groq baseline report](evaluation/results/groq_llm_baseline_report.md). | Obtain two independent ratings, score correctness/faithfulness and explanation fidelity, run one measured before/after improvement, and add conclusions to the report. See [the LLM contract](docs/llm_contract.md). |
 | State and integration | Member 4 | `app.py` is a Streamlit shell. `src/session_state.py`, `src/tracing.py`, and `src/graph_visualization.py` are scaffolds. | Connect all stages, build chat/prediction views, clarification and follow-ups, visible cache, graph trace, turn logs, validation, and mocked end-to-end tests. |
 
 The PDF assigns the final report across the team. Every member must be able to
@@ -48,18 +48,23 @@ and prediction. Do not conflate them.
   the 15-feature order and **0.29** threshold. The M3 prediction and
   feature builder load local artifacts and versioned raw history.
 - The current Part 3 runtime files are [`src/grounded_answer.py`](src/grounded_answer.py),
+  [`src/groq_client.py`](src/groq_client.py),
   [`src/openrouter_client.py`](src/openrouter_client.py),
   [`src/llm_models.py`](src/llm_models.py), and [`src/settings.py`](src/settings.py).
-  `settings.py` reads the OpenRouter key from process environment or the
-  ignored root `.env`. Do not commit or print the key.
-- Fixed comparison model IDs: `liquid/lfm-3-1.7b:free`,
+  `settings.py` reads separate Groq and OpenRouter keys from process
+  environment or the ignored root `.env`. Do not commit or print either key.
+- The current default comparison IDs are `openai/gpt-oss-120b`,
+  `openai/gpt-oss-20b`, and `qwen/qwen3.8-27b` on Groq. The earlier
+  OpenRouter comparison used `liquid/lfm-3-1.7b:free`,
   `baidu/ernie-5.5-flash-preview:free`, and
   `nvidia/nemotron-3-ultra-550b-a55b:free`. Free availability and rate limits
   can change. The `openrouter/free` router was used only for a connection check,
   because it does not fix the model identity.
 - [`evaluation/evaluate_llms.py`](evaluation/evaluate_llms.py) collects answer,
   latency, prompt, and token records for at least three models under zero-shot
-  and few-shot styles. It **does not yet score** quality metrics. See
+  and few-shot styles. [`evaluation/score_llm_eval.py`](evaluation/score_llm_eval.py)
+  summarizes availability and usage and prepares the human rating sheet; full
+  answer-quality scores are pending human review. See
   [`docs/llm_contract.md`](docs/llm_contract.md) for the LLM interface.
 - Member 1's current API is
   `from milestone3.member1.pipeline import Member1Pipeline`, then
@@ -136,15 +141,20 @@ prediction view is part of Member 4 integration.
   observations are not real-data evaluation scores or a model ranking.
 - Member 2 saved the [retrieval QA](evaluation/results/member2_retrieval.json)
   and [prediction checks](evaluation/results/member2_predictions.json).
-- The partial automated LLM summary and a 25-answer zero-shot human rating sheet exist;
-  neither contains finished correctness, faithfulness, or fluency scores. The
-  integrated UI check is still pending.
+- The complete Groq [automated summary](evaluation/results/groq_llm_auto_summary.json),
+  [baseline report](evaluation/results/groq_llm_baseline_report.md), and
+  [120-answer zero-shot rating sheet](evaluation/results/groq_llm_human_ratings.csv)
+  exist. The prediction comparison has 30/30 successful records; every answer
+  contains the exact saved probability, threshold, and predicted label by an
+  automated text check. These checks do not establish full explanation fidelity.
+  Correctness, faithfulness, and fluency ratings are pending. The integrated
+  UI check is also pending.
 
 ## Working-tree and setup notes
 
-- Part 3 work is committed in `7b4cf02`; Member 1's work is in `90376b1` and
+- Earlier Part 3 work is committed in `7b4cf02`; Member 1's work is in `90376b1` and
   `a966a7d`; the Member 1 import fix is in `a8b86ef`; Member 2's implementation
-  is in `134a64b`. The current policy-approval edits are local and uncommitted.
+  is in `134a64b`. The Groq provider and evaluation edits are local and uncommitted.
   The shared `milestone3/README.md` explains the approved query support,
   current app shell, and component checks. Inspect `git status` before editing
   or committing.
@@ -160,6 +170,40 @@ prediction view is part of Member 4 integration.
   the normal Streamlit app.
 
 ## Change log
+
+- **2026-12-07 - Groq comparison completed.** The final live graph run passed
+  50/50 routes and 47/47 correct-template/CSV checks, then saved 288/288
+  comparable records with no API errors. The scorer generated the separate
+  Groq summary and 120-answer rating sheet; its human fields remain blank.
+  The five local M1/SHAP cases produced 30/30 successful explanation answers,
+  and an automated check found exact probability, threshold, and predicted
+  label in each. The terminal Member 1-to-Member 2-to-Groq check returned
+  Lewis Hamilton's real 2021 podium count of 17. Added the
+  [baseline report](evaluation/results/groq_llm_baseline_report.md) and updated
+  evaluation docs. A temporary sandbox network error and provider HTTP 429
+  were resolved by running authorized network checks outside the restricted
+  sandbox, resuming saved records, and slowing prediction calls; rejected
+  requests were never saved as model answers. The runner now stops on any
+  provider connection failure. Verification: 90 M3 unit tests pass;
+  `git diff --check` exits successfully; the ignored `.env` is not tracked,
+  and a scan of changed/untracked text found no copied credential. Next:
+  two independent human raters, measured improvement, and Member 4 app work.
+
+- **2026-12-07 - Groq provider preparation and live pilot.** Added
+  `src/groq_client.py` and separate Groq key loading. `src/llm_models.py` now
+  records three fixed Groq IDs alongside the unchanged OpenRouter lineup.
+  Both real-row runners, the scorer, rating summarizer, and terminal smoke
+  script accept `--provider groq`, now default to it after the live pilot, and
+  use separate output files; existing
+  OpenRouter results stay intact. Updated `.env.example`, evaluation docs,
+  and mocked tests. A first Groq pilot got Cloudflare 1010 from urllib's
+  default client signature; an explicit normal client identifier resolved it.
+  All six model/style answers to the same real Neo4j row then succeeded, while
+  QA still passed 50/50 routes and 47/47 live graph results. The full Groq
+  comparison was started with resumption and measured pacing. The Groq key is
+  only in ignored local `.env`. Verification before the full run: 87 M3 tests
+  passed; focused provider-scoring tests also pass. Then Member 3 completed
+  the Groq run and its prediction explanation comparison, then reviews quality.
 
 - **2026-12-06 - Five-question LLM answer inspection.** Compared all 30
   successful answers for the five questions with complete three-model,

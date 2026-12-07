@@ -15,6 +15,36 @@ included in model prompts, answer records, or the client's representation.
 Install dependencies with `pip install -r requirements.txt` before
 running the full application.
 
+`src.groq_client.GroqClient.from_env()` implements the same `complete()`
+interface for Groq. It reads only `GROQ_API_KEY` from the ignored root `.env`
+or process environment. The Groq model lineup is `openai/gpt-oss-120b`,
+`openai/gpt-oss-20b`, and `qwen/qwen3.8-27b`. These are **different models**
+from the OpenRouter pilot, so their records are saved separately and cannot
+be merged into a same-model comparison. The adapter uses Groq's documented
+OpenAI-compatible chat endpoint and an explicit client identifier; the first
+pilot exposed a Cloudflare 1010 block on Python's default urllib identifier,
+which the explicit identifier resolved.
+
+To use the Groq lineup from the repository root:
+
+```powershell
+python -m milestone3.scripts.check_real_qa --provider groq
+python -m milestone3.evaluation.run_real_llm_eval --provider groq --all --retry-errors
+python -m milestone3.evaluation.run_prediction_llm_eval --provider groq
+python -m milestone3.evaluation.score_llm_eval --provider groq
+python -m milestone3.evaluation.summarize_human_ratings --provider groq --update-report
+```
+
+The real-data runner writes `evaluation/results/groq_llm_records.jsonl` and
+spaces Groq requests by ten seconds by default to leave room under per-minute
+token limits. It stops on provider HTTP failures so a batch does not fill the
+results file with application fallbacks. The score command writes a separate
+Groq summary and, once the selected 40 questions have three successful
+zero-shot answers each, a Groq human rating sheet. The existing OpenRouter
+results and commands remain available for audit. **Groq is the current default
+provider** for the terminal smoke script and evaluation commands; pass
+`--provider openrouter` explicitly to continue the earlier lineup.
+
 `compare_models(context, (model_a, model_b), client)` gives two labelled answers
 for identical retrieved facts and identical prompt text. A failed call gives
 `error="API connection error"` and an answer listing the exact retrieved values.
@@ -39,17 +69,17 @@ out-of-scope refusal. Clarification and prediction-view cases are evaluated
 in the routing report rather than sent to a model. Run from the repository root:
 
 ```powershell
-python -m milestone3.evaluation.run_real_llm_eval --prepare-only
-python -m milestone3.evaluation.run_real_llm_eval --limit 1
-python -m milestone3.evaluation.run_real_llm_eval --limit 1 --retry-errors
-python -m milestone3.evaluation.run_real_llm_eval --all --output milestone3/evaluation/results/llm_real_records.jsonl
-python -m milestone3.evaluation.run_real_llm_eval --all --retry-errors --output milestone3/evaluation/results/llm_real_records.jsonl
-python -m milestone3.evaluation.run_prediction_llm_eval --prepare-only
-python -m milestone3.evaluation.run_prediction_llm_eval
-python -m milestone3.evaluation.score_llm_eval
+python -m milestone3.evaluation.run_real_llm_eval --provider openrouter --prepare-only
+python -m milestone3.evaluation.run_real_llm_eval --provider openrouter --limit 1
+python -m milestone3.evaluation.run_real_llm_eval --provider openrouter --limit 1 --retry-errors
+python -m milestone3.evaluation.run_real_llm_eval --provider openrouter --all --output milestone3/evaluation/results/llm_real_records.jsonl
+python -m milestone3.evaluation.run_real_llm_eval --provider openrouter --all --retry-errors --output milestone3/evaluation/results/llm_real_records.jsonl
+python -m milestone3.evaluation.run_prediction_llm_eval --provider openrouter --prepare-only
+python -m milestone3.evaluation.run_prediction_llm_eval --provider openrouter
+python -m milestone3.evaluation.score_llm_eval --provider openrouter
 ```
 
-The one-case pilot writes an ignored JSONL file under `milestone3/logs/`.
+The OpenRouter one-case pilot writes an ignored JSONL file under `milestone3/logs/`.
 The full command writes versioned evaluation records. Each completed response
 is appended immediately, and rerunning the same command skips saved
 model/style/case combinations after verifying their frozen facts still match.
@@ -73,8 +103,9 @@ for the observed partial run, human rubric, and remaining work. Empty and
 out-of-scope cases bypass the provider, so their refusals are application
 behavior rather than model behavior.
 
-`src.llm_models.DEFAULT_MODEL_IDS` holds the three fixed comparison IDs:
-Liquid LFM3 1.7B, Baidu ERNIE 5.5 Flash Preview, and NVIDIA Nemotron 3 Ultra.
+`src.llm_models.DEFAULT_MODEL_IDS` now holds the three fixed Groq comparison
+IDs. `OPENROUTER_MODEL_IDS` retains Liquid LFM3 1.7B, Baidu ERNIE 5.5 Flash
+Preview, and NVIDIA Nemotron 3 Ultra for the earlier pilot.
 `python -m milestone3.scripts.compare_demo_llms` compares them on one identical
 demonstration context and saves raw records in ignored `milestone3/logs/`.
 These demonstration answers do not count as the final evaluation; final scores

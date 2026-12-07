@@ -8,16 +8,57 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import MagicMock
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 
 from milestone3.evaluation.evaluate_graph_retrieval import load_cases
 from milestone3.evaluation.run_real_llm_eval import (
-    RateLimitAwareClient, RateLimitReached, build_real_cases, collect_real_records,
+    ProviderRequestRejected, RateLimitAwareClient, RateLimitReached,
+    build_real_cases, collect_real_records,
 )
 from milestone3.src.grounded_answer import ModelResponse
 
 
 class RealLlmEvalTests(TestCase):
+    def test_network_error_stops_before_batch_records_fallback(self) -> None:
+        sample = load_cases()[0]
+        report = {
+            "routing": {"failed_ids": []}, "csv_fixture_failures": [],
+            "live": {"failed_ids": []},
+            "live_cases": [{"id": sample["id"], "actual_rows": sample["gold_facts"]}],
+        }
+        cases = build_real_cases((sample,), report)
+        provider = MagicMock()
+        provider.complete.side_effect = URLError("network unavailable")
+        with TemporaryDirectory() as folder:
+            output = Path(folder) / "answers.jsonl"
+            with self.assertRaises(ProviderRequestRejected):
+                collect_real_records(cases, ("a", "b", "c"),
+                                     ("zero_shot", "few_shot"),
+                                     RateLimitAwareClient(provider, provider="groq"), output)
+            self.assertFalse(output.exists())
+        self.assertEqual(provider.complete.call_count, 1)
+
+    def test_http_access_error_stops_before_batch_records_fallback(self) -> None:
+        sample = load_cases()[0]
+        report = {
+            "routing": {"failed_ids": []}, "csv_fixture_failures": [],
+            "live": {"failed_ids": []},
+            "live_cases": [{"id": sample["id"], "actual_rows": sample["gold_facts"]}],
+        }
+        cases = build_real_cases((sample,), report)
+        provider = MagicMock()
+        provider.complete.side_effect = HTTPError(
+            "https://api.groq.com", 403, "blocked", {}, BytesIO(b"error code: 1010"),
+        )
+        with TemporaryDirectory() as folder:
+            output = Path(folder) / "answers.jsonl"
+            with self.assertRaises(ProviderRequestRejected):
+                collect_real_records(cases, ("a", "b", "c"),
+                                     ("zero_shot", "few_shot"),
+                                     RateLimitAwareClient(provider, provider="groq"), output)
+            self.assertFalse(output.exists())
+        self.assertEqual(provider.complete.call_count, 1)
+
     def test_daily_limit_stops_without_saving_fake_answer(self) -> None:
         sample = load_cases()[0]
         report = {

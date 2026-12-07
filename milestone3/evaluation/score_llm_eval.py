@@ -17,13 +17,18 @@ from typing import Any, Mapping, Sequence
 from milestone3.evaluation.evaluate_graph_retrieval import load_cases
 from milestone3.evaluation.evaluate_llms import usage_summary
 from milestone3.src.grounded_answer import NO_DATA, OUT_OF_SCOPE
-from milestone3.src.llm_models import DEFAULT_MODEL_IDS
+from milestone3.src.llm_models import (
+    DEFAULT_MODEL_IDS, DEFAULT_PROVIDER, MODEL_IDS_BY_PROVIDER, model_ids_for,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_RECORDS = ROOT / "evaluation" / "results" / "llm_real_records.jsonl"
 DEFAULT_SUMMARY = ROOT / "evaluation" / "results" / "llm_auto_summary.json"
 DEFAULT_SHEET = ROOT / "evaluation" / "results" / "llm_human_ratings.csv"
+GROQ_RECORDS = ROOT / "evaluation" / "results" / "groq_llm_records.jsonl"
+GROQ_SUMMARY = ROOT / "evaluation" / "results" / "groq_llm_auto_summary.json"
+GROQ_SHEET = ROOT / "evaluation" / "results" / "groq_llm_human_ratings.csv"
 GRAPH_INTENTS = (
     "driver_season_performance", "driver_circuit_performance",
     "constructor_performance", "head_to_head", "race_results",
@@ -66,16 +71,18 @@ def unsupported_numbers(record: Mapping[str, Any]) -> list[str]:
 
 def summarize(
     records: Sequence[Mapping[str, Any]], qa_cases: Sequence[Mapping[str, Any]],
-    *, rating_style: str = "zero_shot",
+    *, rating_style: str = "zero_shot", model_ids: Sequence[str] = DEFAULT_MODEL_IDS,
 ) -> dict[str, Any]:
     if rating_style not in STYLES:
         raise ValueError("Unknown rating prompt style")
+    if len(model_ids) < 3 or len(set(model_ids)) != len(model_ids):
+        raise ValueError("Need at least three distinct models")
     qa_by_id = {case["id"]: case for case in qa_cases}
     eligible = [case for case in qa_cases if case["expected_status"] in
                 {"success", "empty_result", "out_of_scope"}]
     seen = {(item["case_id"], item["model_id"], item["prompt_style"]) for item in records}
     expected = {(case["id"], model, style) for case in eligible
-                for model in DEFAULT_MODEL_IDS for style in STYLES}
+                for model in model_ids for style in STYLES}
     unknown = seen - expected
     if unknown:
         raise ValueError(f"Unexpected answer records: {len(unknown)}")
@@ -93,7 +100,7 @@ def summarize(
     answered = [item for item in records if item["prompt"] is not None and not item["error"]]
     rating_expected = {(case_id, model, rating_style)
                        for case_id in selected_rating_case_ids(qa_cases)
-                       for model in DEFAULT_MODEL_IDS}
+                       for model in model_ids}
     rating_answered = rating_expected & {
         (item["case_id"], item["model_id"], item["prompt_style"])
         for item in answered
@@ -107,6 +114,7 @@ def summarize(
     ]
     return {
         "scope": "Automated collection and review hints; no claimed answer correctness or faithfulness score.",
+        "model_ids": list(model_ids),
         "eligible_qa_cases": len(eligible),
         "expected_records": len(expected),
         "saved_records": len(records),
@@ -150,13 +158,14 @@ def selected_rating_case_ids(qa_cases: Sequence[Mapping[str, Any]]) -> list[str]
 def rating_rows(
     records: Sequence[Mapping[str, Any]], qa_cases: Sequence[Mapping[str, Any]],
     *, style: str = "zero_shot", partial: bool = False,
+    model_ids: Sequence[str] = DEFAULT_MODEL_IDS,
 ) -> list[dict[str, Any]]:
     if style not in STYLES:
         raise ValueError("Unknown rating prompt style")
     by_key = {(item["case_id"], item["model_id"], item["prompt_style"]): item for item in records}
     rows = []
     for case_id in selected_rating_case_ids(qa_cases):
-        for model in DEFAULT_MODEL_IDS:
+        for model in model_ids:
             key = (case_id, model, style)
             if partial and (key not in by_key or by_key[key]["error"]):
                 continue
@@ -183,24 +192,30 @@ def rating_rows(
 
 def main() -> int:
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--records", type=Path, default=DEFAULT_RECORDS)
-    cli.add_argument("--summary", type=Path, default=DEFAULT_SUMMARY)
-    cli.add_argument("--sheet", type=Path, default=DEFAULT_SHEET)
+    cli.add_argument("--provider", choices=tuple(MODEL_IDS_BY_PROVIDER), default=DEFAULT_PROVIDER)
+    cli.add_argument("--records", type=Path)
+    cli.add_argument("--summary", type=Path)
+    cli.add_argument("--sheet", type=Path)
     cli.add_argument("--partial-sheet", type=Path,
                      help="Optional review sheet with only successful answers so far")
     cli.add_argument("--rating-style", choices=STYLES, default="zero_shot")
     args = cli.parse_args()
-    records = load_records(args.records)
+    model_ids = model_ids_for(args.provider)
+    records_path = args.records or (GROQ_RECORDS if args.provider == "groq" else DEFAULT_RECORDS)
+    summary_path = args.summary or (GROQ_SUMMARY if args.provider == "groq" else DEFAULT_SUMMARY)
+    sheet_path = args.sheet or (GROQ_SHEET if args.provider == "groq" else DEFAULT_SHEET)
+    records = load_records(records_path)
     qa_cases = load_cases()
-    summary = summarize(records, qa_cases, rating_style=args.rating_style)
-    args.summary.parent.mkdir(parents=True, exist_ok=True)
-    args.summary.write_text(json.dumps(summary, indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
+    summary = summarize(records, qa_cases, rating_style=args.rating_style, model_ids=model_ids)
+    summary_path.parent.mkdir(parents=True, exist_ok=True)
+    summary_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
     print(f"Records: {summary['saved_records']}/{summary['expected_records']}; "
           f"provider answers: {summary['provider_answers']}; API errors: {summary['api_error_count']}")
     if args.partial_sheet:
         if args.partial_sheet.exists():
             raise FileExistsError(f"Preserve existing human ratings: {args.partial_sheet}")
-        partial_rows = rating_rows(records, qa_cases, style=args.rating_style, partial=True)
+        partial_rows = rating_rows(records, qa_cases, style=args.rating_style,
+                                   partial=True, model_ids=model_ids)
         with args.partial_sheet.open("w", encoding="utf-8-sig", newline="") as stream:
             writer = csv.DictWriter(stream, fieldnames=RATING_COLUMNS)
             writer.writeheader()
@@ -209,14 +224,14 @@ def main() -> int:
     if not summary["rating_complete"]:
         print("Full rating sheet awaits the remaining model answers for its selected style.")
         return 1
-    if args.sheet.exists():
-        raise FileExistsError(f"Rating sheet already exists; preserve human ratings: {args.sheet}")
-    rows = rating_rows(records, qa_cases, style=args.rating_style)
-    with args.sheet.open("w", encoding="utf-8-sig", newline="") as stream:
+    if sheet_path.exists():
+        raise FileExistsError(f"Rating sheet already exists; preserve human ratings: {sheet_path}")
+    rows = rating_rows(records, qa_cases, style=args.rating_style, model_ids=model_ids)
+    with sheet_path.open("w", encoding="utf-8-sig", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=RATING_COLUMNS)
         writer.writeheader()
         writer.writerows(rows)
-    print(f"Rating sheet: {len(rows)} answer rows across 40 questions -> {args.sheet}")
+    print(f"Rating sheet: {len(rows)} answer rows across 40 questions -> {sheet_path}")
     return 0
 
 

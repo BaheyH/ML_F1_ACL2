@@ -12,12 +12,16 @@ from typing import Any, Mapping, Sequence
 
 from milestone3.evaluation.evaluate_graph_retrieval import load_cases
 from milestone3.evaluation.score_llm_eval import selected_rating_case_ids
-from milestone3.src.llm_models import DEFAULT_MODEL_IDS
+from milestone3.src.llm_models import (
+    DEFAULT_MODEL_IDS, DEFAULT_PROVIDER, MODEL_IDS_BY_PROVIDER, model_ids_for,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SHEET = ROOT / "evaluation" / "results" / "llm_human_ratings.csv"
 DEFAULT_SUMMARY = ROOT / "evaluation" / "results" / "llm_human_summary.json"
+GROQ_SHEET = ROOT / "evaluation" / "results" / "groq_llm_human_ratings.csv"
+GROQ_SUMMARY = ROOT / "evaluation" / "results" / "groq_llm_human_summary.json"
 DEFAULT_REPORT = ROOT / "docs" / "report.md"
 START = "<!-- BEGIN LLM HUMAN RATINGS -->"
 END = "<!-- END LLM HUMAN RATINGS -->"
@@ -48,12 +52,13 @@ def _fluency(value: str, column: str) -> int | None:
 
 def summarize_ratings(
     rows: Sequence[Mapping[str, str]], *, rating_style: str = "zero_shot",
+    model_ids: Sequence[str] = DEFAULT_MODEL_IDS,
 ) -> dict[str, Any]:
     """Only emit final group metrics after every expected answer is rated."""
     if rating_style not in {"zero_shot", "few_shot"}:
         raise ValueError("Unknown rating prompt style")
     expected = {(case_id, model) for case_id in selected_rating_case_ids(load_cases())
-                for model in DEFAULT_MODEL_IDS}
+                for model in model_ids}
     seen: set[tuple[str, str]] = set()
     parsed: list[dict[str, Any]] = []
     for row in rows:
@@ -82,7 +87,7 @@ def summarize_ratings(
     by_model: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for item in rated:
         by_model[item["model_id"]].append(item)
-    for model in DEFAULT_MODEL_IDS:
+    for model in model_ids:
         items = by_model[model]
         result["models"].append({
             "model_id": model,
@@ -107,7 +112,10 @@ def summarize_ratings(
     return result
 
 
-def report_section(summary: Mapping[str, Any]) -> str:
+def report_section(
+    summary: Mapping[str, Any], *,
+    source_link: str = "../evaluation/results/llm_human_ratings.csv",
+) -> str:
     if not summary["complete"]:
         raise ValueError("Cannot write incomplete human ratings as final results")
     lines = [
@@ -129,7 +137,7 @@ def report_section(summary: Mapping[str, Any]) -> str:
         )
     lines += [
         "",
-        "Source: [completed human ratings](../evaluation/results/llm_human_ratings.csv). "
+        f"Source: [completed human ratings]({source_link}). "
         "Correctness and faithfulness were checked against the retrieved rows; "
         "fluency and causal language were scored independently by two people.",
     ]
@@ -152,24 +160,30 @@ def insert_report_section(report_path: Path, section: str) -> None:
 
 def main() -> int:
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--sheet", type=Path, default=DEFAULT_SHEET)
-    cli.add_argument("--summary", type=Path, default=DEFAULT_SUMMARY)
+    cli.add_argument("--provider", choices=tuple(MODEL_IDS_BY_PROVIDER), default=DEFAULT_PROVIDER)
+    cli.add_argument("--sheet", type=Path)
+    cli.add_argument("--summary", type=Path)
     cli.add_argument("--report", type=Path, default=DEFAULT_REPORT)
     cli.add_argument("--rating-style", choices=("zero_shot", "few_shot"), default="zero_shot")
     cli.add_argument("--update-report", action="store_true")
     args = cli.parse_args()
-    with args.sheet.open(encoding="utf-8-sig", newline="") as stream:
+    sheet_path = args.sheet or (GROQ_SHEET if args.provider == "groq" else DEFAULT_SHEET)
+    summary_path = args.summary or (GROQ_SUMMARY if args.provider == "groq" else DEFAULT_SUMMARY)
+    with sheet_path.open(encoding="utf-8-sig", newline="") as stream:
         rows = list(csv.DictReader(stream))
-    summary = summarize_ratings(rows, rating_style=args.rating_style)
+    summary = summarize_ratings(rows, rating_style=args.rating_style,
+                                model_ids=model_ids_for(args.provider))
+    summary["provider"] = args.provider
     print(f"Rated {summary['fully_rated_answers']}/{summary['expected_answers']} answers; "
           f"present: {summary['present_answers']}")
     if not summary["complete"]:
         print("No final scores written: the sheet is incomplete.")
         return 1
-    args.summary.parent.mkdir(parents=True, exist_ok=True)
-    args.summary.write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    summary_path.parent.mkdir(parents=True, exist_ok=True)
+    summary_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     if args.update_report:
-        insert_report_section(args.report, report_section(summary))
+        source_link = f"../evaluation/results/{sheet_path.name}"
+        insert_report_section(args.report, report_section(summary, source_link=source_link))
         print(f"Updated report: {args.report}")
     return 0
 

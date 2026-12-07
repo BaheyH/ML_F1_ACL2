@@ -1,0 +1,740 @@
+﻿case_id,intent,question,model_id,prompt_style,retrieved_rows_json,scope,answer,api_error,unsupported_number_review_hint,correctness_yes_no,faithfulness_yes_no,causal_rater_1_yes_no,causal_rater_2_yes_no,fluency_rater_1_1_to_5,fluency_rater_2_1_to_5,review_notes
+driver_season_points,driver_season_performance,How many points did Lewis Hamilton score in 2021?,openai/gpt-oss-120b,zero_shot,"[{""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""season_year"": 2021, ""total_points"": 385.5, ""race_entries"": 22}]","Driver points in one season. Sum stored Result points without relationship multiplication, preserving shared-drive Result rows. Policy status: approved.","The question asks for Lewis Hamilton’s points in the 2021 season.  
+
+**Scope and exclusions:** Driver points in one season, using the sum of stored Result points without any relationship multiplication and preserving any shared‑drive Result rows.
+
+According to the retrieved data, Lewis Hamilton scored **385.5** points in the 2021 season.",,,,,,,,,
+driver_season_points,driver_season_performance,How many points did Lewis Hamilton score in 2021?,openai/gpt-oss-20b,zero_shot,"[{""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""season_year"": 2021, ""total_points"": 385.5, ""race_entries"": 22}]","Driver points in one season. Sum stored Result points without relationship multiplication, preserving shared-drive Result rows. Policy status: approved.","In 2021, Lewis Hamilton scored **385.5** points.  
+
+*Scope:* Driver points in one season. The total is the sum of stored Result points without any multiplication by relationships, while keeping shared‑drive Result rows intact.",,,,,,,,,
+driver_season_points,driver_season_performance,How many points did Lewis Hamilton score in 2021?,qwen/qwen3.8-27b,zero_shot,"[{""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""season_year"": 2021, ""total_points"": 385.5, ""race_entries"": 22}]","Driver points in one season. Sum stored Result points without relationship multiplication, preserving shared-drive Result rows. Policy status: approved.","Based on the retrieved data for the 2021 season, Lewis Hamilton scored **385.5** points.
+
+**Scope and Exclusions:**
+*   **Driver:** Lewis Hamilton (Driver ID: 1)
+*   **Year:** 2021
+*   **Metric:** Total points for a single season.
+*   **Data Method:** Sum of stored Result points without relationship multiplication, preserving shared-drive Result rows.
+*   **Status:** Approved.",,,,,,,,,
+driver_season_wins,driver_season_performance,How many wins did Lewis Hamilton get in 2021?,openai/gpt-oss-120b,zero_shot,"[{""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""season_year"": 2021, ""wins"": 8, ""race_entries"": 22}]",Driver wins in one season. Canonical rows then count position one. Policy status: approved.,"**Scope and exclusions:** Driver wins in one season (canonical rows then count position one).
+
+According to the retrieved data, Lewis Hamilton recorded **8 wins** in the 2021 season.",,,,,,,,,
+driver_season_wins,driver_season_performance,How many wins did Lewis Hamilton get in 2021?,openai/gpt-oss-20b,zero_shot,"[{""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""season_year"": 2021, ""wins"": 8, ""race_entries"": 22}]",Driver wins in one season. Canonical rows then count position one. Policy status: approved.,"Lewis Hamilton had **8 wins** in 2021.  
+**Scope:** Driver wins in one season.  
+**Exclusions:** Only canonical rows for that season are counted (no additional positions or seasons considered).",,,,,,,,,
+driver_season_wins,driver_season_performance,How many wins did Lewis Hamilton get in 2021?,qwen/qwen3.8-27b,zero_shot,"[{""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""season_year"": 2021, ""wins"": 8, ""race_entries"": 22}]",Driver wins in one season. Canonical rows then count position one. Policy status: approved.,"Based on the retrieved data for the 2021 season, Lewis Hamilton (driver_id: 1) recorded **8** wins.
+
+**Scope and Exclusions:**
+This figure represents driver wins in one season (2021), where canonical rows count position one finishes. This data does not include other performance metrics such as podiums, pole positions, fastest laps, or points.",,,,,,,,,
+driver_season_podiums,driver_season_performance,How many podiums did Lewis Hamilton get in 2021?,openai/gpt-oss-120b,zero_shot,"[{""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""season_year"": 2021, ""podiums"": 17, ""race_entries"": 22}]",Driver podiums in one season. Canonical rows then count top-three order. Policy status: approved.,"**Scope and exclusions:** Driver podiums in a single season (canonical rows counting top‑three finishes only).
+
+According to the retrieved data, Lewis Hamilton recorded **17 podiums** in the 2021 season.",,,,,,,,,
+driver_season_podiums,driver_season_performance,How many podiums did Lewis Hamilton get in 2021?,openai/gpt-oss-20b,zero_shot,"[{""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""season_year"": 2021, ""podiums"": 17, ""race_entries"": 22}]",Driver podiums in one season. Canonical rows then count top-three order. Policy status: approved.,"**Scope:** Driver podiums in one season. Canonical rows then count top‑three order.  
+**Answer:** Lewis Hamilton achieved **17 podiums** in the 2021 season.",,,,,,,,,
+driver_season_podiums,driver_season_performance,How many podiums did Lewis Hamilton get in 2021?,qwen/qwen3.8-27b,zero_shot,"[{""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""season_year"": 2021, ""podiums"": 17, ""race_entries"": 22}]",Driver podiums in one season. Canonical rows then count top-three order. Policy status: approved.,"Lewis Hamilton recorded 17 podiums in 2021. This figure reflects driver podiums in one season, where canonical rows count top-three finishes.",,,,,,,,,
+driver_season_average_finish,driver_season_performance,What was Lewis Hamilton average finishing position in 2021?,openai/gpt-oss-120b,zero_shot,"[{""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""season_year"": 2021, ""average_finish"": 2.7619047619047623, ""eligible_starts"": 21}]",Average driver finish in one season. M2 status filter and canonical rows. Policy status: approved.,"Lewis Hamilton’s average finishing position in the 2021 season was **2.7619047619047623**.
+
+**Scope and exclusions:** This value comes from the “Average driver finish in one season” data set, filtered by M2 status and limited to canonical rows. The policy status for this information is approved.",,,,,,,,,
+driver_season_average_finish,driver_season_performance,What was Lewis Hamilton average finishing position in 2021?,openai/gpt-oss-20b,zero_shot,"[{""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""season_year"": 2021, ""average_finish"": 2.7619047619047623, ""eligible_starts"": 21}]",Average driver finish in one season. M2 status filter and canonical rows. Policy status: approved.,"Lewis Hamilton’s average finishing position in 2021 was **2.7619047619047623**.  
+*(Scope: average driver finish in one season, M2 status filter and canonical rows.)*",,,,,,,,,
+driver_season_average_finish,driver_season_performance,What was Lewis Hamilton average finishing position in 2021?,qwen/qwen3.8-27b,zero_shot,"[{""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""season_year"": 2021, ""average_finish"": 2.7619047619047623, ""eligible_starts"": 21}]",Average driver finish in one season. M2 status filter and canonical rows. Policy status: approved.,"Based on the retrieved data for the 2021 season, Lewis Hamilton's average finishing position was **2.7619047619047623**. This statistic is based on **21** eligible starts.
+
+**Scope and Exclusions:**
+This figure represents the average driver finish in a single season, utilizing canonical rows and applying an ""M2 status filter."" The policy status for this data is approved.",,,,,,,,,
+driver_circuit_wins,driver_circuit_performance,How many wins did Lewis Hamilton have at Monza?,openai/gpt-oss-120b,zero_shot,"[{""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""circuit_id"": 14, ""circuit_name"": ""Autodromo Nazionale di Monza"", ""wins"": 5, ""race_entries"": 18}]",Driver circuit wins. Canonical rows then count position one. Policy status: approved.,"**Scope & exclusions:** Driver circuit wins – using the canonical rows and counting the “wins” column.
+
+Lewis Hamilton recorded **5** wins at the Autodromo Nazionale di Monza.",,,,,,,,,
+driver_circuit_wins,driver_circuit_performance,How many wins did Lewis Hamilton have at Monza?,openai/gpt-oss-20b,zero_shot,"[{""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""circuit_id"": 14, ""circuit_name"": ""Autodromo Nazionale di Monza"", ""wins"": 5, ""race_entries"": 18}]",Driver circuit wins. Canonical rows then count position one. Policy status: approved.,"According to the retrieved data, Lewis Hamilton has **5 wins** at Monza.  
+
+**Scope:** Driver circuit wins – canonical rows then count position one.  
+**Exclusions:** None beyond the stated scope; policy status approved.",,,,,,,,,
+driver_circuit_wins,driver_circuit_performance,How many wins did Lewis Hamilton have at Monza?,qwen/qwen3.8-27b,zero_shot,"[{""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""circuit_id"": 14, ""circuit_name"": ""Autodromo Nazionale di Monza"", ""wins"": 5, ""race_entries"": 18}]",Driver circuit wins. Canonical rows then count position one. Policy status: approved.,"Based on the retrieved driver circuit performance data for the Autodromo Nazionale di Monza, Lewis Hamilton has 5 wins. This count is derived strictly from canonical position one finishes within the approved policy status for driver circuit wins.",,,,,,,,,
+driver_circuit_podiums,driver_circuit_performance,How many podiums did Lewis Hamilton have at Monza?,openai/gpt-oss-120b,zero_shot,"[{""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""circuit_id"": 14, ""circuit_name"": ""Autodromo Nazionale di Monza"", ""podiums"": 8, ""race_entries"": 18}]",Driver circuit podiums. Canonical rows then count top-three order. Policy status: approved.,"**Scope and exclusions**: This answer is based on the “Driver circuit podiums” data scope, which counts podium finishes (top‑three) for a driver at a specific circuit using the canonical rows provided.
+
+According to the retrieved data, Lewis Hamilton has achieved **8 podiums** at the Autodromo Nazionale di Monza.",,,,,,,,,
+driver_circuit_podiums,driver_circuit_performance,How many podiums did Lewis Hamilton have at Monza?,openai/gpt-oss-20b,zero_shot,"[{""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""circuit_id"": 14, ""circuit_name"": ""Autodromo Nazionale di Monza"", ""podiums"": 8, ""race_entries"": 18}]",Driver circuit podiums. Canonical rows then count top-three order. Policy status: approved.,"Lewis Hamilton had **8** podiums at Monza.  
+**Scope & exclusions**: Driver‑circuit podiums, based on canonical rows and counting top‑three finishes.",,,,,,,,,
+driver_circuit_podiums,driver_circuit_performance,How many podiums did Lewis Hamilton have at Monza?,qwen/qwen3.8-27b,zero_shot,"[{""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""circuit_id"": 14, ""circuit_name"": ""Autodromo Nazionale di Monza"", ""podiums"": 8, ""race_entries"": 18}]",Driver circuit podiums. Canonical rows then count top-three order. Policy status: approved.,"Based on the retrieved data for the Autodromo Nazionale di Monza (circuit_id: 14) and Lewis Hamilton (driver_id: 1), Lewis Hamilton had **8** podiums.
+
+This figure is derived from driver circuit podium data where canonical rows are counted based on top-three order.",,,,,,,,,
+driver_circuit_average_finish,driver_circuit_performance,What was Lewis Hamilton average finishing position at Monza?,openai/gpt-oss-120b,zero_shot,"[{""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""circuit_id"": 14, ""circuit_name"": ""Autodromo Nazionale di Monza"", ""average_finish"": 3.6666666666666665, ""eligible_starts"": 15}]",Driver circuit average finish. M2 status filter and canonical rows. Policy status: approved.,"Lewis Hamilton’s average finishing position at the Autodromo Nazionale di Monza is **3.6666666666666665**.
+
+**Scope and exclusions:** This answer is based on the “Driver circuit average finish” data, filtered by M2 status and using canonical rows. The policy status for this data is approved.",,,,,,,,,
+driver_circuit_average_finish,driver_circuit_performance,What was Lewis Hamilton average finishing position at Monza?,openai/gpt-oss-20b,zero_shot,"[{""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""circuit_id"": 14, ""circuit_name"": ""Autodromo Nazionale di Monza"", ""average_finish"": 3.6666666666666665, ""eligible_starts"": 15}]",Driver circuit average finish. M2 status filter and canonical rows. Policy status: approved.,"Lewis Hamilton’s average finishing position at Monza was **3.6666666666666665**.  
+*(Scope: Driver circuit average finish. M2 status filter and canonical rows. Policy status: approved.)*",,,,,,,,,
+driver_circuit_average_finish,driver_circuit_performance,What was Lewis Hamilton average finishing position at Monza?,qwen/qwen3.8-27b,zero_shot,"[{""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""circuit_id"": 14, ""circuit_name"": ""Autodromo Nazionale di Monza"", ""average_finish"": 3.6666666666666665, ""eligible_starts"": 15}]",Driver circuit average finish. M2 status filter and canonical rows. Policy status: approved.,"Based on the retrieved data, Lewis Hamilton's average finishing position at Autodromo Nazionale di Monza was **3.6666666666666665**. This statistic is based on **15** eligible starts.
+
+This information falls within the scope of ""Driver circuit average finish"" with M2 status filters and canonical rows applied. Please note that this figure strictly reflects the exact data provided and has not been rounded, and it relies solely on the approved policy status rows without incorporating outside knowledge.",,,,,,,,,
+driver_circuit_starts,driver_circuit_performance,How many starts did Lewis Hamilton make at Monza?,openai/gpt-oss-120b,zero_shot,"[{""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""circuit_id"": 14, ""circuit_name"": ""Autodromo Nazionale di Monza"", ""starts"": 18}]","Driver circuit starts. Canonical positive-grid entries, including retirees. Policy status: approved.","Lewis Hamilton has made **18** starts at the Autodromo Nazionale di Monza.
+
+*Scope: driver‑circuit starts (canonical positive‑grid entries, including retirees). No other exclusions apply.*",,,,,,,,,
+driver_circuit_starts,driver_circuit_performance,How many starts did Lewis Hamilton make at Monza?,openai/gpt-oss-20b,zero_shot,"[{""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""circuit_id"": 14, ""circuit_name"": ""Autodromo Nazionale di Monza"", ""starts"": 18}]","Driver circuit starts. Canonical positive-grid entries, including retirees. Policy status: approved.","Lewis Hamilton made **18 starts** at Monza.  
+
+**Scope & exclusions:** Driver circuit starts – canonical positive‑grid entries, including retirees. No other data are considered.",,,,,,,,,
+driver_circuit_starts,driver_circuit_performance,How many starts did Lewis Hamilton make at Monza?,qwen/qwen3.8-27b,zero_shot,"[{""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""circuit_id"": 14, ""circuit_name"": ""Autodromo Nazionale di Monza"", ""starts"": 18}]","Driver circuit starts. Canonical positive-grid entries, including retirees. Policy status: approved.","Based on the retrieved data, Lewis Hamilton made 18 starts at the Autodromo Nazionale di Monza. This figure represents canonical positive-grid entries, including retirees.",,,,,,,,,
+constructor_points,constructor_performance,How many points did Ferrari score in 2021?,openai/gpt-oss-120b,zero_shot,"[{""constructor_id"": 6, ""constructor_name"": ""Ferrari"", ""total_points"": 322.5, ""entries"": 44}]",Constructor Grand Prix points. sum of constructor Result points. Policy status: approved.,"Ferrari scored **322.5 points** in the 2021 season.
+
+*Scope: Constructor Grand Prix points (sum of constructor result points).*",,,,,,,,,
+constructor_points,constructor_performance,How many points did Ferrari score in 2021?,openai/gpt-oss-20b,zero_shot,"[{""constructor_id"": 6, ""constructor_name"": ""Ferrari"", ""total_points"": 322.5, ""entries"": 44}]",Constructor Grand Prix points. sum of constructor Result points. Policy status: approved.,"Ferrari scored **322.5** points in the 2021 season.  
+*Scope:* Constructor Grand Prix points – the sum of constructor result points. *Exclusions:* none.",,,,,,,,,
+constructor_points,constructor_performance,How many points did Ferrari score in 2021?,qwen/qwen3.8-27b,zero_shot,"[{""constructor_id"": 6, ""constructor_name"": ""Ferrari"", ""total_points"": 322.5, ""entries"": 44}]",Constructor Grand Prix points. sum of constructor Result points. Policy status: approved.,"Based on the retrieved data, Ferrari scored **322.5** points in 2021.
+
+This figure represents the sum of constructor Grand Prix points across 44 entries.",,,,,,,,,
+constructor_wins,constructor_performance,How many wins did Ferrari have in 2021?,openai/gpt-oss-120b,zero_shot,"[{""constructor_id"": 6, ""constructor_name"": ""Ferrari"", ""wins"": 0, ""entries"": 44}]",Constructor wins. conditional count over constructor Result entries. Policy status: approved.,"**Scope and exclusions:** Constructor wins – a conditional count over the constructor’s Result entries.
+
+Based on the retrieved data, Ferrari recorded **0** wins in the 2021 season.",,,,,,,,,
+constructor_wins,constructor_performance,How many wins did Ferrari have in 2021?,openai/gpt-oss-20b,zero_shot,"[{""constructor_id"": 6, ""constructor_name"": ""Ferrari"", ""wins"": 0, ""entries"": 44}]",Constructor wins. conditional count over constructor Result entries. Policy status: approved.,"In 2021, Ferrari had **0 wins**.  
+**Scope & exclusions:** We are looking at constructor wins, calculated as a conditional count over constructor result entries. No other data was considered.",,,,,,,,,
+constructor_wins,constructor_performance,How many wins did Ferrari have in 2021?,qwen/qwen3.8-27b,zero_shot,"[{""constructor_id"": 6, ""constructor_name"": ""Ferrari"", ""wins"": 0, ""entries"": 44}]",Constructor wins. conditional count over constructor Result entries. Policy status: approved.,"Based on the retrieved data for the 2021 season, Ferrari (Constructor ID: 6) had **0** wins.
+
+Scope: Constructor wins.
+Exclusions: Conditional count over constructor Result entries.
+Policy status: Approved.",,,,,,,,,
+constructor_podiums,constructor_performance,How many podiums did Ferrari have in 2021?,openai/gpt-oss-120b,zero_shot,"[{""constructor_id"": 6, ""constructor_name"": ""Ferrari"", ""podiums"": 5, ""entries"": 44}]",Constructor podiums. conditional count over constructor Result entries. Policy status: approved.,"The retrieved data covers **constructor podiums**, which are counted conditionally over the constructor’s race‑result entries. No other exclusions apply.
+
+According to that data, Ferrari recorded **5 podiums** in the 2021 season.",,,,,,,,,
+constructor_podiums,constructor_performance,How many podiums did Ferrari have in 2021?,openai/gpt-oss-20b,zero_shot,"[{""constructor_id"": 6, ""constructor_name"": ""Ferrari"", ""podiums"": 5, ""entries"": 44}]",Constructor podiums. conditional count over constructor Result entries. Policy status: approved.,"Ferrari had **5 podiums** in 2021.  
+*Scope: constructor podiums, counted over constructor result entries.*",,,,,,,,,
+constructor_podiums,constructor_performance,How many podiums did Ferrari have in 2021?,qwen/qwen3.8-27b,zero_shot,"[{""constructor_id"": 6, ""constructor_name"": ""Ferrari"", ""podiums"": 5, ""entries"": 44}]",Constructor podiums. conditional count over constructor Result entries. Policy status: approved.,"In 2021, Ferrari had 5 podiums.
+
+**Scope and Exclusions:** This data covers constructor podiums, calculated as a conditional count over constructor Result entries. The policy status for this data is approved.",,,,,,,,,
+constructor_reliability,constructor_performance,What was Ferrari reliability in 2021?,openai/gpt-oss-120b,zero_shot,"[{""constructor_id"": 6, ""constructor_name"": ""Ferrari"", ""entries"": 44, ""classified"": 42, ""reliability"": 0.9545454545454546}]",M2 classified-finish reliability. Classified entries divided by Result entries. Policy status: approved.,"Ferrari’s reliability in 2021 was **0.9545454545454546**.
+
+**Scope:** M2 classified‑finish reliability (classified entries divided by result entries).  
+**Exclusions:** None beyond the stated scope.",,,,,,,,,
+constructor_reliability,constructor_performance,What was Ferrari reliability in 2021?,openai/gpt-oss-20b,zero_shot,"[{""constructor_id"": 6, ""constructor_name"": ""Ferrari"", ""entries"": 44, ""classified"": 42, ""reliability"": 0.9545454545454546}]",M2 classified-finish reliability. Classified entries divided by Result entries. Policy status: approved.,"Ferrari’s reliability in 2021 was **0.9545454545454546**, based on the M2 classified‑finish reliability metric (classified entries divided by result entries).  
+
+**Scope and exclusions:** M2 classified‑finish reliability, calculated as classified entries divided by result entries. No other data were considered.",,,,,,,,,
+constructor_reliability,constructor_performance,What was Ferrari reliability in 2021?,qwen/qwen3.8-27b,zero_shot,"[{""constructor_id"": 6, ""constructor_name"": ""Ferrari"", ""entries"": 44, ""classified"": 42, ""reliability"": 0.9545454545454546}]",M2 classified-finish reliability. Classified entries divided by Result entries. Policy status: approved.,"Based on the retrieved data, Ferrari's reliability in 2021 was **0.9545454545454546**.
+
+This figure is based on the M2 classified-finish reliability policy, which is calculated as classified entries divided by result entries. The specific data points for this calculation show 42 classified entries out of 44 total entries.",,,,,,,,,
+head_to_head_race_finishes,head_to_head,Compare Lewis Hamilton versus Valtteri Bottas in 2021.,openai/gpt-oss-120b,zero_shot,"[{""driver_a_id"": 1, ""driver_a_name"": ""Lewis Hamilton"", ""driver_b_id"": 822, ""driver_b_name"": ""Valtteri Bottas"", ""shared_races"": 22, ""driver_a_ahead"": 18, ""driver_b_ahead"": 4, ""ties"": 0}]",Shared-race finish comparison. Pair Result rows and conditionally count positions. Policy status: approved.,"**Scope and exclusions**  
+The comparison is limited to the shared‑race finish results for the 2021 season, as recorded in the pair‑result data. Only the counts of how many times each driver finished ahead of the other (and ties) are considered.
+
+**Head‑to‑head comparison (2021)**  
+- In the 22 races where both drivers competed, Lewis Hamilton finished ahead of Valtteri Bottas **18** times.  
+- Valtteri Bottas finished ahead of Lewis Hamilton **4** times.  
+- There were **0** ties.  
+
+So, within their shared races in 2021, Hamilton was ahead of Bottas far more often, with a lead of 18 finishes to 4.",,,,,,,,,
+head_to_head_race_finishes,head_to_head,Compare Lewis Hamilton versus Valtteri Bottas in 2021.,openai/gpt-oss-20b,zero_shot,"[{""driver_a_id"": 1, ""driver_a_name"": ""Lewis Hamilton"", ""driver_b_id"": 822, ""driver_b_name"": ""Valtteri Bottas"", ""shared_races"": 22, ""driver_a_ahead"": 18, ""driver_b_ahead"": 4, ""ties"": 0}]",Shared-race finish comparison. Pair Result rows and conditionally count positions. Policy status: approved.,"In the 2021 season, when looking only at the races where Lewis Hamilton and Valtteri Bottas both finished, Hamilton was ahead 18 times and Bottas was ahead 4 times. They completed 22 shared races with no ties.  
+
+**Scope & exclusions:** The comparison is limited to shared‑race finishes and counts only the positions relative to each other. No other data or external context is included.",,,,,,,,,
+head_to_head_race_finishes,head_to_head,Compare Lewis Hamilton versus Valtteri Bottas in 2021.,qwen/qwen3.8-27b,zero_shot,"[{""driver_a_id"": 1, ""driver_a_name"": ""Lewis Hamilton"", ""driver_b_id"": 822, ""driver_b_name"": ""Valtteri Bottas"", ""shared_races"": 22, ""driver_a_ahead"": 18, ""driver_b_ahead"": 4, ""ties"": 0}]",Shared-race finish comparison. Pair Result rows and conditionally count positions. Policy status: approved.,"Based on the shared-race finish comparison for the 2021 season, Lewis Hamilton finished ahead of Valtteri Bottas in 18 out of their 22 shared races. Valtteri Bottas finished ahead of Lewis Hamilton in 4 of those races, with 0 ties recorded.
+
+Scope and exclusions: This analysis covers only shared-race finish comparisons. It pairs Result rows to conditionally count positions. This policy status is approved.",,,,,,,,,
+head_to_head_qualifying,head_to_head,Compare Lewis Hamilton versus Valtteri Bottas in qualifying in 2021.,openai/gpt-oss-120b,zero_shot,"[{""driver_a_id"": 1, ""driver_a_name"": ""Lewis Hamilton"", ""driver_b_id"": 822, ""driver_b_name"": ""Valtteri Bottas"", ""shared_qualifying_sessions"": 22, ""driver_a_ahead"": 17, ""driver_b_ahead"": 5, ""ties"": 0}]",Shared-session qualifying comparison. Pair Qualifying rows and conditionally count positions. Policy status: approved.,"**Scope and exclusions** – This answer is limited to the *shared‑session qualifying comparison* for the 2021 season. Only the retrieved data on head‑to‑head qualifying results between the two drivers is used.
+
+**Qualifying comparison (2021)**  
+- The two drivers participated together in **22 qualifying sessions**.  
+- **Lewis Hamilton** finished ahead of **Valtteri Bottas** in **17** of those sessions.  
+- **Valtteri Bottas** finished ahead of **Lewis Hamilton** in **5** of those sessions.  
+- There were **0 ties**.  
+
+So, in the 2021 shared qualifying sessions, Hamilton out‑qualified Bottas more often, leading in 17 sessions versus Bottas’ 5.",,,,,,,,,
+head_to_head_qualifying,head_to_head,Compare Lewis Hamilton versus Valtteri Bottas in qualifying in 2021.,openai/gpt-oss-20b,zero_shot,"[{""driver_a_id"": 1, ""driver_a_name"": ""Lewis Hamilton"", ""driver_b_id"": 822, ""driver_b_name"": ""Valtteri Bottas"", ""shared_qualifying_sessions"": 22, ""driver_a_ahead"": 17, ""driver_b_ahead"": 5, ""ties"": 0}]",Shared-session qualifying comparison. Pair Qualifying rows and conditionally count positions. Policy status: approved.,"**Scope & Exclusions**  
+- Shared‑session qualifying comparison only.  
+- Pair Qualifying rows and conditionally count positions.  
+- Policy status: approved.
+
+**Head‑to‑head 2021 Qualifying**  
+In the 22 qualifying sessions that both Lewis Hamilton and Valtteri Bottas participated in:
+
+| Driver | Sessions where ahead |
+|--------|-----------------------|
+| Lewis Hamilton | 17 |
+| Valtteri Bottas | 5 |
+
+There were no ties in any of the shared sessions. Thus, Hamilton outpaced Bottas in the vast majority of qualifying races that year.",,,,,,,,,
+head_to_head_qualifying,head_to_head,Compare Lewis Hamilton versus Valtteri Bottas in qualifying in 2021.,qwen/qwen3.8-27b,zero_shot,"[{""driver_a_id"": 1, ""driver_a_name"": ""Lewis Hamilton"", ""driver_b_id"": 822, ""driver_b_name"": ""Valtteri Bottas"", ""shared_qualifying_sessions"": 22, ""driver_a_ahead"": 17, ""driver_b_ahead"": 5, ""ties"": 0}]",Shared-session qualifying comparison. Pair Qualifying rows and conditionally count positions. Policy status: approved.,"Based on the approved qualifying comparison for 2021, Lewis Hamilton and Valtteri Bottas had 22 shared qualifying sessions.
+
+In these sessions:
+*   **Lewis Hamilton** was ahead **17** times.
+*   **Valtteri Bottas** was ahead **5** times.
+*   There were **0** ties.
+
+This data covers a head-to-head qualification comparison using the approved policy status.",,,,,,,,,
+h2h_different_teams,head_to_head,Compare Max Verstappen versus Charles Leclerc in 2022.,openai/gpt-oss-120b,zero_shot,"[{""driver_a_id"": 830, ""driver_a_name"": ""Max Verstappen"", ""driver_b_id"": 844, ""driver_b_name"": ""Charles Leclerc"", ""shared_races"": 22, ""driver_a_ahead"": 16, ""driver_b_ahead"": 6, ""ties"": 0}]",Shared-race finish comparison. Pair Result rows and conditionally count positions. Policy status: approved.,"**Scope and exclusions** – The comparison is limited to the 2022 season and only to races that both drivers entered (“shared‑race finish comparison”). The data counts how many times each driver finished ahead of the other, and notes any ties.
+
+**Head‑to‑head result (2022)**  
+- In the 22 shared races, **Max Verstappen** finished ahead of **Charles Leclerc** **16** times.  
+- **Charles Leclerc** finished ahead of **Max Verstappen** **6** times.  
+- There were **0** ties.
+
+So, within the races they both contested in 2022, Verstappen was ahead of Leclerc considerably more often.",,,,,,,,,
+h2h_different_teams,head_to_head,Compare Max Verstappen versus Charles Leclerc in 2022.,openai/gpt-oss-20b,zero_shot,"[{""driver_a_id"": 830, ""driver_a_name"": ""Max Verstappen"", ""driver_b_id"": 844, ""driver_b_name"": ""Charles Leclerc"", ""shared_races"": 22, ""driver_a_ahead"": 16, ""driver_b_ahead"": 6, ""ties"": 0}]",Shared-race finish comparison. Pair Result rows and conditionally count positions. Policy status: approved.,"In the 2022 season, when looking only at races where both drivers finished, Max Verstappen finished ahead 16 times while Charles Leclerc finished ahead 6 times, with no ties. This comparison is based on the **shared‑race finish comparison** scope and does not include any other races or results outside the 22 shared finishes.",,,,,,,,,
+h2h_different_teams,head_to_head,Compare Max Verstappen versus Charles Leclerc in 2022.,qwen/qwen3.8-27b,zero_shot,"[{""driver_a_id"": 830, ""driver_a_name"": ""Max Verstappen"", ""driver_b_id"": 844, ""driver_b_name"": ""Charles Leclerc"", ""shared_races"": 22, ""driver_a_ahead"": 16, ""driver_b_ahead"": 6, ""ties"": 0}]",Shared-race finish comparison. Pair Result rows and conditionally count positions. Policy status: approved.,"In 2022, Max Verstappen (driver ID 830) finished ahead of Charles Leclerc (driver ID 844) in 16 of their 22 shared races, while Leclerc finished ahead of Verstappen in 6 instances. There were 0 ties between them during these races.
+
+This comparison is based strictly on shared-race finish data, using a policy status of ""approved.""",,,,,,,,,
+h2h_shared_drives,head_to_head,Compare Stirling Moss versus Nino Farina in 1955.,openai/gpt-oss-120b,zero_shot,"[{""driver_a_id"": 475, ""driver_a_name"": ""Stirling Moss"", ""driver_b_id"": 642, ""driver_b_name"": ""Nino Farina"", ""shared_races"": 4, ""driver_a_ahead"": 2, ""driver_b_ahead"": 2, ""ties"": 0}]",Shared-race finish comparison. Pair Result rows and conditionally count positions. Policy status: approved.,"**Scope and exclusions**: Shared‑race finish comparison for the 1955 season, using the pair‑result rows and conditionally counting positions.  
+
+**Comparison**  
+- Stirling Moss and Nino Farina competed in **4** shared races in 1955.  
+- Each driver finished ahead of the other **2** times.  
+- There were **0** ties between them.  
+
+So, in the races they both entered that year, their head‑to‑head results were evenly split.",,,,,,,,,
+h2h_shared_drives,head_to_head,Compare Stirling Moss versus Nino Farina in 1955.,openai/gpt-oss-20b,zero_shot,"[{""driver_a_id"": 475, ""driver_a_name"": ""Stirling Moss"", ""driver_b_id"": 642, ""driver_b_name"": ""Nino Farina"", ""shared_races"": 4, ""driver_a_ahead"": 2, ""driver_b_ahead"": 2, ""ties"": 0}]",Shared-race finish comparison. Pair Result rows and conditionally count positions. Policy status: approved.,"In the 1955 season, Stirling Moss and Nino Farina faced off in **four** races.  
+- **Moss finished ahead of Farina in 2 of those races**.  
+- **Farina finished ahead of Moss in the other 2 races**.  
+- There were **no ties** between them.
+
+**Scope and exclusions**  
+- The comparison is limited to *shared‑race finish* results, using pair‑result rows and conditionally counting positions.  
+- No other data are included.",,,,,,,,,
+h2h_shared_drives,head_to_head,Compare Stirling Moss versus Nino Farina in 1955.,qwen/qwen3.8-27b,zero_shot,"[{""driver_a_id"": 475, ""driver_a_name"": ""Stirling Moss"", ""driver_b_id"": 642, ""driver_b_name"": ""Nino Farina"", ""shared_races"": 4, ""driver_a_ahead"": 2, ""driver_b_ahead"": 2, ""ties"": 0}]",Shared-race finish comparison. Pair Result rows and conditionally count positions. Policy status: approved.,"In 1955, Stirling Moss and Nino Farina shared 4 races. In those shared events, the comparison is perfectly balanced: Stirling Moss finished ahead of Nino Farina 2 times, and Nino Farina finished ahead of Stirling Moss 2 times. There were 0 ties.
+
+This analysis is based on a shared-race finish comparison where positions are conditionally counted.",,,,,,,,,
+race_winner,race_results,Who won the 2019 German Grand Prix?,openai/gpt-oss-120b,zero_shot,"[{""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 1, ""driver_id"": 830, ""driver_name"": ""Max Verstappen"", ""constructor_name"": ""Red Bull"", ""points"": 26.0, ""status"": ""Finished""}]","Race winner. Canonical rows, first place, deterministic limit. Policy status: approved.","**Scope & exclusions:** Race winner. Canonical rows, first place, deterministic limit.
+
+The retrieved data shows that Max Verstappen finished in position 1 at the 2019 German Grand Prix. Therefore, Max Verstappen won the 2019 German Grand Prix.",,,,,,,,,
+race_winner,race_results,Who won the 2019 German Grand Prix?,openai/gpt-oss-20b,zero_shot,"[{""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 1, ""driver_id"": 830, ""driver_name"": ""Max Verstappen"", ""constructor_name"": ""Red Bull"", ""points"": 26.0, ""status"": ""Finished""}]","Race winner. Canonical rows, first place, deterministic limit. Policy status: approved.","The winner of the 2019 German Grand Prix was **Max Verstappen**.  
+
+**Scope & exclusions**: We’re only looking at the race‑winner (position 1) data from the canonical rows; no additional details are included.",,,,,,,,,
+race_winner,race_results,Who won the 2019 German Grand Prix?,qwen/qwen3.8-27b,zero_shot,"[{""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 1, ""driver_id"": 830, ""driver_name"": ""Max Verstappen"", ""constructor_name"": ""Red Bull"", ""points"": 26.0, ""status"": ""Finished""}]","Race winner. Canonical rows, first place, deterministic limit. Policy status: approved.","Based on the retrieved data for the 2019 German Grand Prix (race_id: 1020), **Max Verstappen** won the race.
+
+The data indicates he finished in **position_order: 1** for **Red Bull**, earning **26.0** points. His status was **""Finished""** on **2019-07-28**.
+
+*Scope: Race winner. Canonical rows, first place, deterministic limit. Policy status: approved.*",,,,,,,,,
+race_podium,race_results,List the podium finishers in the 2019 German Grand Prix.,openai/gpt-oss-120b,zero_shot,"[{""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 1, ""driver_id"": 830, ""driver_name"": ""Max Verstappen"", ""constructor_name"": ""Red Bull"", ""points"": 26.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 2, ""driver_id"": 20, ""driver_name"": ""Sebastian Vettel"", ""constructor_name"": ""Ferrari"", ""points"": 18.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 3, ""driver_id"": 826, ""driver_name"": ""Daniil Kvyat"", ""constructor_name"": ""Toro Rosso"", ""points"": 15.0, ""status"": ""Finished""}]","Race podium. Canonical rows, top three, deterministic limit. Policy status: approved.","**Scope and exclusions**: Race podium. Canonical rows, top three, deterministic limit.
+
+**Podium finishers – 2019 German Grand Prix (July 28, 2019)**  
+1. Max Verstappen – Red Bull (position 1)  
+2. Sebastian Vettel – Ferrari (position 2)  
+3. Daniil Kvyat – Toro Rosso (position 3)",,,,,,,,,
+race_podium,race_results,List the podium finishers in the 2019 German Grand Prix.,openai/gpt-oss-20b,zero_shot,"[{""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 1, ""driver_id"": 830, ""driver_name"": ""Max Verstappen"", ""constructor_name"": ""Red Bull"", ""points"": 26.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 2, ""driver_id"": 20, ""driver_name"": ""Sebastian Vettel"", ""constructor_name"": ""Ferrari"", ""points"": 18.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 3, ""driver_id"": 826, ""driver_name"": ""Daniil Kvyat"", ""constructor_name"": ""Toro Rosso"", ""points"": 15.0, ""status"": ""Finished""}]","Race podium. Canonical rows, top three, deterministic limit. Policy status: approved.","**Podium finishers – 2019 German Grand Prix**
+
+1. **Max Verstappen** – Red Bull – 26 points  
+2. **Sebastian Vettel** – Ferrari – 18 points  
+3. **Daniil Kvyat** – Toro Rosso – 15 points  
+
+**Scope & Exclusions**  
+*Scope*: Race podium, canonical rows, top three, deterministic limit.  
+*Exclusions*: None.",,15; 18; 26,,,,,,,
+race_podium,race_results,List the podium finishers in the 2019 German Grand Prix.,qwen/qwen3.8-27b,zero_shot,"[{""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 1, ""driver_id"": 830, ""driver_name"": ""Max Verstappen"", ""constructor_name"": ""Red Bull"", ""points"": 26.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 2, ""driver_id"": 20, ""driver_name"": ""Sebastian Vettel"", ""constructor_name"": ""Ferrari"", ""points"": 18.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 3, ""driver_id"": 826, ""driver_name"": ""Daniil Kvyat"", ""constructor_name"": ""Toro Rosso"", ""points"": 15.0, ""status"": ""Finished""}]","Race podium. Canonical rows, top three, deterministic limit. Policy status: approved.","Based on the approved data scope for the 2019 German Grand Prix podium (canonical rows, top three, deterministic limit), here are the podium finishers:
+
+1. **1st Place:** Max Verstappen (Red Bull) – 26.0 points
+2. **2nd Place:** Sebastian Vettel (Ferrari) – 18.0 points
+3. **3rd Place:** Daniil Kvyat (Toro Rosso) – 15.0 points
+
+All three drivers finished the race as indicated by the status ""Finished.""",,,,,,,,,
+race_top_10,race_results,Show the top ten final race results for the 2019 German Grand Prix.,openai/gpt-oss-120b,zero_shot,"[{""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 1, ""driver_id"": 830, ""driver_name"": ""Max Verstappen"", ""constructor_name"": ""Red Bull"", ""points"": 26.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 2, ""driver_id"": 20, ""driver_name"": ""Sebastian Vettel"", ""constructor_name"": ""Ferrari"", ""points"": 18.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 3, ""driver_id"": 826, ""driver_name"": ""Daniil Kvyat"", ""constructor_name"": ""Toro Rosso"", ""points"": 15.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 4, ""driver_id"": 840, ""driver_name"": ""Lance Stroll"", ""constructor_name"": ""Racing Point"", ""points"": 12.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 5, ""driver_id"": 832, ""driver_name"": ""Carlos Sainz"", ""constructor_name"": ""McLaren"", ""points"": 10.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 6, ""driver_id"": 848, ""driver_name"": ""Alexander Albon"", ""constructor_name"": ""Toro Rosso"", ""points"": 8.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 7, ""driver_id"": 154, ""driver_name"": ""Romain Grosjean"", ""constructor_name"": ""Haas F1 Team"", ""points"": 6.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 8, ""driver_id"": 825, ""driver_name"": ""Kevin Magnussen"", ""constructor_name"": ""Haas F1 Team"", ""points"": 4.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 9, ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""constructor_name"": ""Mercedes"", ""points"": 2.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 10, ""driver_id"": 9, ""driver_name"": ""Robert Kubica"", ""constructor_name"": ""Williams"", ""points"": 1.0, ""status"": ""Finished""}]","Race top ten. Canonical rows, top ten, deterministic limit. Policy status: approved.","**Scope & exclusions** – This answer is limited to the *race top ten* rows that were retrieved for the 2019 German Grand Prix (canonical rows, top ten, deterministic limit). No information outside of those rows is used.
+
+**2019 German Grand Prix – Top 10 final results**
+
+| Position | Driver | Constructor | Points |
+|----------|--------|-------------|--------|
+| 1 | Max Verstappen | Red Bull | 26.0 |
+| 2 | Sebastian Vettel | Ferrari | 18.0 |
+| 3 | Daniil Kvyat | Toro Rosso | 15.0 |
+| 4 | Lance Stroll | Racing Point | 12.0 |
+| 5 | Carlos Sainz | McLaren | 10.0 |
+| 6 | Alexander Albon | Toro Rosso | 8.0 |
+| 7 | Romain Grosjean | Haas F1 Team | 6.0 |
+| 8 | Kevin Magnussen | Haas F1 Team | 4.0 |
+| 9 | Lewis Hamilton | Mercedes | 2.0 |
+| 10 | Robert Kubica | Williams | 1.0 |
+
+All listed drivers are recorded as having **Finished** the race on 28 July 2019.",,,,,,,,,
+race_top_10,race_results,Show the top ten final race results for the 2019 German Grand Prix.,openai/gpt-oss-20b,zero_shot,"[{""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 1, ""driver_id"": 830, ""driver_name"": ""Max Verstappen"", ""constructor_name"": ""Red Bull"", ""points"": 26.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 2, ""driver_id"": 20, ""driver_name"": ""Sebastian Vettel"", ""constructor_name"": ""Ferrari"", ""points"": 18.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 3, ""driver_id"": 826, ""driver_name"": ""Daniil Kvyat"", ""constructor_name"": ""Toro Rosso"", ""points"": 15.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 4, ""driver_id"": 840, ""driver_name"": ""Lance Stroll"", ""constructor_name"": ""Racing Point"", ""points"": 12.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 5, ""driver_id"": 832, ""driver_name"": ""Carlos Sainz"", ""constructor_name"": ""McLaren"", ""points"": 10.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 6, ""driver_id"": 848, ""driver_name"": ""Alexander Albon"", ""constructor_name"": ""Toro Rosso"", ""points"": 8.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 7, ""driver_id"": 154, ""driver_name"": ""Romain Grosjean"", ""constructor_name"": ""Haas F1 Team"", ""points"": 6.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 8, ""driver_id"": 825, ""driver_name"": ""Kevin Magnussen"", ""constructor_name"": ""Haas F1 Team"", ""points"": 4.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 9, ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""constructor_name"": ""Mercedes"", ""points"": 2.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 10, ""driver_id"": 9, ""driver_name"": ""Robert Kubica"", ""constructor_name"": ""Williams"", ""points"": 1.0, ""status"": ""Finished""}]","Race top ten. Canonical rows, top ten, deterministic limit. Policy status: approved.","Here are the top ten final race results for the 2019 German Grand Prix (derived from the retrieved rows):
+
+| Position | Driver | Constructor | Points |
+|----------|--------|-------------|--------|
+| 1 | Max Verstappen | Red Bull | 26.0 |
+| 2 | Sebastian Vettel | Ferrari | 18.0 |
+| 3 | Daniil Kvyat | Toro Rosso | 15.0 |
+| 4 | Lance Stroll | Racing Point | 12.0 |
+| 5 | Carlos Sainz | McLaren | 10.0 |
+| 6 | Alexander Albon | Toro Rosso | 8.0 |
+| 7 | Romain Grosjean | Haas F1 Team | 6.0 |
+| 8 | Kevin Magnussen | Haas F1 Team | 4.0 |
+| 9 | Lewis Hamilton | Mercedes | 2.0 |
+| 10 | Robert Kubica | Williams | 1.0 |
+
+**Scope and exclusions:**  
+- Race top ten.  
+- Canonical rows, top ten, deterministic limit.  
+- No additional facts or numbers beyond what is in the retrieved rows.",,,,,,,,,
+race_top_10,race_results,Show the top ten final race results for the 2019 German Grand Prix.,qwen/qwen3.8-27b,zero_shot,"[{""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 1, ""driver_id"": 830, ""driver_name"": ""Max Verstappen"", ""constructor_name"": ""Red Bull"", ""points"": 26.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 2, ""driver_id"": 20, ""driver_name"": ""Sebastian Vettel"", ""constructor_name"": ""Ferrari"", ""points"": 18.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 3, ""driver_id"": 826, ""driver_name"": ""Daniil Kvyat"", ""constructor_name"": ""Toro Rosso"", ""points"": 15.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 4, ""driver_id"": 840, ""driver_name"": ""Lance Stroll"", ""constructor_name"": ""Racing Point"", ""points"": 12.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 5, ""driver_id"": 832, ""driver_name"": ""Carlos Sainz"", ""constructor_name"": ""McLaren"", ""points"": 10.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 6, ""driver_id"": 848, ""driver_name"": ""Alexander Albon"", ""constructor_name"": ""Toro Rosso"", ""points"": 8.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 7, ""driver_id"": 154, ""driver_name"": ""Romain Grosjean"", ""constructor_name"": ""Haas F1 Team"", ""points"": 6.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 8, ""driver_id"": 825, ""driver_name"": ""Kevin Magnussen"", ""constructor_name"": ""Haas F1 Team"", ""points"": 4.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 9, ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""constructor_name"": ""Mercedes"", ""points"": 2.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position_order"": 10, ""driver_id"": 9, ""driver_name"": ""Robert Kubica"", ""constructor_name"": ""Williams"", ""points"": 1.0, ""status"": ""Finished""}]","Race top ten. Canonical rows, top ten, deterministic limit. Policy status: approved.","Here are the top ten final race results for the 2019 German Grand Prix, held on 2019-07-28. All drivers listed finished the race.
+
+1. Max Verstappen (Red Bull) – 26.0 points
+2. Sebastian Vettel (Ferrari) – 18.0 points
+3. Daniil Kvyat (Toro Rosso) – 15.0 points
+4. Lance Stroll (Racing Point) – 12.0 points
+5. Carlos Sainz (McLaren) – 10.0 points
+6. Alexander Albon (Toro Rosso) – 8.0 points
+7. Romain Grosjean (Haas F1 Team) – 6.0 points
+8. Kevin Magnussen (Haas F1 Team) – 4.0 points
+9. Lewis Hamilton (Mercedes) – 2.0 points
+10. Robert Kubica (Williams) – 1.0 points
+
+Data scope: Race top ten, canonical rows, deterministic limit.
+Exclusions: Any results outside the top ten positions.",,,,,,,,,
+race_classification,race_results,What was the final classification of the German Grand Prix in 2019?,openai/gpt-oss-120b,zero_shot,"[{""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 1, ""position_order"": 1, ""grid"": 2, ""driver_id"": 830, ""driver_name"": ""Max Verstappen"", ""constructor_name"": ""Red Bull"", ""points"": 26.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 2, ""position_order"": 2, ""grid"": 20, ""driver_id"": 20, ""driver_name"": ""Sebastian Vettel"", ""constructor_name"": ""Ferrari"", ""points"": 18.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 3, ""position_order"": 3, ""grid"": 14, ""driver_id"": 826, ""driver_name"": ""Daniil Kvyat"", ""constructor_name"": ""Toro Rosso"", ""points"": 15.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 4, ""position_order"": 4, ""grid"": 15, ""driver_id"": 840, ""driver_name"": ""Lance Stroll"", ""constructor_name"": ""Racing Point"", ""points"": 12.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 5, ""position_order"": 5, ""grid"": 7, ""driver_id"": 832, ""driver_name"": ""Carlos Sainz"", ""constructor_name"": ""McLaren"", ""points"": 10.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 6, ""position_order"": 6, ""grid"": 16, ""driver_id"": 848, ""driver_name"": ""Alexander Albon"", ""constructor_name"": ""Toro Rosso"", ""points"": 8.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 7, ""position_order"": 7, ""grid"": 6, ""driver_id"": 154, ""driver_name"": ""Romain Grosjean"", ""constructor_name"": ""Haas F1 Team"", ""points"": 6.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 8, ""position_order"": 8, ""grid"": 12, ""driver_id"": 825, ""driver_name"": ""Kevin Magnussen"", ""constructor_name"": ""Haas F1 Team"", ""points"": 4.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 9, ""position_order"": 9, ""grid"": 1, ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""constructor_name"": ""Mercedes"", ""points"": 2.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 10, ""position_order"": 10, ""grid"": 18, ""driver_id"": 9, ""driver_name"": ""Robert Kubica"", ""constructor_name"": ""Williams"", ""points"": 1.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 11, ""position_order"": 11, ""grid"": 17, ""driver_id"": 847, ""driver_name"": ""George Russell"", ""constructor_name"": ""Williams"", ""points"": 0.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 12, ""position_order"": 12, ""grid"": 5, ""driver_id"": 8, ""driver_name"": ""Kimi Räikkönen"", ""constructor_name"": ""Alfa Romeo"", ""points"": 0.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 13, ""position_order"": 13, ""grid"": 11, ""driver_id"": 841, ""driver_name"": ""Antonio Giovinazzi"", ""constructor_name"": ""Alfa Romeo"", ""points"": 0.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 14, ""position_order"": 14, ""grid"": 4, ""driver_id"": 842, ""driver_name"": ""Pierre Gasly"", ""constructor_name"": ""Red Bull"", ""points"": 0.0, ""status"": ""Collision""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": null, ""position_order"": 15, ""grid"": 3, ""driver_id"": 822, ""driver_name"": ""Valtteri Bottas"", ""constructor_name"": ""Mercedes"", ""points"": 0.0, ""status"": ""Accident""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": null, ""position_order"": 16, ""grid"": 9, ""driver_id"": 807, ""driver_name"": ""Nico Hülkenberg"", ""constructor_name"": ""Renault"", ""points"": 0.0, ""status"": ""Accident""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": null, ""position_order"": 17, ""grid"": 10, ""driver_id"": 844, ""driver_name"": ""Charles Leclerc"", ""constructor_name"": ""Ferrari"", ""points"": 0.0, ""status"": ""Accident""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": null, ""position_order"": 18, ""grid"": 19, ""driver_id"": 846, ""driver_name"": ""Lando Norris"", ""constructor_name"": ""McLaren"", ""points"": 0.0, ""status"": ""Power loss""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": null, ""position_order"": 19, ""grid"": 13, ""driver_id"": 817, ""driver_name"": ""Daniel Ricciardo"", ""constructor_name"": ""Renault"", ""points"": 0.0, ""status"": ""Exhaust""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": null, ""position_order"": 20, ""grid"": 8, ""driver_id"": 815, ""driver_name"": ""Sergio Pérez"", ""constructor_name"": ""Racing Point"", ""points"": 0.0, ""status"": ""Spun off""}]",Bounded race classification. Canonical rows ordered by finishing order; limit 40. Policy status: approved.,"**Scope & exclusions** – The answer is limited to the *bounded race classification* rows that were retrieved (ordered by finishing order, up to 40 entries). No information outside of these rows is used.
+
+**German Grand Prix 2019 – Final classification**
+
+| Pos. | Driver | Constructor | Grid | Points | Status |
+|------|--------|-------------|------|--------|--------|
+| 1 | Max Verstappen | Red Bull | 2 | 26.0 | Finished |
+| 2 | Sebastian Vettel | Ferrari | 20 | 18.0 | Finished |
+| 3 | Daniil Kvyat | Toro Rosso | 14 | 15.0 | Finished |
+| 4 | Lance Stroll | Racing Point | 15 | 12.0 | Finished |
+| 5 | Carlos Sainz | McLaren | 7 | 10.0 | Finished |
+| 6 | Alexander Albon | Toro Rosso | 16 | 8.0 | Finished |
+| 7 | Romain Grosjean | Haas F1 Team | 6 | 6.0 | Finished |
+| 8 | Kevin Magnussen | Haas F1 Team | 12 | 4.0 | Finished |
+| 9 | Lewis Hamilton | Mercedes | 1 | 2.0 | Finished |
+| 10 | Robert Kubica | Williams | 18 | 1.0 | Finished |
+| 11 | George Russell | Williams | 17 | 0.0 | Finished |
+| 12 | Kimi Räikkönen | Alfa Romeo | 5 | 0.0 | Finished |
+| 13 | Antonio Giovinazzi | Alfa Romeo | 11 | 0.0 | Finished |
+| 14 | Pierre Gasly | Red Bull | 4 | 0.0 | Collision |
+| 15 | Valtteri Bottas | Mercedes | 3 | 0.0 | Accident |
+| 16 | Nico Hülkenberg | Renault | 9 | 0.0 | Accident |
+| 17 | Charles Leclerc | Ferrari | 10 | 0.0 | Accident |
+| 18 | Lando Norris | McLaren | 19 | 0.0 | Power loss |
+| 19 | Daniel Ricciardo | Renault | 13 | 0.0 | Exhaust |
+| 20 | Sergio Pérez | Racing Point | 8 | 0.0 | Spun off |
+
+*Positions 15 – 20 have a null “position” value in the source data, indicating they did not finish; their status column reflects the reason.*",,,,,,,,,
+race_classification,race_results,What was the final classification of the German Grand Prix in 2019?,openai/gpt-oss-20b,zero_shot,"[{""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 1, ""position_order"": 1, ""grid"": 2, ""driver_id"": 830, ""driver_name"": ""Max Verstappen"", ""constructor_name"": ""Red Bull"", ""points"": 26.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 2, ""position_order"": 2, ""grid"": 20, ""driver_id"": 20, ""driver_name"": ""Sebastian Vettel"", ""constructor_name"": ""Ferrari"", ""points"": 18.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 3, ""position_order"": 3, ""grid"": 14, ""driver_id"": 826, ""driver_name"": ""Daniil Kvyat"", ""constructor_name"": ""Toro Rosso"", ""points"": 15.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 4, ""position_order"": 4, ""grid"": 15, ""driver_id"": 840, ""driver_name"": ""Lance Stroll"", ""constructor_name"": ""Racing Point"", ""points"": 12.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 5, ""position_order"": 5, ""grid"": 7, ""driver_id"": 832, ""driver_name"": ""Carlos Sainz"", ""constructor_name"": ""McLaren"", ""points"": 10.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 6, ""position_order"": 6, ""grid"": 16, ""driver_id"": 848, ""driver_name"": ""Alexander Albon"", ""constructor_name"": ""Toro Rosso"", ""points"": 8.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 7, ""position_order"": 7, ""grid"": 6, ""driver_id"": 154, ""driver_name"": ""Romain Grosjean"", ""constructor_name"": ""Haas F1 Team"", ""points"": 6.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 8, ""position_order"": 8, ""grid"": 12, ""driver_id"": 825, ""driver_name"": ""Kevin Magnussen"", ""constructor_name"": ""Haas F1 Team"", ""points"": 4.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 9, ""position_order"": 9, ""grid"": 1, ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""constructor_name"": ""Mercedes"", ""points"": 2.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 10, ""position_order"": 10, ""grid"": 18, ""driver_id"": 9, ""driver_name"": ""Robert Kubica"", ""constructor_name"": ""Williams"", ""points"": 1.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 11, ""position_order"": 11, ""grid"": 17, ""driver_id"": 847, ""driver_name"": ""George Russell"", ""constructor_name"": ""Williams"", ""points"": 0.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 12, ""position_order"": 12, ""grid"": 5, ""driver_id"": 8, ""driver_name"": ""Kimi Räikkönen"", ""constructor_name"": ""Alfa Romeo"", ""points"": 0.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 13, ""position_order"": 13, ""grid"": 11, ""driver_id"": 841, ""driver_name"": ""Antonio Giovinazzi"", ""constructor_name"": ""Alfa Romeo"", ""points"": 0.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 14, ""position_order"": 14, ""grid"": 4, ""driver_id"": 842, ""driver_name"": ""Pierre Gasly"", ""constructor_name"": ""Red Bull"", ""points"": 0.0, ""status"": ""Collision""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": null, ""position_order"": 15, ""grid"": 3, ""driver_id"": 822, ""driver_name"": ""Valtteri Bottas"", ""constructor_name"": ""Mercedes"", ""points"": 0.0, ""status"": ""Accident""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": null, ""position_order"": 16, ""grid"": 9, ""driver_id"": 807, ""driver_name"": ""Nico Hülkenberg"", ""constructor_name"": ""Renault"", ""points"": 0.0, ""status"": ""Accident""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": null, ""position_order"": 17, ""grid"": 10, ""driver_id"": 844, ""driver_name"": ""Charles Leclerc"", ""constructor_name"": ""Ferrari"", ""points"": 0.0, ""status"": ""Accident""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": null, ""position_order"": 18, ""grid"": 19, ""driver_id"": 846, ""driver_name"": ""Lando Norris"", ""constructor_name"": ""McLaren"", ""points"": 0.0, ""status"": ""Power loss""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": null, ""position_order"": 19, ""grid"": 13, ""driver_id"": 817, ""driver_name"": ""Daniel Ricciardo"", ""constructor_name"": ""Renault"", ""points"": 0.0, ""status"": ""Exhaust""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": null, ""position_order"": 20, ""grid"": 8, ""driver_id"": 815, ""driver_name"": ""Sergio Pérez"", ""constructor_name"": ""Racing Point"", ""points"": 0.0, ""status"": ""Spun off""}]",Bounded race classification. Canonical rows ordered by finishing order; limit 40. Policy status: approved.,"**Final classification of the 2019 German Grand Prix (based on the retrieved data):**
+
+| Position | Driver | Constructor | Grid |
+|----------|--------|-------------|------|
+| 1 | Max Verstappen | Red Bull | 2 |
+| 2 | Sebastian Vettel | Ferrari | 20 |
+| 3 | Daniil Kvyat | Toro Rosso | 14 |
+| 4 | Lance Stroll | Racing Point | 15 |
+| 5 | Carlos Sainz | McLaren | 7 |
+| 6 | Alexander Albon | Toro Rosso | 16 |
+| 7 | Romain Grosjean | Haas F1 Team | 6 |
+| 8 | Kevin Magnussen | Haas F1 Team | 12 |
+| 9 | Lewis Hamilton | Mercedes | 1 |
+|10 | Robert Kubica | Williams | 18 |
+|11 | George Russell | Williams | 17 |
+|12 | Kimi Räikkönen | Alfa Romeo | 5 |
+
+**Scope and exclusions:** The answer is limited to the rows retrieved, which include only the finishing drivers and their positions. Non‑finished entries are not shown. No additional information is added beyond what is present in the retrieved data.",,,,,,,,,
+race_classification,race_results,What was the final classification of the German Grand Prix in 2019?,qwen/qwen3.8-27b,zero_shot,"[{""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 1, ""position_order"": 1, ""grid"": 2, ""driver_id"": 830, ""driver_name"": ""Max Verstappen"", ""constructor_name"": ""Red Bull"", ""points"": 26.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 2, ""position_order"": 2, ""grid"": 20, ""driver_id"": 20, ""driver_name"": ""Sebastian Vettel"", ""constructor_name"": ""Ferrari"", ""points"": 18.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 3, ""position_order"": 3, ""grid"": 14, ""driver_id"": 826, ""driver_name"": ""Daniil Kvyat"", ""constructor_name"": ""Toro Rosso"", ""points"": 15.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 4, ""position_order"": 4, ""grid"": 15, ""driver_id"": 840, ""driver_name"": ""Lance Stroll"", ""constructor_name"": ""Racing Point"", ""points"": 12.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 5, ""position_order"": 5, ""grid"": 7, ""driver_id"": 832, ""driver_name"": ""Carlos Sainz"", ""constructor_name"": ""McLaren"", ""points"": 10.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 6, ""position_order"": 6, ""grid"": 16, ""driver_id"": 848, ""driver_name"": ""Alexander Albon"", ""constructor_name"": ""Toro Rosso"", ""points"": 8.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 7, ""position_order"": 7, ""grid"": 6, ""driver_id"": 154, ""driver_name"": ""Romain Grosjean"", ""constructor_name"": ""Haas F1 Team"", ""points"": 6.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 8, ""position_order"": 8, ""grid"": 12, ""driver_id"": 825, ""driver_name"": ""Kevin Magnussen"", ""constructor_name"": ""Haas F1 Team"", ""points"": 4.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 9, ""position_order"": 9, ""grid"": 1, ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""constructor_name"": ""Mercedes"", ""points"": 2.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 10, ""position_order"": 10, ""grid"": 18, ""driver_id"": 9, ""driver_name"": ""Robert Kubica"", ""constructor_name"": ""Williams"", ""points"": 1.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 11, ""position_order"": 11, ""grid"": 17, ""driver_id"": 847, ""driver_name"": ""George Russell"", ""constructor_name"": ""Williams"", ""points"": 0.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 12, ""position_order"": 12, ""grid"": 5, ""driver_id"": 8, ""driver_name"": ""Kimi Räikkönen"", ""constructor_name"": ""Alfa Romeo"", ""points"": 0.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 13, ""position_order"": 13, ""grid"": 11, ""driver_id"": 841, ""driver_name"": ""Antonio Giovinazzi"", ""constructor_name"": ""Alfa Romeo"", ""points"": 0.0, ""status"": ""Finished""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": 14, ""position_order"": 14, ""grid"": 4, ""driver_id"": 842, ""driver_name"": ""Pierre Gasly"", ""constructor_name"": ""Red Bull"", ""points"": 0.0, ""status"": ""Collision""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": null, ""position_order"": 15, ""grid"": 3, ""driver_id"": 822, ""driver_name"": ""Valtteri Bottas"", ""constructor_name"": ""Mercedes"", ""points"": 0.0, ""status"": ""Accident""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": null, ""position_order"": 16, ""grid"": 9, ""driver_id"": 807, ""driver_name"": ""Nico Hülkenberg"", ""constructor_name"": ""Renault"", ""points"": 0.0, ""status"": ""Accident""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": null, ""position_order"": 17, ""grid"": 10, ""driver_id"": 844, ""driver_name"": ""Charles Leclerc"", ""constructor_name"": ""Ferrari"", ""points"": 0.0, ""status"": ""Accident""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": null, ""position_order"": 18, ""grid"": 19, ""driver_id"": 846, ""driver_name"": ""Lando Norris"", ""constructor_name"": ""McLaren"", ""points"": 0.0, ""status"": ""Power loss""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": null, ""position_order"": 19, ""grid"": 13, ""driver_id"": 817, ""driver_name"": ""Daniel Ricciardo"", ""constructor_name"": ""Renault"", ""points"": 0.0, ""status"": ""Exhaust""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""race_date"": ""2019-07-28"", ""position"": null, ""position_order"": 20, ""grid"": 8, ""driver_id"": 815, ""driver_name"": ""Sergio Pérez"", ""constructor_name"": ""Racing Point"", ""points"": 0.0, ""status"": ""Spun off""}]",Bounded race classification. Canonical rows ordered by finishing order; limit 40. Policy status: approved.,"Here is the final classification for the German Grand Prix in 2019, based on the retrieved data:
+
+**Completed Race (Finishing Positions 1–14)**
+1. Max Verstappen (Red Bull) – Points: 26.0
+2. Sebastian Vettel (Ferrari) – Points: 18.0
+3. Daniil Kvyat (Toro Rosso) – Points: 15.0
+4. Lance Stroll (Racing Point) – Points: 12.0
+5. Carlos Sainz (McLaren) – Points: 10.0
+6. Alexander Albon (Toro Rosso) – Points: 8.0
+7. Romain Grosjean (Haas F1 Team) – Points: 6.0
+8. Kevin Magnussen (Haas F1 Team) – Points: 4.0
+9. Lewis Hamilton (Mercedes) – Points: 2.0
+10. Robert Kubica (Williams) – Points: 1.0
+11. George Russell (Williams) – Points: 0.0
+12. Kimi Räikkönen (Alfa Romeo) – Points: 0.0
+13. Antonio Giovinazzi (Alfa Romeo) – Points: 0.0
+14. Pierre Gasly (Red Bull) – Points: 0.0 (Status: Collision)
+
+**Did Not Finish (Ordered by Classification Order 15–20)**
+15. Valtteri Bottas (Mercedes) – Points: 0.0 (Status: Accident)
+16. Nico Hülkenberg (Renault) – Points: 0.0 (Status: Accident)
+17. Charles Leclerc (Ferrari) – Points: 0.0 (Status: Accident)
+18. Lando Norris (McLaren) – Points: 0.0 (Status: Power loss)
+19. Daniel Ricciardo (Renault) – Points: 0.0 (Status: Exhaust)
+20. Sergio Pérez (Racing Point) – Points: 0.0 (Status: Spun off)
+
+**Data Scope and Exclusions**
+*   **Scope:** Bounded race classification.
+*   **Ordering:** Canonical rows ordered by finishing order.
+*   **Limit:** 40 rows (20 retrieved).
+*   **Policy Status:** Approved.
+*   **Exclusions:** Only the specific rows provided are included; no additional drivers or races are represented.",,,,,,,,,
+circuit_location,circuit_facts,Where is the 2019 German Grand Prix circuit located?,openai/gpt-oss-120b,zero_shot,"[{""circuit_id"": 10, ""circuit_name"": ""Hockenheimring"", ""location"": ""Hockenheim"", ""country"": ""Germany""}]",Stored circuit location. Direct property projection. Policy status: approved.,"The 2019 German Grand Prix was held at the Hockenheimring, which is located in **Hockenheim, Germany**.
+
+*Scope and exclusions: Stored circuit location. Direct property projection. Policy status: approved.*",,,,,,,,,
+circuit_location,circuit_facts,Where is the 2019 German Grand Prix circuit located?,openai/gpt-oss-20b,zero_shot,"[{""circuit_id"": 10, ""circuit_name"": ""Hockenheimring"", ""location"": ""Hockenheim"", ""country"": ""Germany""}]",Stored circuit location. Direct property projection. Policy status: approved.,"The 2019 German Grand Prix circuit was located in **Hockenheim, Germany**.  
+**Scope & exclusions**: Stored circuit location. Direct property projection.",,,,,,,,,
+circuit_location,circuit_facts,Where is the 2019 German Grand Prix circuit located?,qwen/qwen3.8-27b,zero_shot,"[{""circuit_id"": 10, ""circuit_name"": ""Hockenheimring"", ""location"": ""Hockenheim"", ""country"": ""Germany""}]",Stored circuit location. Direct property projection. Policy status: approved.,"Based on the retrieved data, the 2019 German Grand Prix circuit (Hockenheimring) is located in **Hockenheim**, Germany.
+
+**Scope and Exclusions:**
+The answer relies solely on the stored circuit location for circuit_id 10. This constitutes a direct property projection with an approved policy status. No outside knowledge or additional facts have been included.",,,,,,,,,
+circuit_altitude,circuit_facts,How high is the racing venue in Spa?,openai/gpt-oss-120b,zero_shot,"[{""circuit_id"": 13, ""circuit_name"": ""Circuit de Spa-Francorchamps"", ""altitude_metres"": 401}]",Stored circuit altitude. Direct property projection. Policy status: approved.,"The venue at Spa‑Francorchamps sits at **401 metres** altitude.
+
+*Scope: Stored circuit altitude. Direct property projection. Policy status: approved.*",,,,,,,,,
+circuit_altitude,circuit_facts,How high is the racing venue in Spa?,openai/gpt-oss-20b,zero_shot,"[{""circuit_id"": 13, ""circuit_name"": ""Circuit de Spa-Francorchamps"", ""altitude_metres"": 401}]",Stored circuit altitude. Direct property projection. Policy status: approved.,"The Circuit de Spa‑Francorchamps sits at an altitude of **401 metres**.
+
+**Scope and exclusions**: Stored circuit altitude. Direct property projection. Policy status: approved.",,,,,,,,,
+circuit_altitude,circuit_facts,How high is the racing venue in Spa?,qwen/qwen3.8-27b,zero_shot,"[{""circuit_id"": 13, ""circuit_name"": ""Circuit de Spa-Francorchamps"", ""altitude_metres"": 401}]",Stored circuit altitude. Direct property projection. Policy status: approved.,"Based on the retrieved data, the Circuit de Spa-Francorchamps is at an altitude of 401 metres. This figure comes from the stored circuit altitude data, which is designated as a direct property projection with an approved policy status.",,,,,,,,,
+circuit_race_count,circuit_facts,How many races were hosted at Silverstone in 2019?,openai/gpt-oss-120b,zero_shot,"[{""circuit_id"": 9, ""circuit_name"": ""Silverstone Circuit"", ""race_count"": 1}]",Races hosted at a circuit. Distinct Race count. Policy status: approved.,"The scope for this answer is “Races hosted at a circuit – distinct race count,” with no exclusions.
+
+Based on the retrieved data, Silverstone Circuit hosted **1** race in 2019.",,,,,,,,,
+circuit_race_count,circuit_facts,How many races were hosted at Silverstone in 2019?,openai/gpt-oss-20b,zero_shot,"[{""circuit_id"": 9, ""circuit_name"": ""Silverstone Circuit"", ""race_count"": 1}]",Races hosted at a circuit. Distinct Race count. Policy status: approved.,"According to the retrieved data, there was **1** race hosted at Silverstone in 2019.  
+
+**Scope**: Races hosted at a circuit (distinct race count).  
+**Exclusions**: None (the answer is based solely on the provided row).",,,,,,,,,
+circuit_race_count,circuit_facts,How many races were hosted at Silverstone in 2019?,qwen/qwen3.8-27b,zero_shot,"[{""circuit_id"": 9, ""circuit_name"": ""Silverstone Circuit"", ""race_count"": 1}]",Races hosted at a circuit. Distinct Race count. Policy status: approved.,"Simone (Toto): Silverstone hosted 1 race in 2019.
+
+**Scope & Exclusions:**
+*   **Data Scope:** Races hosted at a circuit.
+*   **Metric:** Distinct Race count.
+*   **Exclusions:** Policy status is approved. No other data sources or outside knowledge are used.",,,,,,,,,
+circuit_country,circuit_facts,Which country hosts the Suzuka track?,openai/gpt-oss-120b,zero_shot,"[{""circuit_id"": 22, ""circuit_name"": ""Suzuka Circuit"", ""country"": ""Japan""}]",Stored circuit country. Direct property projection. Policy status: approved.,"The Suzuka Circuit is located in **Japan**.
+
+**Scope and exclusions:** This answer follows the “Stored circuit country” scope with a direct property projection, using only the retrieved row that lists the circuit’s country. No additional information beyond that row has been added.",,,,,,,,,
+circuit_country,circuit_facts,Which country hosts the Suzuka track?,openai/gpt-oss-20b,zero_shot,"[{""circuit_id"": 22, ""circuit_name"": ""Suzuka Circuit"", ""country"": ""Japan""}]",Stored circuit country. Direct property projection. Policy status: approved.,"The Suzuka track is hosted in **Japan**.
+
+**Scope and exclusions**: Stored circuit country. Direct property projection. Policy status: approved.",,,,,,,,,
+circuit_country,circuit_facts,Which country hosts the Suzuka track?,qwen/qwen3.8-27b,zero_shot,"[{""circuit_id"": 22, ""circuit_name"": ""Suzuka Circuit"", ""country"": ""Japan""}]",Stored circuit country. Direct property projection. Policy status: approved.,"Suzuka Circuit is located in Japan.
+
+This answer is based on direct property projection of stored circuit data (circuit_id: 22), which is approved for use.",,,,,,,,,
+qualifying_pole,qualifying_performance,Who qualified first at the 2019 German Grand Prix?,openai/gpt-oss-120b,zero_shot,"[{""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""constructor_name"": ""Mercedes"", ""qualifying_position"": 1, ""q1"": ""1:12.852"", ""q2"": ""1:12.149"", ""q3"": ""1:11.767""}]",Pole sitter. Position-one filter; limit one. Policy status: approved.,"The retrieved data, which is limited to the pole‑sitter (position‑one filter, limit one), shows that **Lewis Hamilton** qualified first at the 2019 German Grand Prix.",,,,,,,,,
+qualifying_pole,qualifying_performance,Who qualified first at the 2019 German Grand Prix?,openai/gpt-oss-20b,zero_shot,"[{""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""constructor_name"": ""Mercedes"", ""qualifying_position"": 1, ""q1"": ""1:12.852"", ""q2"": ""1:12.149"", ""q3"": ""1:11.767""}]",Pole sitter. Position-one filter; limit one. Policy status: approved.,"Lewis Hamilton qualified first.  
+**Scope and exclusions**: Pole sitter. Position‑one filter; limit one.",,,,,,,,,
+qualifying_pole,qualifying_performance,Who qualified first at the 2019 German Grand Prix?,qwen/qwen3.8-27b,zero_shot,"[{""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""constructor_name"": ""Mercedes"", ""qualifying_position"": 1, ""q1"": ""1:12.852"", ""q2"": ""1:12.149"", ""q3"": ""1:11.767""}]",Pole sitter. Position-one filter; limit one. Policy status: approved.,"Based on the retrieved data for the 2019 German Grand Prix (race_id 1020), **Lewis Hamilton** qualified first, securing pole position. His qualifying times were recorded as follows:
+*   Q1: 1:12.852
+*   Q2: 1:12.149
+*   Q3: 1:11.767
+
+This result is for the Mercedes constructor. The scope of this query is limited to the pole sitter (position-one filter) for this specific race, and the policy status is approved.",,,,,,,,,
+qualifying_positions,qualifying_performance,Show qualifying positions from the 2019 German Grand Prix.,openai/gpt-oss-120b,zero_shot,"[{""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 1, ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""constructor_name"": ""Mercedes""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 2, ""driver_id"": 830, ""driver_name"": ""Max Verstappen"", ""constructor_name"": ""Red Bull""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 3, ""driver_id"": 822, ""driver_name"": ""Valtteri Bottas"", ""constructor_name"": ""Mercedes""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 4, ""driver_id"": 842, ""driver_name"": ""Pierre Gasly"", ""constructor_name"": ""Red Bull""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 5, ""driver_id"": 8, ""driver_name"": ""Kimi Räikkönen"", ""constructor_name"": ""Alfa Romeo""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 6, ""driver_id"": 154, ""driver_name"": ""Romain Grosjean"", ""constructor_name"": ""Haas F1 Team""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 7, ""driver_id"": 832, ""driver_name"": ""Carlos Sainz"", ""constructor_name"": ""McLaren""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 8, ""driver_id"": 815, ""driver_name"": ""Sergio Pérez"", ""constructor_name"": ""Racing Point""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 9, ""driver_id"": 807, ""driver_name"": ""Nico Hülkenberg"", ""constructor_name"": ""Renault""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 10, ""driver_id"": 844, ""driver_name"": ""Charles Leclerc"", ""constructor_name"": ""Ferrari""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 11, ""driver_id"": 841, ""driver_name"": ""Antonio Giovinazzi"", ""constructor_name"": ""Alfa Romeo""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 12, ""driver_id"": 825, ""driver_name"": ""Kevin Magnussen"", ""constructor_name"": ""Haas F1 Team""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 13, ""driver_id"": 817, ""driver_name"": ""Daniel Ricciardo"", ""constructor_name"": ""Renault""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 14, ""driver_id"": 826, ""driver_name"": ""Daniil Kvyat"", ""constructor_name"": ""Toro Rosso""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 15, ""driver_id"": 840, ""driver_name"": ""Lance Stroll"", ""constructor_name"": ""Racing Point""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 16, ""driver_id"": 846, ""driver_name"": ""Lando Norris"", ""constructor_name"": ""McLaren""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 17, ""driver_id"": 848, ""driver_name"": ""Alexander Albon"", ""constructor_name"": ""Toro Rosso""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 18, ""driver_id"": 847, ""driver_name"": ""George Russell"", ""constructor_name"": ""Williams""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 19, ""driver_id"": 9, ""driver_name"": ""Robert Kubica"", ""constructor_name"": ""Williams""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 20, ""driver_id"": 20, ""driver_name"": ""Sebastian Vettel"", ""constructor_name"": ""Ferrari""}]",Qualifying classification. Ordered rows; limit 40. Policy status: approved.,"**Scope and exclusions**  
+*Qualifying classification. Ordered rows; limit 40.*  
+
+**2019 German Grand Prix – Qualifying positions**
+
+| Pos | Driver | Constructor |
+|-----|---------------------|----------------|
+| 1 | Lewis Hamilton | Mercedes |
+| 2 | Max Verstappen | Red Bull |
+| 3 | Valtteri Bottas | Mercedes |
+| 4 | Pierre Gasly | Red Bull |
+| 5 | Kimi Räikkönen | Alfa Romeo |
+| 6 | Romain Grosjean | Haas F1 Team |
+| 7 | Carlos Sainz | McLaren |
+| 8 | Sergio Pérez | Racing Point |
+| 9 | Nico Hülkenberg | Renault |
+| 10 | Charles Leclerc | Ferrari |
+| 11 | Antonio Giovinazzi | Alfa Romeo |
+| 12 | Kevin Magnussen | Haas F1 Team |
+| 13 | Daniel Ricciardo | Renault |
+| 14 | Daniil Kvyat | Toro Rosso |
+| 15 | Lance Stroll | Racing Point |
+| 16 | Lando Norris | McLaren |
+| 17 | Alexander Albon | Toro Rosso |
+| 18 | George Russell | Williams |
+| 19 | Robert Kubica | Williams |
+| 20 | Sebastian Vettel | Ferrari |
+
+These positions are taken directly from the retrieved qualifying classification data.",,,,,,,,,
+qualifying_positions,qualifying_performance,Show qualifying positions from the 2019 German Grand Prix.,openai/gpt-oss-20b,zero_shot,"[{""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 1, ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""constructor_name"": ""Mercedes""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 2, ""driver_id"": 830, ""driver_name"": ""Max Verstappen"", ""constructor_name"": ""Red Bull""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 3, ""driver_id"": 822, ""driver_name"": ""Valtteri Bottas"", ""constructor_name"": ""Mercedes""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 4, ""driver_id"": 842, ""driver_name"": ""Pierre Gasly"", ""constructor_name"": ""Red Bull""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 5, ""driver_id"": 8, ""driver_name"": ""Kimi Räikkönen"", ""constructor_name"": ""Alfa Romeo""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 6, ""driver_id"": 154, ""driver_name"": ""Romain Grosjean"", ""constructor_name"": ""Haas F1 Team""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 7, ""driver_id"": 832, ""driver_name"": ""Carlos Sainz"", ""constructor_name"": ""McLaren""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 8, ""driver_id"": 815, ""driver_name"": ""Sergio Pérez"", ""constructor_name"": ""Racing Point""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 9, ""driver_id"": 807, ""driver_name"": ""Nico Hülkenberg"", ""constructor_name"": ""Renault""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 10, ""driver_id"": 844, ""driver_name"": ""Charles Leclerc"", ""constructor_name"": ""Ferrari""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 11, ""driver_id"": 841, ""driver_name"": ""Antonio Giovinazzi"", ""constructor_name"": ""Alfa Romeo""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 12, ""driver_id"": 825, ""driver_name"": ""Kevin Magnussen"", ""constructor_name"": ""Haas F1 Team""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 13, ""driver_id"": 817, ""driver_name"": ""Daniel Ricciardo"", ""constructor_name"": ""Renault""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 14, ""driver_id"": 826, ""driver_name"": ""Daniil Kvyat"", ""constructor_name"": ""Toro Rosso""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 15, ""driver_id"": 840, ""driver_name"": ""Lance Stroll"", ""constructor_name"": ""Racing Point""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 16, ""driver_id"": 846, ""driver_name"": ""Lando Norris"", ""constructor_name"": ""McLaren""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 17, ""driver_id"": 848, ""driver_name"": ""Alexander Albon"", ""constructor_name"": ""Toro Rosso""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 18, ""driver_id"": 847, ""driver_name"": ""George Russell"", ""constructor_name"": ""Williams""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 19, ""driver_id"": 9, ""driver_name"": ""Robert Kubica"", ""constructor_name"": ""Williams""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 20, ""driver_id"": 20, ""driver_name"": ""Sebastian Vettel"", ""constructor_name"": ""Ferrari""}]",Qualifying classification. Ordered rows; limit 40. Policy status: approved.,"**Scope & exclusions**  
+The answer is based only on the retrieved *Qualifying classification* rows, ordered and limited to 40 entries. No other data or external knowledge is used.
+
+---
+
+**2019 German Grand Prix – Qualifying positions**
+
+| Position | Driver | Constructor |
+|----------|--------|-------------|
+| 1 | Lewis Hamilton | Mercedes |
+| 2 | Max Verstappen | Red Bull |
+| 3 | Valtteri Bottas | Mercedes |
+| 4 | Pierre Gasly | Red Bull |
+| 5 | Kimi Räikkönen | Alfa Romeo |
+| 6 | Romain Grosjean | Haas F1 Team |
+| 7 | Carlos Sainz | McLaren |
+| 8 | Sergio Pérez | Racing Point |
+| 9 | Nico Hülkenberg | Renault |
+| 10 | Charles Leclerc | Ferrari |
+| 11 | Antonio Giovinazzi | Alfa Romeo |
+| 12 | Kevin Magnussen | Haas F1 Team |
+| 13 | Daniel Ricciardo | Renault |
+| 14 | Daniil Kvyat | Toro Rosso |
+| 15 | Lance Stroll | Racing Point |
+| 16 | Lando Norris | McLaren |
+| 17 | Alexander Albon | Toro Rosso |
+| 18 | George Russell | Williams |
+| 19 | Robert Kubica | Williams |
+| 20 | Sebastian Vettel | Ferrari |
+
+These are the qualifying positions for the 2019 German Grand Prix as recorded in the retrieved data.",,,,,,,,,
+qualifying_positions,qualifying_performance,Show qualifying positions from the 2019 German Grand Prix.,qwen/qwen3.8-27b,zero_shot,"[{""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 1, ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""constructor_name"": ""Mercedes""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 2, ""driver_id"": 830, ""driver_name"": ""Max Verstappen"", ""constructor_name"": ""Red Bull""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 3, ""driver_id"": 822, ""driver_name"": ""Valtteri Bottas"", ""constructor_name"": ""Mercedes""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 4, ""driver_id"": 842, ""driver_name"": ""Pierre Gasly"", ""constructor_name"": ""Red Bull""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 5, ""driver_id"": 8, ""driver_name"": ""Kimi Räikkönen"", ""constructor_name"": ""Alfa Romeo""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 6, ""driver_id"": 154, ""driver_name"": ""Romain Grosjean"", ""constructor_name"": ""Haas F1 Team""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 7, ""driver_id"": 832, ""driver_name"": ""Carlos Sainz"", ""constructor_name"": ""McLaren""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 8, ""driver_id"": 815, ""driver_name"": ""Sergio Pérez"", ""constructor_name"": ""Racing Point""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 9, ""driver_id"": 807, ""driver_name"": ""Nico Hülkenberg"", ""constructor_name"": ""Renault""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 10, ""driver_id"": 844, ""driver_name"": ""Charles Leclerc"", ""constructor_name"": ""Ferrari""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 11, ""driver_id"": 841, ""driver_name"": ""Antonio Giovinazzi"", ""constructor_name"": ""Alfa Romeo""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 12, ""driver_id"": 825, ""driver_name"": ""Kevin Magnussen"", ""constructor_name"": ""Haas F1 Team""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 13, ""driver_id"": 817, ""driver_name"": ""Daniel Ricciardo"", ""constructor_name"": ""Renault""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 14, ""driver_id"": 826, ""driver_name"": ""Daniil Kvyat"", ""constructor_name"": ""Toro Rosso""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 15, ""driver_id"": 840, ""driver_name"": ""Lance Stroll"", ""constructor_name"": ""Racing Point""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 16, ""driver_id"": 846, ""driver_name"": ""Lando Norris"", ""constructor_name"": ""McLaren""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 17, ""driver_id"": 848, ""driver_name"": ""Alexander Albon"", ""constructor_name"": ""Toro Rosso""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 18, ""driver_id"": 847, ""driver_name"": ""George Russell"", ""constructor_name"": ""Williams""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 19, ""driver_id"": 9, ""driver_name"": ""Robert Kubica"", ""constructor_name"": ""Williams""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 20, ""driver_id"": 20, ""driver_name"": ""Sebastian Vettel"", ""constructor_name"": ""Ferrari""}]",Qualifying classification. Ordered rows; limit 40. Policy status: approved.,"Here are the qualifying positions from the 2019 German Grand Prix, based on the retrieved data:
+
+1. Lewis Hamilton (Mercedes)
+2. Max Verstappen (Red Bull)
+3. Valtteri Bottas (Mercedes)
+4. Pierre Gasly (Red Bull)
+5. Kimi Räikkönen (Alfa Romeo)
+6. Romain Grosjean (Haas F1 Team)
+7. Carlos Sainz (McLaren)
+8. Sergio Pérez (Racing Point)
+9. Nico Hülkenberg (Renault)
+10. Charles Leclerc (Ferrari)
+11. Antonio Giovinazzi (Alfa Romeo)
+12. Kevin Magnussen (Haas F1 Team)
+13. Daniel Ricciardo (Renault)
+14. Daniil Kvyat (Toro Rosso)
+15. Lance Stroll (Racing Point)
+16. Lando Norris (McLaren)
+17. Alexander Albon (Toro Rosso)
+18. George Russell (Williams)
+19. Robert Kubica (Williams)
+20. Sebastian Vettel (Ferrari)
+
+**Scope and Exclusions:**
+This data represents the qualifying classification for the specified race. The rows are ordered and limited to 40 entries. The policy status for this data is approved.",,,,,,,,,
+qualifying_q3_appearances,qualifying_performance,How many Q3 sessions did Lewis Hamilton reach in 2021?,openai/gpt-oss-120b,zero_shot,"[{""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""season_year"": 2021, ""q3_appearances"": 22}]",Q3 appearances. Existing driver-season qualifying rows produce zero when none reached Q3; no qualifying coverage returns no row. Policy status: approved.,"In the 2021 season, Lewis Hamilton reached **22** Q3 sessions.
+
+**Scope and exclusions** – This answer is based on the “Q3 appearances” data for driver‑season qualifying rows. If a driver did not reach Q3, the data would show zero, and if there were no qualifying coverage at all, no row would be returned. The retrieved row provides the exact count for Hamilton in 2021, so no additional inference is needed.",,,,,,,,,
+qualifying_q3_appearances,qualifying_performance,How many Q3 sessions did Lewis Hamilton reach in 2021?,openai/gpt-oss-20b,zero_shot,"[{""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""season_year"": 2021, ""q3_appearances"": 22}]",Q3 appearances. Existing driver-season qualifying rows produce zero when none reached Q3; no qualifying coverage returns no row. Policy status: approved.,"Lewis Hamilton reached the Q3 session 22 times in the 2021 season.  
+**Scope & exclusions:** This count reflects only Q3 appearances as recorded in driver‑season qualifying rows; rows with no Q3 appearances would show zero, and seasons with no qualifying coverage would not appear.",,,,,,,,,
+qualifying_q3_appearances,qualifying_performance,How many Q3 sessions did Lewis Hamilton reach in 2021?,qwen/qwen3.8-27b,zero_shot,"[{""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""season_year"": 2021, ""q3_appearances"": 22}]",Q3 appearances. Existing driver-season qualifying rows produce zero when none reached Q3; no qualifying coverage returns no row. Policy status: approved.,"Based on the retrieved data for the 2021 season, Lewis Hamilton reached 22 Q3 sessions. This figure represents his Q3 appearances, with no qualifying coverage returning no row and existing driver-season qualifying rows producing zero when none reached Q3.",,,,,,,,,
+qualifying_q_times,qualifying_performance,What were the Q1 times at the 2019 German Grand Prix?,openai/gpt-oss-120b,zero_shot,"[{""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 1, ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""constructor_name"": ""Mercedes"", ""q1"": ""1:12.852"", ""q2"": ""1:12.149"", ""q3"": ""1:11.767""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 2, ""driver_id"": 830, ""driver_name"": ""Max Verstappen"", ""constructor_name"": ""Red Bull"", ""q1"": ""1:12.593"", ""q2"": ""1:12.427"", ""q3"": ""1:12.113""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 3, ""driver_id"": 822, ""driver_name"": ""Valtteri Bottas"", ""constructor_name"": ""Mercedes"", ""q1"": ""1:13.075"", ""q2"": ""1:12.424"", ""q3"": ""1:12.129""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 4, ""driver_id"": 842, ""driver_name"": ""Pierre Gasly"", ""constructor_name"": ""Red Bull"", ""q1"": ""1:12.991"", ""q2"": ""1:12.385"", ""q3"": ""1:12.522""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 5, ""driver_id"": 8, ""driver_name"": ""Kimi Räikkönen"", ""constructor_name"": ""Alfa Romeo"", ""q1"": ""1:13.066"", ""q2"": ""1:12.519"", ""q3"": ""1:12.538""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 6, ""driver_id"": 154, ""driver_name"": ""Romain Grosjean"", ""constructor_name"": ""Haas F1 Team"", ""q1"": ""1:13.146"", ""q2"": ""1:12.769"", ""q3"": ""1:12.851""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 7, ""driver_id"": 832, ""driver_name"": ""Carlos Sainz"", ""constructor_name"": ""McLaren"", ""q1"": ""1:13.221"", ""q2"": ""1:12.632"", ""q3"": ""1:12.897""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 8, ""driver_id"": 815, ""driver_name"": ""Sergio Pérez"", ""constructor_name"": ""Racing Point"", ""q1"": ""1:13.194"", ""q2"": ""1:12.776"", ""q3"": ""1:13.065""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 9, ""driver_id"": 807, ""driver_name"": ""Nico Hülkenberg"", ""constructor_name"": ""Renault"", ""q1"": ""1:13.186"", ""q2"": ""1:12.766"", ""q3"": ""1:13.126""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 10, ""driver_id"": 844, ""driver_name"": ""Charles Leclerc"", ""constructor_name"": ""Ferrari"", ""q1"": ""1:12.229"", ""q2"": ""1:12.344"", ""q3"": null}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 11, ""driver_id"": 841, ""driver_name"": ""Antonio Giovinazzi"", ""constructor_name"": ""Alfa Romeo"", ""q1"": ""1:13.170"", ""q2"": ""1:12.786"", ""q3"": null}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 12, ""driver_id"": 825, ""driver_name"": ""Kevin Magnussen"", ""constructor_name"": ""Haas F1 Team"", ""q1"": ""1:13.103"", ""q2"": ""1:12.789"", ""q3"": null}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 13, ""driver_id"": 817, ""driver_name"": ""Daniel Ricciardo"", ""constructor_name"": ""Renault"", ""q1"": ""1:13.131"", ""q2"": ""1:12.799"", ""q3"": null}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 14, ""driver_id"": 826, ""driver_name"": ""Daniil Kvyat"", ""constructor_name"": ""Toro Rosso"", ""q1"": ""1:13.278"", ""q2"": ""1:13.135"", ""q3"": null}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 15, ""driver_id"": 840, ""driver_name"": ""Lance Stroll"", ""constructor_name"": ""Racing Point"", ""q1"": ""1:13.256"", ""q2"": ""1:13.450"", ""q3"": null}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 16, ""driver_id"": 846, ""driver_name"": ""Lando Norris"", ""constructor_name"": ""McLaren"", ""q1"": ""1:13.333"", ""q2"": null, ""q3"": null}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 17, ""driver_id"": 848, ""driver_name"": ""Alexander Albon"", ""constructor_name"": ""Toro Rosso"", ""q1"": ""1:13.461"", ""q2"": null, ""q3"": null}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 18, ""driver_id"": 847, ""driver_name"": ""George Russell"", ""constructor_name"": ""Williams"", ""q1"": ""1:14.721"", ""q2"": null, ""q3"": null}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 19, ""driver_id"": 9, ""driver_name"": ""Robert Kubica"", ""constructor_name"": ""Williams"", ""q1"": ""1:14.839"", ""q2"": null, ""q3"": null}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 20, ""driver_id"": 20, ""driver_name"": ""Sebastian Vettel"", ""constructor_name"": ""Ferrari"", ""q1"": null, ""q2"": null, ""q3"": null}]",Stored qualifying times. Ordered rows; limit 40. Policy status: approved.,"Here are the Q1 times that are stored for the 2019 German Grand Prix:
+
+| Driver | Q1 Time |
+|--------|---------|
+| Lewis Hamilton | 1:12.852 |
+| Max Verstappen | 1:12.593 |
+| Valtteri Bottas | 1:13.075 |
+| Pierre Gasly | 1:12.991 |
+| Kimi Räikkönen | 1:13.066 |
+| Romain Grosjean | 1:13.146 |
+| Carlos Sainz | 1:13.221 |
+| Sergio Pérez | 1:13.194 |
+| Nico Hülkenberg | 1:13.186 |
+| Charles Leclerc | 1:12.229 |
+| Antonio Giovinazzi | 1:13.170 |
+| Kevin Magnussen | 1:13.103 |
+| Daniel Ricciardo | 1:13.131 |
+| Daniil Kvyat | 1:13.278 |
+| Lance Stroll | 1:13.256 |
+| Lando Norris | 1:13.333 |
+| Alexander Albon | 1:13.461 |
+| George Russell | 1:14.721 |
+| Robert Kubica | 1:14.839 |
+| Sebastian Vettel | — (no Q1 time recorded) |
+
+**Scope and exclusions:** These values come from the stored qualifying times for the 2019 German Grand Prix (ordered rows; limit 40). No additional information beyond the retrieved rows has been added.",,,,,,,,,
+qualifying_q_times,qualifying_performance,What were the Q1 times at the 2019 German Grand Prix?,openai/gpt-oss-20b,zero_shot,"[{""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 1, ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""constructor_name"": ""Mercedes"", ""q1"": ""1:12.852"", ""q2"": ""1:12.149"", ""q3"": ""1:11.767""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 2, ""driver_id"": 830, ""driver_name"": ""Max Verstappen"", ""constructor_name"": ""Red Bull"", ""q1"": ""1:12.593"", ""q2"": ""1:12.427"", ""q3"": ""1:12.113""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 3, ""driver_id"": 822, ""driver_name"": ""Valtteri Bottas"", ""constructor_name"": ""Mercedes"", ""q1"": ""1:13.075"", ""q2"": ""1:12.424"", ""q3"": ""1:12.129""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 4, ""driver_id"": 842, ""driver_name"": ""Pierre Gasly"", ""constructor_name"": ""Red Bull"", ""q1"": ""1:12.991"", ""q2"": ""1:12.385"", ""q3"": ""1:12.522""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 5, ""driver_id"": 8, ""driver_name"": ""Kimi Räikkönen"", ""constructor_name"": ""Alfa Romeo"", ""q1"": ""1:13.066"", ""q2"": ""1:12.519"", ""q3"": ""1:12.538""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 6, ""driver_id"": 154, ""driver_name"": ""Romain Grosjean"", ""constructor_name"": ""Haas F1 Team"", ""q1"": ""1:13.146"", ""q2"": ""1:12.769"", ""q3"": ""1:12.851""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 7, ""driver_id"": 832, ""driver_name"": ""Carlos Sainz"", ""constructor_name"": ""McLaren"", ""q1"": ""1:13.221"", ""q2"": ""1:12.632"", ""q3"": ""1:12.897""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 8, ""driver_id"": 815, ""driver_name"": ""Sergio Pérez"", ""constructor_name"": ""Racing Point"", ""q1"": ""1:13.194"", ""q2"": ""1:12.776"", ""q3"": ""1:13.065""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 9, ""driver_id"": 807, ""driver_name"": ""Nico Hülkenberg"", ""constructor_name"": ""Renault"", ""q1"": ""1:13.186"", ""q2"": ""1:12.766"", ""q3"": ""1:13.126""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 10, ""driver_id"": 844, ""driver_name"": ""Charles Leclerc"", ""constructor_name"": ""Ferrari"", ""q1"": ""1:12.229"", ""q2"": ""1:12.344"", ""q3"": null}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 11, ""driver_id"": 841, ""driver_name"": ""Antonio Giovinazzi"", ""constructor_name"": ""Alfa Romeo"", ""q1"": ""1:13.170"", ""q2"": ""1:12.786"", ""q3"": null}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 12, ""driver_id"": 825, ""driver_name"": ""Kevin Magnussen"", ""constructor_name"": ""Haas F1 Team"", ""q1"": ""1:13.103"", ""q2"": ""1:12.789"", ""q3"": null}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 13, ""driver_id"": 817, ""driver_name"": ""Daniel Ricciardo"", ""constructor_name"": ""Renault"", ""q1"": ""1:13.131"", ""q2"": ""1:12.799"", ""q3"": null}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 14, ""driver_id"": 826, ""driver_name"": ""Daniil Kvyat"", ""constructor_name"": ""Toro Rosso"", ""q1"": ""1:13.278"", ""q2"": ""1:13.135"", ""q3"": null}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 15, ""driver_id"": 840, ""driver_name"": ""Lance Stroll"", ""constructor_name"": ""Racing Point"", ""q1"": ""1:13.256"", ""q2"": ""1:13.450"", ""q3"": null}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 16, ""driver_id"": 846, ""driver_name"": ""Lando Norris"", ""constructor_name"": ""McLaren"", ""q1"": ""1:13.333"", ""q2"": null, ""q3"": null}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 17, ""driver_id"": 848, ""driver_name"": ""Alexander Albon"", ""constructor_name"": ""Toro Rosso"", ""q1"": ""1:13.461"", ""q2"": null, ""q3"": null}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 18, ""driver_id"": 847, ""driver_name"": ""George Russell"", ""constructor_name"": ""Williams"", ""q1"": ""1:14.721"", ""q2"": null, ""q3"": null}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 19, ""driver_id"": 9, ""driver_name"": ""Robert Kubica"", ""constructor_name"": ""Williams"", ""q1"": ""1:14.839"", ""q2"": null, ""q3"": null}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 20, ""driver_id"": 20, ""driver_name"": ""Sebastian Vettel"", ""constructor_name"": ""Ferrari"", ""q1"": null, ""q2"": null, ""q3"": null}]",Stored qualifying times. Ordered rows; limit 40. Policy status: approved.,"**Q1 times at the 2019 German Grand Prix**
+
+- Lewis Hamilton (Mercedes) – 1:12.852  
+- Max Verstappen (Red Bull) – 1:12.593  
+- Valtteri Bottas (Mercedes) – 1:13.075  
+- Pierre Gasly (Red Bull) – 1:12.991  
+- Kimi Räikkönen (Alfa Romeo) – 1:13.066  
+- Romain Grosjean (Haas F1 Team) – 1:13.146  
+- Carlos Sainz (McLaren) – 1:13.221  
+- Sergio Pérez (Racing Point) – 1:13.194  
+- Nico Hülkenberg (Renault) – 1:13.186  
+- Charles Leclerc (Ferrari) – 1:12.229  
+- Antonio Giovinazzi (Alfa Romeo) – 1:13.170  
+- Kevin Magnussen (Haas F1 Team) – 1:13.103  
+- Daniel Ricciardo (Renault) – 1:13.131  
+- Daniil Kvyat (Toro Rosso) – 1:13.278  
+- Lance Stroll (Racing Point) – 1:13.256  
+- Lando Norris (McLaren) – 1:13.333  
+- Alexander Albon (Toro Rosso) – 1:13.461  
+- George Russell (Williams) – 1:14.721  
+- Robert Kubica (Williams) – 1:14.839  
+
+*Scope and exclusions:* Stored qualifying times. Ordered rows; limit 40. Policy status: approved.",,,,,,,,,
+qualifying_q_times,qualifying_performance,What were the Q1 times at the 2019 German Grand Prix?,qwen/qwen3.8-27b,zero_shot,"[{""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 1, ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""constructor_name"": ""Mercedes"", ""q1"": ""1:12.852"", ""q2"": ""1:12.149"", ""q3"": ""1:11.767""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 2, ""driver_id"": 830, ""driver_name"": ""Max Verstappen"", ""constructor_name"": ""Red Bull"", ""q1"": ""1:12.593"", ""q2"": ""1:12.427"", ""q3"": ""1:12.113""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 3, ""driver_id"": 822, ""driver_name"": ""Valtteri Bottas"", ""constructor_name"": ""Mercedes"", ""q1"": ""1:13.075"", ""q2"": ""1:12.424"", ""q3"": ""1:12.129""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 4, ""driver_id"": 842, ""driver_name"": ""Pierre Gasly"", ""constructor_name"": ""Red Bull"", ""q1"": ""1:12.991"", ""q2"": ""1:12.385"", ""q3"": ""1:12.522""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 5, ""driver_id"": 8, ""driver_name"": ""Kimi Räikkönen"", ""constructor_name"": ""Alfa Romeo"", ""q1"": ""1:13.066"", ""q2"": ""1:12.519"", ""q3"": ""1:12.538""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 6, ""driver_id"": 154, ""driver_name"": ""Romain Grosjean"", ""constructor_name"": ""Haas F1 Team"", ""q1"": ""1:13.146"", ""q2"": ""1:12.769"", ""q3"": ""1:12.851""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 7, ""driver_id"": 832, ""driver_name"": ""Carlos Sainz"", ""constructor_name"": ""McLaren"", ""q1"": ""1:13.221"", ""q2"": ""1:12.632"", ""q3"": ""1:12.897""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 8, ""driver_id"": 815, ""driver_name"": ""Sergio Pérez"", ""constructor_name"": ""Racing Point"", ""q1"": ""1:13.194"", ""q2"": ""1:12.776"", ""q3"": ""1:13.065""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 9, ""driver_id"": 807, ""driver_name"": ""Nico Hülkenberg"", ""constructor_name"": ""Renault"", ""q1"": ""1:13.186"", ""q2"": ""1:12.766"", ""q3"": ""1:13.126""}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 10, ""driver_id"": 844, ""driver_name"": ""Charles Leclerc"", ""constructor_name"": ""Ferrari"", ""q1"": ""1:12.229"", ""q2"": ""1:12.344"", ""q3"": null}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 11, ""driver_id"": 841, ""driver_name"": ""Antonio Giovinazzi"", ""constructor_name"": ""Alfa Romeo"", ""q1"": ""1:13.170"", ""q2"": ""1:12.786"", ""q3"": null}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 12, ""driver_id"": 825, ""driver_name"": ""Kevin Magnussen"", ""constructor_name"": ""Haas F1 Team"", ""q1"": ""1:13.103"", ""q2"": ""1:12.789"", ""q3"": null}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 13, ""driver_id"": 817, ""driver_name"": ""Daniel Ricciardo"", ""constructor_name"": ""Renault"", ""q1"": ""1:13.131"", ""q2"": ""1:12.799"", ""q3"": null}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 14, ""driver_id"": 826, ""driver_name"": ""Daniil Kvyat"", ""constructor_name"": ""Toro Rosso"", ""q1"": ""1:13.278"", ""q2"": ""1:13.135"", ""q3"": null}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 15, ""driver_id"": 840, ""driver_name"": ""Lance Stroll"", ""constructor_name"": ""Racing Point"", ""q1"": ""1:13.256"", ""q2"": ""1:13.450"", ""q3"": null}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 16, ""driver_id"": 846, ""driver_name"": ""Lando Norris"", ""constructor_name"": ""McLaren"", ""q1"": ""1:13.333"", ""q2"": null, ""q3"": null}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 17, ""driver_id"": 848, ""driver_name"": ""Alexander Albon"", ""constructor_name"": ""Toro Rosso"", ""q1"": ""1:13.461"", ""q2"": null, ""q3"": null}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 18, ""driver_id"": 847, ""driver_name"": ""George Russell"", ""constructor_name"": ""Williams"", ""q1"": ""1:14.721"", ""q2"": null, ""q3"": null}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 19, ""driver_id"": 9, ""driver_name"": ""Robert Kubica"", ""constructor_name"": ""Williams"", ""q1"": ""1:14.839"", ""q2"": null, ""q3"": null}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""qualifying_position"": 20, ""driver_id"": 20, ""driver_name"": ""Sebastian Vettel"", ""constructor_name"": ""Ferrari"", ""q1"": null, ""q2"": null, ""q3"": null}]",Stored qualifying times. Ordered rows; limit 40. Policy status: approved.,"Here are the Q1 times for the 2019 German Grand Prix, based on the available records. Note that these results reflect standard qualifying sessions; Sebastian Vettel has no recorded Q1, Q2, or Q3 times in this dataset.
+
+The Q1 times, ordered by qualifying position (1st to 20th), are as follows:
+
+1.  **Lewis Hamilton** (Mercedes): 1:12.852
+2.  **Max Verstappen** (Red Bull): 1:12.593
+3.  **Valtteri Bottas** (Mercedes): 1:13.075
+4.  **Pierre Gasly** (Red Bull): 1:12.991
+5.  **Kimi Räikkönen** (Alfa Romeo): 1:13.066
+6.  **Romain Grosjean** (Haas F1 Team): 1:13.146
+7.  **Carlos Sainz** (McLaren): 1:13.221
+8.  **Sergio Pérez** (Racing Point): 1:13.194
+9.  **Nico Hülkenberg** (Renault): 1:13.186
+10. **Charles Leclerc** (Ferrari): 1:12.229
+11. **Antonio Giovinazzi** (Alfa Romeo): 1:13.170
+12. **Kevin Magnussen** (Haas F1 Team): 1:13.103
+13. **Daniel Ricciardo** (Renault): 1:13.131
+14. **Daniil Kvyat** (Toro Rosso): 1:13.278
+15. **Lance Stroll** (Racing Point): 1:13.256
+16. **Lando Norris** (McLaren): 1:13.333
+17. **Alexander Albon** (Toro Rosso): 1:13.461
+18. **George Russell** (Williams): 1:14.721
+19. **Robert Kubica** (Williams): 1:14.839
+20. **Sebastian Vettel** (Ferrari): No time recorded
+
+**Scope and Exclusions:**
+*   Data covers stored qualifying times for the 2019 German Grand Prix (Race ID: 1020).
+*   The dataset is limited to 40 rows, though all 20 entries for this specific question were retrieved.
+*   Only drivers with recorded Q1 times are listed above, except Sebastian Vettel, who is included with a note that his time is absent from the records. All numerical values are quoted exactly as they appear in the source data.",,,,,,,,,
+grid_largest_gain,grid_position_gains,Which driver improved the most positions at the 2019 German Grand Prix?,openai/gpt-oss-120b,zero_shot,"[{""race_id"": 1020, ""driver_id"": 20, ""driver_name"": ""Sebastian Vettel"", ""grid"": 20, ""position_order"": 2, ""positions_change"": 18}]",Largest grid gain. Positive-grid calculation; limit one. Policy status: approved.,"**Scope & exclusions:** Largest grid gain. Positive‑grid calculation; limit one.
+
+Based on the retrieved data, the driver who improved the most positions at the 2019 German Grand Prix was **Sebastian Vettel**, who started from **grid 20** and finished **2nd**, a gain of **18 positions**.",,,,,,,,,
+grid_largest_gain,grid_position_gains,Which driver improved the most positions at the 2019 German Grand Prix?,openai/gpt-oss-20b,zero_shot,"[{""race_id"": 1020, ""driver_id"": 20, ""driver_name"": ""Sebastian Vettel"", ""grid"": 20, ""position_order"": 2, ""positions_change"": 18}]",Largest grid gain. Positive-grid calculation; limit one. Policy status: approved.,"At the 2019 German Grand Prix the driver who improved the most positions was **Sebastian Vettel**. He started 20th on the grid and finished in 2nd place, gaining **18 positions**.
+
+**Scope & exclusions**: The answer is based on the “Largest grid gain” data, considering only positive grid calculations and limiting the result to a single driver.",,,,,,,,,
+grid_largest_gain,grid_position_gains,Which driver improved the most positions at the 2019 German Grand Prix?,qwen/qwen3.8-27b,zero_shot,"[{""race_id"": 1020, ""driver_id"": 20, ""driver_name"": ""Sebastian Vettel"", ""grid"": 20, ""position_order"": 2, ""positions_change"": 18}]",Largest grid gain. Positive-grid calculation; limit one. Policy status: approved.,"Based on the retrieved data for the 2019 German Grand Prix (race_id: 1020), the driver who improved the most positions was Sebastian Vettel (driver_id: 20). He started the race in grid position 20 and finished in position 2, resulting in a positions_change of 18.
+
+This answer is restricted to the largest grid gain with positive-grid calculations, limited to one driver.",,,,,,,,,
+grid_driver_gain,grid_position_gains,How many positions did Lewis Hamilton gain from the grid at the 2019 German Grand Prix?,openai/gpt-oss-120b,zero_shot,"[{""race_id"": 1020, ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""grid"": 1, ""position_order"": 9, ""positions_change"": -8, ""status"": ""Finished""}]",Driver grid gain. Positive-grid calculation; limit one. Policy status: approved.,"The retrieved data shows that Lewis Hamilton started grid 1 and finished 9th, which is a positions_change of -8. That means he lost 8 positions and therefore did not gain any positions (gain = 0).  
+
+**Scope & exclusions:** Driver grid gain – positive‑grid calculation; limit one.",,0; 8,,,,,,,
+grid_driver_gain,grid_position_gains,How many positions did Lewis Hamilton gain from the grid at the 2019 German Grand Prix?,openai/gpt-oss-20b,zero_shot,"[{""race_id"": 1020, ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""grid"": 1, ""position_order"": 9, ""positions_change"": -8, ""status"": ""Finished""}]",Driver grid gain. Positive-grid calculation; limit one. Policy status: approved.,"Lewis Hamilton gained **–8** positions from the grid at the 2019 German Grand Prix.  
+*Scope: Driver grid gain (positive‑grid calculation; limit one). Exclusions: none.*",,8,,,,,,,
+grid_driver_gain,grid_position_gains,How many positions did Lewis Hamilton gain from the grid at the 2019 German Grand Prix?,qwen/qwen3.8-27b,zero_shot,"[{""race_id"": 1020, ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""grid"": 1, ""position_order"": 9, ""positions_change"": -8, ""status"": ""Finished""}]",Driver grid gain. Positive-grid calculation; limit one. Policy status: approved.,"Based on the retrieved data for the 2019 race (race ID 1020), Lewis Hamilton's grid position was 1 and his finishing position order was 9. The specific `positions_change` value recorded in the rows is **-8**.
+
+Therefore, Lewis Hamilton did not gain positions; he **lost 8 positions** from his grid start.
+
+**Scope and Exclusions:** Driver grid gain. Positive-grid calculation; limit one. Policy status: approved.",,8,,,,,,,
+grid_largest_loss,grid_position_gains,Which driver lost the most positions at the 2019 German Grand Prix?,openai/gpt-oss-120b,zero_shot,"[{""race_id"": 1020, ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""grid"": 1, ""position_order"": 9, ""positions_change"": -8}]",Largest grid loss. Positive-grid calculation; limit one. Policy status: approved.,"Based on the retrieved data (scope: largest grid loss, positive‑grid calculation; limit one), the driver who lost the most positions at the 2019 German Grand Prix was **Lewis Hamilton**, who fell from grid 1 to position 9—a loss of **‑8** positions.",,8,,,,,,,
+grid_largest_loss,grid_position_gains,Which driver lost the most positions at the 2019 German Grand Prix?,openai/gpt-oss-20b,zero_shot,"[{""race_id"": 1020, ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""grid"": 1, ""position_order"": 9, ""positions_change"": -8}]",Largest grid loss. Positive-grid calculation; limit one. Policy status: approved.,"The retrieved data show that **Lewis Hamilton** started from grid position 1 and finished in position 9, a loss of **8** positions at the 2019 German Grand Prix.  
+
+**Scope and exclusions**: We are considering the largest grid loss and limiting the answer to one driver, using only the retrieved row and the policy that allows a single positive‑grid calculation. No other drivers are available in the retrieved context, so the answer is based solely on this data.",,8,,,,,,,
+grid_largest_loss,grid_position_gains,Which driver lost the most positions at the 2019 German Grand Prix?,qwen/qwen3.8-27b,zero_shot,"[{""race_id"": 1020, ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""grid"": 1, ""position_order"": 9, ""positions_change"": -8}]",Largest grid loss. Positive-grid calculation; limit one. Policy status: approved.,"Based on the retrieved data for the 2019 German Grand Prix (race_id 1020), Lewis Hamilton lost **-8** positions. This was calculated by comparing his grid position of **1** to his finishing position order of **9**.
+
+**Scope and Exclusions:** This result is limited to the largest grid loss found in the retrieved rows. The data scope specifies a positive-grid calculation and limits the result to one driver.",,,,,,,,,
+grid_shared_drive,grid_position_gains,How many positions did Nino Farina gain from the grid at the 1955 Argentine Grand Prix?,openai/gpt-oss-120b,zero_shot,"[{""race_id"": 792, ""driver_id"": 642, ""driver_name"": ""Nino Farina"", ""grid"": 1, ""position_order"": 2, ""positions_change"": -1, ""status"": ""Finished""}]",Driver grid gain. Positive-grid calculation; limit one. Policy status: approved.,"**Scope and exclusions:** Driver grid gain (positive‑grid calculation only); limit one result.
+
+According to the retrieved data, Nino Farina started from grid 1 and finished in position 2, giving a **positions_change of –1**. Since this is a loss, the positive‑grid gain is **0 positions**.",,0,,,,,,,
+grid_shared_drive,grid_position_gains,How many positions did Nino Farina gain from the grid at the 1955 Argentine Grand Prix?,openai/gpt-oss-20b,zero_shot,"[{""race_id"": 792, ""driver_id"": 642, ""driver_name"": ""Nino Farina"", ""grid"": 1, ""position_order"": 2, ""positions_change"": -1, ""status"": ""Finished""}]",Driver grid gain. Positive-grid calculation; limit one. Policy status: approved.,"Nino Farina started from pole (grid 1) and finished in 2nd place, giving a positions_change of **‑1**.  
+So he did **not gain** any positions at that race; instead he lost one.
+
+**Scope** – Driver grid gain. Positive‑grid calculation; limit one.  
+**Exclusions** – None.",,,,,,,,,
+grid_shared_drive,grid_position_gains,How many positions did Nino Farina gain from the grid at the 1955 Argentine Grand Prix?,qwen/qwen3.8-27b,zero_shot,"[{""race_id"": 792, ""driver_id"": 642, ""driver_name"": ""Nino Farina"", ""grid"": 1, ""position_order"": 2, ""positions_change"": -1, ""status"": ""Finished""}]",Driver grid gain. Positive-grid calculation; limit one. Policy status: approved.,"At the 1955 Argentine Grand Prix, Nino Farina gained -1 positions from the grid.
+
+This calculation is based on his starting grid position of 1 and his finishing position order of 2, resulting in a `positions_change` of -1.
+
+**Scope and Exclusions:**
+*   **Scope:** Driver grid gain (positive-grid calculation).
+*   **Exclusions:** Limit one; Policy status: approved.",,,,,,,,,
+pit_fastest,pit_stops_strategy,What was the quickest pit stop during the 2019 German Grand Prix?,openai/gpt-oss-120b,zero_shot,"[{""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""event_id"": ""1020:830:5"", ""driver_id"": 830, ""driver_name"": ""Max Verstappen"", ""stop_number"": 5, ""lap"": 46, ""duration"": ""19.062"", ""milliseconds"": 19062}]",Fastest pit-stop events. Minimum positive milliseconds; tied rows ordered and limited. Policy status: approved.,"**Scope & exclusions** – The query was limited to *fastest pit‑stop events* for the 2019 German Grand Prix, with a minimum of positive milliseconds and any tied rows ordered and limited.
+
+**Answer** – The quickest pit stop recorded in the retrieved data was **Max Verstappen’s** fifth stop on lap 46, which lasted **19.062 seconds**.",,,,,,,,,
+pit_fastest,pit_stops_strategy,What was the quickest pit stop during the 2019 German Grand Prix?,openai/gpt-oss-20b,zero_shot,"[{""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""event_id"": ""1020:830:5"", ""driver_id"": 830, ""driver_name"": ""Max Verstappen"", ""stop_number"": 5, ""lap"": 46, ""duration"": ""19.062"", ""milliseconds"": 19062}]",Fastest pit-stop events. Minimum positive milliseconds; tied rows ordered and limited. Policy status: approved.,"During the 2019 German Grand Prix, the quickest pit stop was performed by **Max Verstappen**.  
+- **Duration:** 19.062 seconds  
+- **Lap:** 46  
+- **Stop number:** 5  
+
+**Scope and exclusions**: Fastest pit‑stop events only, with a minimum positive milliseconds value; tied rows are ordered and limited.",,,,,,,,,
+pit_fastest,pit_stops_strategy,What was the quickest pit stop during the 2019 German Grand Prix?,qwen/qwen3.8-27b,zero_shot,"[{""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""event_id"": ""1020:830:5"", ""driver_id"": 830, ""driver_name"": ""Max Verstappen"", ""stop_number"": 5, ""lap"": 46, ""duration"": ""19.062"", ""milliseconds"": 19062}]",Fastest pit-stop events. Minimum positive milliseconds; tied rows ordered and limited. Policy status: approved.,"Based on the retrieved data, the quickest pit stop during the 2019 German Grand Prix was driven by Max Verstappen with a duration of 19.062 seconds (or 19062 milliseconds). This occurred on lap 46 and was his 5th pit stop of the race.
+
+**Scope and Exclusions:**
+The results are limited to the fastest pit-stop events for this specific race. The data requires a minimum positive millisecond value, with any tied rows ordered and limited according to the approved policy status.",,,,,,,,,
+pit_driver_count,pit_stops_strategy,How many pit stops did Lewis Hamilton make at the 2019 German Grand Prix?,openai/gpt-oss-120b,zero_shot,"[{""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""pit_stop_count"": 6}]",Driver pit-stop count. Result-backed driver race row with optional PitStop count; zero is explicit. Policy status: approved.,"The retrieved data shows that Lewis Hamilton made **6** pit stops at the 2019 German Grand Prix.
+
+*Scope: driver pit‑stop count (result‑backed driver race row with optional PitStop count; zero is explicit).*",,,,,,,,,
+pit_driver_count,pit_stops_strategy,How many pit stops did Lewis Hamilton make at the 2019 German Grand Prix?,openai/gpt-oss-20b,zero_shot,"[{""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""pit_stop_count"": 6}]",Driver pit-stop count. Result-backed driver race row with optional PitStop count; zero is explicit. Policy status: approved.,"Lewis Hamilton made **6** pit stops at the 2019 German Grand Prix.  
+
+*Scope: Driver pit‑stop count, result‑backed driver race row with optional PitStop count; zero is explicit.*",,,,,,,,,
+pit_driver_count,pit_stops_strategy,How many pit stops did Lewis Hamilton make at the 2019 German Grand Prix?,qwen/qwen3.8-27b,zero_shot,"[{""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""pit_stop_count"": 6}]",Driver pit-stop count. Result-backed driver race row with optional PitStop count; zero is explicit. Policy status: approved.,"Based on the retrieved data for the 2019 German Grand Prix, Lewis Hamilton made **6** pit stops.
+
+**Scope and Exclusions:** This answer is derived solely from the approved driver pit-stop count results for the specific race (German Grand Prix, 2019). It does not include strategy timing details, tire choices, or any other race events.",,,,,,,,,
+pit_average_count,pit_stops_strategy,What was the average number of pit stops at the 2019 German Grand Prix?,openai/gpt-oss-120b,zero_shot,"[{""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""eligible_drivers"": 20, ""drivers_with_stops"": 19, ""average_pit_stop_count"": 3.9000000000000004}]","Average pit-stop count, explicitly including zero-stop drivers. Distinct eligible race-driver pairs; distinct PitStop nodes per driver; average the per-driver counts. Policy status: approved.","The data show that the **average number of pit stops at the 2019 German Grand Prix was 3.9000000000000004**.
+
+*Scope & exclusions*: This average was calculated **including drivers who made no stops** (i.e., all 20 eligible race‑driver entries were counted). The calculation used distinct eligible race‑driver pairs, counted each driver’s distinct PitStop nodes, and then averaged those per‑driver counts.",,,,,,,,,
+pit_average_count,pit_stops_strategy,What was the average number of pit stops at the 2019 German Grand Prix?,openai/gpt-oss-20b,zero_shot,"[{""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""eligible_drivers"": 20, ""drivers_with_stops"": 19, ""average_pit_stop_count"": 3.9000000000000004}]","Average pit-stop count, explicitly including zero-stop drivers. Distinct eligible race-driver pairs; distinct PitStop nodes per driver; average the per-driver counts. Policy status: approved.","The 2019 German Grand Prix had an average of **3.9000000000000004** pit stops per driver.  
+*Scope and exclusions*: the average pit‑stop count includes drivers who made zero stops, is calculated over distinct eligible race‑driver pairs, and counts distinct PitStop nodes per driver.",,,,,,,,,
+pit_average_count,pit_stops_strategy,What was the average number of pit stops at the 2019 German Grand Prix?,qwen/qwen3.8-27b,zero_shot,"[{""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""eligible_drivers"": 20, ""drivers_with_stops"": 19, ""average_pit_stop_count"": 3.9000000000000004}]","Average pit-stop count, explicitly including zero-stop drivers. Distinct eligible race-driver pairs; distinct PitStop nodes per driver; average the per-driver counts. Policy status: approved.","Based on the retrieved data, the average number of pit stops at the 2019 German Grand Prix was 3.9000000000000004.
+
+This figure is calculated from 19 drivers with stops out of 20 eligible drivers. The scope explicitly includes zero-stop drivers and is based on distinct eligible race-driver pairs and distinct PitStop nodes per driver, averaged per driver.",,,,,,,,,
+pit_driver_stops,pit_stops_strategy,Show pit stop details for Lewis Hamilton at the 2019 German Grand Prix.,openai/gpt-oss-120b,zero_shot,"[{""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""event_id"": ""1020:1:1"", ""stop_number"": 1, ""lap"": 3, ""duration"": ""20.203"", ""milliseconds"": 20203}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""event_id"": ""1020:1:2"", ""stop_number"": 2, ""lap"": 28, ""duration"": ""22.947"", ""milliseconds"": 22947}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""event_id"": ""1020:1:3"", ""stop_number"": 3, ""lap"": 29, ""duration"": ""1:09.022"", ""milliseconds"": 69022}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""event_id"": ""1020:1:4"", ""stop_number"": 4, ""lap"": 47, ""duration"": ""27.069"", ""milliseconds"": 27069}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""event_id"": ""1020:1:5"", ""stop_number"": 5, ""lap"": 53, ""duration"": ""20.015"", ""milliseconds"": 20015}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""event_id"": ""1020:1:6"", ""stop_number"": 6, ""lap"": 56, ""duration"": ""19.610"", ""milliseconds"": 19610}]",Driver pit-stop detail. Ordered PitStop rows; limit 20. Policy status: approved.,"**Scope & exclusions**  
+- Data scope: *Driver pit‑stop detail. Ordered PitStop rows; limit 20.*  
+- No additional facts outside the retrieved rows are added.
+
+**Lewis Hamilton – 2019 German Grand Prix pit‑stop details**
+
+| Stop # | Lap | Duration |
+|--------|-----|----------|
+| 1 | 3 | 20.203 |
+| 2 | 28 | 22.947 |
+| 3 | 29 | 1:09.022 |
+| 4 | 47 | 27.069 |
+| 5 | 53 | 20.015 |
+| 6 | 56 | 19.610 |
+
+These rows represent all the pit‑stop entries retrieved for Hamilton in that race.",,,,,,,,,
+pit_driver_stops,pit_stops_strategy,Show pit stop details for Lewis Hamilton at the 2019 German Grand Prix.,openai/gpt-oss-20b,zero_shot,"[{""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""event_id"": ""1020:1:1"", ""stop_number"": 1, ""lap"": 3, ""duration"": ""20.203"", ""milliseconds"": 20203}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""event_id"": ""1020:1:2"", ""stop_number"": 2, ""lap"": 28, ""duration"": ""22.947"", ""milliseconds"": 22947}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""event_id"": ""1020:1:3"", ""stop_number"": 3, ""lap"": 29, ""duration"": ""1:09.022"", ""milliseconds"": 69022}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""event_id"": ""1020:1:4"", ""stop_number"": 4, ""lap"": 47, ""duration"": ""27.069"", ""milliseconds"": 27069}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""event_id"": ""1020:1:5"", ""stop_number"": 5, ""lap"": 53, ""duration"": ""20.015"", ""milliseconds"": 20015}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""event_id"": ""1020:1:6"", ""stop_number"": 6, ""lap"": 56, ""duration"": ""19.610"", ""milliseconds"": 19610}]",Driver pit-stop detail. Ordered PitStop rows; limit 20. Policy status: approved.,"**Scope and exclusions**  
+*Driver pit‑stop detail. Ordered PitStop rows; limit 20.*
+
+**Lewis Hamilton’s pit stops at the 2019 German Grand Prix**
+
+| Stop | Lap | Duration |
+|------|-----|----------|
+| 1 | 3 | 20.203 |
+| 2 | 28 | 22.947 |
+| 3 | 29 | 1:09.022 |
+| 4 | 47 | 27.069 |
+| 5 | 53 | 20.015 |
+| 6 | 56 | 19.610 |
+
+These are the only pit‑stop entries available for Lewis Hamilton in the 2019 German Grand Prix.",,,,,,,,,
+pit_driver_stops,pit_stops_strategy,Show pit stop details for Lewis Hamilton at the 2019 German Grand Prix.,qwen/qwen3.8-27b,zero_shot,"[{""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""event_id"": ""1020:1:1"", ""stop_number"": 1, ""lap"": 3, ""duration"": ""20.203"", ""milliseconds"": 20203}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""event_id"": ""1020:1:2"", ""stop_number"": 2, ""lap"": 28, ""duration"": ""22.947"", ""milliseconds"": 22947}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""event_id"": ""1020:1:3"", ""stop_number"": 3, ""lap"": 29, ""duration"": ""1:09.022"", ""milliseconds"": 69022}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""event_id"": ""1020:1:4"", ""stop_number"": 4, ""lap"": 47, ""duration"": ""27.069"", ""milliseconds"": 27069}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""event_id"": ""1020:1:5"", ""stop_number"": 5, ""lap"": 53, ""duration"": ""20.015"", ""milliseconds"": 20015}, {""race_id"": 1020, ""race_name"": ""German Grand Prix"", ""driver_id"": 1, ""driver_name"": ""Lewis Hamilton"", ""event_id"": ""1020:1:6"", ""stop_number"": 6, ""lap"": 56, ""duration"": ""19.610"", ""milliseconds"": 19610}]",Driver pit-stop detail. Ordered PitStop rows; limit 20. Policy status: approved.,"Here are the pit stop details for Lewis Hamilton at the 2019 German Grand Prix, based strictly on the retrieved data:
+
+*   **Stop 1:** Lap 3 – Duration: 20.203
+*   **Stop 2:** Lap 28 – Duration: 22.947
+*   **Stop 3:** Lap 29 – Duration: 1:09.022
+*   **Stop 4:** Lap 47 – Duration: 27.069
+*   **Stop 5:** Lap 53 – Duration: 20.015
+*   **Stop 6:** Lap 56 – Duration: 19.610
+
+**Scope and Exclusions:**
+This report covers driver pit-stop detail. The data is ordered by PitStop rows, limited to 20 entries. The policy status is approved.",,,,,,,,,
+season_driver_count,season_and_history,How many drivers raced in the 2021 season?,openai/gpt-oss-120b,zero_shot,"[{""season_year"": 2021, ""driver_count"": 21}]",Season driver count. Distinct Driver count. Policy status: approved.,"The data’s scope is the **season driver count (distinct driver count)**, with no additional exclusions.  
+
+For the 2021 season, the retrieved record shows a **driver_count of 21**.  
+
+**Answer:** 21 drivers raced in the 2021 season.",,,,,,,,,
+season_driver_count,season_and_history,How many drivers raced in the 2021 season?,openai/gpt-oss-20b,zero_shot,"[{""season_year"": 2021, ""driver_count"": 21}]",Season driver count. Distinct Driver count. Policy status: approved.,"There were **21** distinct drivers who raced in the 2021 season.  
+**Scope:** Season driver count (distinct drivers).  
+**Exclusions:** None.",,,,,,,,,
+season_driver_count,season_and_history,How many drivers raced in the 2021 season?,qwen/qwen3.8-27b,zero_shot,"[{""season_year"": 2021, ""driver_count"": 21}]",Season driver count. Distinct Driver count. Policy status: approved.,"Based on the retrieved data for the 2021 season, **21** drivers raced.
+
+This figure represents the distinct driver count for the season. Please note that the data scope is limited to the season driver count with distinct driver status, and the policy status is approved.",,,,,,,,,
+season_team_count,season_and_history,How many teams competed in the 2021 season?,openai/gpt-oss-120b,zero_shot,"[{""season_year"": 2021, ""team_count"": 10}]",Season constructor count. Distinct Constructor count. Policy status: approved.,"The retrieved data shows that the 2021 season had **10** teams.
+
+**Scope:** Season constructor count (distinct constructor count).  
+**Exclusions:** None beyond the provided scope.",,,,,,,,,
+season_team_count,season_and_history,How many teams competed in the 2021 season?,openai/gpt-oss-20b,zero_shot,"[{""season_year"": 2021, ""team_count"": 10}]",Season constructor count. Distinct Constructor count. Policy status: approved.,"In the 2021 season, 10 teams competed.  
+
+**Scope and exclusions**: Season constructor count. Distinct constructor count. Approved.",,,,,,,,,
+season_team_count,season_and_history,How many teams competed in the 2021 season?,qwen/qwen3.8-27b,zero_shot,"[{""season_year"": 2021, ""team_count"": 10}]",Season constructor count. Distinct Constructor count. Policy status: approved.,"According to the retrieved data, **10** teams competed in the 2021 season. This figure represents the season constructor count, specifically the distinct Constructor count.",,,,,,,,,
+season_points_leader,season_and_history,Who led the points table in 2021?,openai/gpt-oss-120b,zero_shot,"[{""season_year"": 2021, ""driver_id"": 830, ""driver_name"": ""Max Verstappen"", ""total_points"": 388.5}]",Season points leader. Sum points and return up to 100 tied leaders. Policy status: approved.,"**Answer (based on the retrieved data and the defined scope)**  
+- **Driver:** Max Verstappen  
+- **Season:** 2021  
+- **Total points:** 388.5  
+
+**Scope and exclusions:** The query requests the *season points leader*, summing points and returning up to 100 tied leaders. No other drivers are listed in the retrieved rows, so Max Verstappen is the only leader identified.",,,,,,,,,
+season_points_leader,season_and_history,Who led the points table in 2021?,openai/gpt-oss-20b,zero_shot,"[{""season_year"": 2021, ""driver_id"": 830, ""driver_name"": ""Max Verstappen"", ""total_points"": 388.5}]",Season points leader. Sum points and return up to 100 tied leaders. Policy status: approved.,"According to the retrieved data, the driver who led the points table in 2021 was **Max Verstappen** with **388.5** points.  
+
+*Scope: Season points leader. Exclusions: Data scope and exclusions apply.*",,,,,,,,,
+season_points_leader,season_and_history,Who led the points table in 2021?,qwen/qwen3.8-27b,zero_shot,"[{""season_year"": 2021, ""driver_id"": 830, ""driver_name"": ""Max Verstappen"", ""total_points"": 388.5}]",Season points leader. Sum points and return up to 100 tied leaders. Policy status: approved.,"Max Verstappen led the points table in 2021 with 388.5 total points. This information is based on the retrieved data scope concerning the ""Season points leader,"" which includes a policy status of ""approved.""",,,,,,,,,
+season_team_changes,season_and_history,Which drivers switched teams between 2020 and 2021?,openai/gpt-oss-120b,zero_shot,"[{""driver_id"": 832, ""driver_name"": ""Carlos Sainz"", ""start_year"": 2020, ""start_constructor_name"": ""McLaren"", ""end_year"": 2021, ""end_constructor_name"": ""Ferrari""}, {""driver_id"": 817, ""driver_name"": ""Daniel Ricciardo"", ""start_year"": 2020, ""start_constructor_name"": ""Renault"", ""end_year"": 2021, ""end_constructor_name"": ""McLaren""}, {""driver_id"": 839, ""driver_name"": ""Esteban Ocon"", ""start_year"": 2020, ""start_constructor_name"": ""Renault"", ""end_year"": 2021, ""end_constructor_name"": ""Alpine F1 Team""}, {""driver_id"": 840, ""driver_name"": ""Lance Stroll"", ""start_year"": 2020, ""start_constructor_name"": ""Racing Point"", ""end_year"": 2021, ""end_constructor_name"": ""Aston Martin""}, {""driver_id"": 20, ""driver_name"": ""Sebastian Vettel"", ""start_year"": 2020, ""start_constructor_name"": ""Ferrari"", ""end_year"": 2021, ""end_constructor_name"": ""Aston Martin""}, {""driver_id"": 815, ""driver_name"": ""Sergio Pérez"", ""start_year"": 2020, ""start_constructor_name"": ""Racing Point"", ""end_year"": 2021, ""end_constructor_name"": ""Red Bull""}]",M2-style team-change. Most entries per driver-season; lowest ID tie-break. Policy status: approved.,"**Scope and exclusions**  
+- M2‑style team‑change query  
+- Most entries per driver‑season; lowest driver ID used as tie‑break  
+
+**Drivers who changed teams from 2020 to 2021**
+
+- Carlos Sainz — 2020 with **McLaren**, 2021 with **Ferrari**  
+- Daniel Ricciardo — 2020 with **Renault**, 2021 with **McLaren**  
+- Esteban Ocon — 2020 with **Renault**, 2021 with **Alpine F1 Team**  
+- Lance Stroll — 2020 with **Racing Point**, 2021 with **Aston Martin**  
+- Sebastian Vettel — 2020 with **Ferrari**, 2021 with **Aston Martin**  
+- Sergio Pérez — 2020 with **Racing Point**, 2021 with **Red Bull**",,,,,,,,,
+season_team_changes,season_and_history,Which drivers switched teams between 2020 and 2021?,openai/gpt-oss-20b,zero_shot,"[{""driver_id"": 832, ""driver_name"": ""Carlos Sainz"", ""start_year"": 2020, ""start_constructor_name"": ""McLaren"", ""end_year"": 2021, ""end_constructor_name"": ""Ferrari""}, {""driver_id"": 817, ""driver_name"": ""Daniel Ricciardo"", ""start_year"": 2020, ""start_constructor_name"": ""Renault"", ""end_year"": 2021, ""end_constructor_name"": ""McLaren""}, {""driver_id"": 839, ""driver_name"": ""Esteban Ocon"", ""start_year"": 2020, ""start_constructor_name"": ""Renault"", ""end_year"": 2021, ""end_constructor_name"": ""Alpine F1 Team""}, {""driver_id"": 840, ""driver_name"": ""Lance Stroll"", ""start_year"": 2020, ""start_constructor_name"": ""Racing Point"", ""end_year"": 2021, ""end_constructor_name"": ""Aston Martin""}, {""driver_id"": 20, ""driver_name"": ""Sebastian Vettel"", ""start_year"": 2020, ""start_constructor_name"": ""Ferrari"", ""end_year"": 2021, ""end_constructor_name"": ""Aston Martin""}, {""driver_id"": 815, ""driver_name"": ""Sergio Pérez"", ""start_year"": 2020, ""start_constructor_name"": ""Racing Point"", ""end_year"": 2021, ""end_constructor_name"": ""Red Bull""}]",M2-style team-change. Most entries per driver-season; lowest ID tie-break. Policy status: approved.,"Between the 2020 and 2021 seasons the following drivers switched teams:
+
+- Carlos Sainz  
+- Daniel Ricciardo  
+- Esteban Ocon  
+- Lance Stroll  
+- Sebastian Vettel  
+- Sergio Pérez  
+
+*Scope and exclusions*: These results come from the M2‑style team‑change dataset, showing the most entries per driver‑season and using the lowest driver ID as a tiebreaker. No other drivers are listed in the retrieved data.",,,,,,,,,
+season_team_changes,season_and_history,Which drivers switched teams between 2020 and 2021?,qwen/qwen3.8-27b,zero_shot,"[{""driver_id"": 832, ""driver_name"": ""Carlos Sainz"", ""start_year"": 2020, ""start_constructor_name"": ""McLaren"", ""end_year"": 2021, ""end_constructor_name"": ""Ferrari""}, {""driver_id"": 817, ""driver_name"": ""Daniel Ricciardo"", ""start_year"": 2020, ""start_constructor_name"": ""Renault"", ""end_year"": 2021, ""end_constructor_name"": ""McLaren""}, {""driver_id"": 839, ""driver_name"": ""Esteban Ocon"", ""start_year"": 2020, ""start_constructor_name"": ""Renault"", ""end_year"": 2021, ""end_constructor_name"": ""Alpine F1 Team""}, {""driver_id"": 840, ""driver_name"": ""Lance Stroll"", ""start_year"": 2020, ""start_constructor_name"": ""Racing Point"", ""end_year"": 2021, ""end_constructor_name"": ""Aston Martin""}, {""driver_id"": 20, ""driver_name"": ""Sebastian Vettel"", ""start_year"": 2020, ""start_constructor_name"": ""Ferrari"", ""end_year"": 2021, ""end_constructor_name"": ""Aston Martin""}, {""driver_id"": 815, ""driver_name"": ""Sergio Pérez"", ""start_year"": 2020, ""start_constructor_name"": ""Racing Point"", ""end_year"": 2021, ""end_constructor_name"": ""Red Bull""}]",M2-style team-change. Most entries per driver-season; lowest ID tie-break. Policy status: approved.,"Based on the retrieved data, the following drivers switched teams between 2020 and 2021:
+
+*   **Carlos Sainz**: Moved from McLaren (2020) to Ferrari (2021).
+*   **Daniel Ricciardo**: Moved from Renault (2020) to McLaren (2021).
+*   **Esteban Ocon**: Moved from Renault (2020) to Alpine F1 Team (2021).
+*   **Lance Stroll**: Moved from Racing Point (2020) to Aston Martin (2021).
+*   **Sebastian Vettel**: Moved from Ferrari (2020) to Aston Martin (2021).
+*   **Sergio Pérez**: Moved from Racing Point (2020) to Red Bull (2021).
+
+**Scope and Exclusions:**
+This analysis relies on M2-style team-change data. It uses most entries per driver-season with a lowest ID tie-break policy. The status is approved. No outside knowledge or additional facts have been included; the list is strictly limited to the provided retrieved rows.",,,,,,,,,

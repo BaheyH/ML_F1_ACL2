@@ -1,0 +1,255 @@
+{
+  "scope": "Automated collection and review hints; no claimed answer correctness or faithfulness score.",
+  "model_ids": [
+    "openai/gpt-oss-120b",
+    "openai/gpt-oss-20b",
+    "qwen/qwen3.8-27b"
+  ],
+  "eligible_qa_cases": 48,
+  "expected_records": 288,
+  "saved_records": 288,
+  "complete": true,
+  "provider_complete": true,
+  "rating_style": "zero_shot",
+  "rating_question_count": 40,
+  "rating_expected_answers": 120,
+  "rating_successful_answers": 120,
+  "rating_complete": true,
+  "missing_records": 0,
+  "records_by_expected_status": {
+    "success": 270,
+    "empty_result": 12,
+    "out_of_scope": 6
+  },
+  "provider_answers": 270,
+  "api_error_count": 0,
+  "api_errors_by_model": {},
+  "out_of_scope_refusal": {
+    "correct": 6,
+    "total": 6,
+    "measures": "application refusal; no model call"
+  },
+  "empty_result_handling": {
+    "correct": 12,
+    "total": 12,
+    "measures": "application fallback; no model call"
+  },
+  "unsupported_numeric_review_hints": [
+    {
+      "case_id": "race_podium",
+      "model_id": "openai/gpt-oss-20b",
+      "prompt_style": "zero_shot",
+      "candidate_numbers": [
+        "15",
+        "18",
+        "26"
+      ]
+    },
+    {
+      "case_id": "race_podium",
+      "model_id": "openai/gpt-oss-20b",
+      "prompt_style": "few_shot",
+      "candidate_numbers": [
+        "15",
+        "18",
+        "26"
+      ]
+    },
+    {
+      "case_id": "grid_driver_gain",
+      "model_id": "openai/gpt-oss-120b",
+      "prompt_style": "zero_shot",
+      "candidate_numbers": [
+        "0",
+        "8"
+      ]
+    },
+    {
+      "case_id": "grid_driver_gain",
+      "model_id": "openai/gpt-oss-20b",
+      "prompt_style": "zero_shot",
+      "candidate_numbers": [
+        "8"
+      ]
+    },
+    {
+      "case_id": "grid_driver_gain",
+      "model_id": "qwen/qwen3.8-27b",
+      "prompt_style": "zero_shot",
+      "candidate_numbers": [
+        "8"
+      ]
+    },
+    {
+      "case_id": "grid_driver_gain",
+      "model_id": "openai/gpt-oss-120b",
+      "prompt_style": "few_shot",
+      "candidate_numbers": [
+        "0",
+        "8"
+      ]
+    },
+    {
+      "case_id": "grid_driver_gain",
+      "model_id": "openai/gpt-oss-20b",
+      "prompt_style": "few_shot",
+      "candidate_numbers": [
+        "8"
+      ]
+    },
+    {
+      "case_id": "grid_largest_loss",
+      "model_id": "openai/gpt-oss-120b",
+      "prompt_style": "zero_shot",
+      "candidate_numbers": [
+        "8"
+      ]
+    },
+    {
+      "case_id": "grid_largest_loss",
+      "model_id": "openai/gpt-oss-20b",
+      "prompt_style": "zero_shot",
+      "candidate_numbers": [
+        "8"
+      ]
+    },
+    {
+      "case_id": "grid_largest_loss",
+      "model_id": "openai/gpt-oss-120b",
+      "prompt_style": "few_shot",
+      "candidate_numbers": [
+        "8"
+      ]
+    },
+    {
+      "case_id": "grid_largest_loss",
+      "model_id": "openai/gpt-oss-20b",
+      "prompt_style": "few_shot",
+      "candidate_numbers": [
+        "8"
+      ]
+    },
+    {
+      "case_id": "pit_fastest",
+      "model_id": "openai/gpt-oss-120b",
+      "prompt_style": "few_shot",
+      "candidate_numbers": [
+        "062",
+        "19"
+      ]
+    },
+    {
+      "case_id": "pit_fastest",
+      "model_id": "openai/gpt-oss-20b",
+      "prompt_style": "few_shot",
+      "candidate_numbers": [
+        "062",
+        "19"
+      ]
+    },
+    {
+      "case_id": "pit_average_count",
+      "model_id": "openai/gpt-oss-20b",
+      "prompt_style": "few_shot",
+      "candidate_numbers": [
+        "3.9"
+      ]
+    },
+    {
+      "case_id": "season_driver_count",
+      "model_id": "openai/gpt-oss-120b",
+      "prompt_style": "few_shot",
+      "candidate_numbers": [
+        "1"
+      ]
+    },
+    {
+      "case_id": "season_team_count",
+      "model_id": "openai/gpt-oss-20b",
+      "prompt_style": "few_shot",
+      "candidate_numbers": [
+        "1"
+      ]
+    },
+    {
+      "case_id": "grid_shared_drive",
+      "model_id": "openai/gpt-oss-120b",
+      "prompt_style": "zero_shot",
+      "candidate_numbers": [
+        "0"
+      ]
+    },
+    {
+      "case_id": "grid_shared_drive",
+      "model_id": "openai/gpt-oss-120b",
+      "prompt_style": "few_shot",
+      "candidate_numbers": [
+        "0"
+      ]
+    },
+    {
+      "case_id": "points_shared_drive",
+      "model_id": "openai/gpt-oss-20b",
+      "prompt_style": "zero_shot",
+      "candidate_numbers": [
+        "1"
+      ]
+    }
+  ],
+  "latency_and_tokens": [
+    {
+      "model_id": "openai/gpt-oss-120b",
+      "prompt_style": "few_shot",
+      "total_cases": 48,
+      "successful_calls": 45,
+      "mean_latency_seconds": 1.1072323688875056,
+      "mean_input_tokens": 521.8,
+      "mean_output_tokens": 260.8888888888889
+    },
+    {
+      "model_id": "openai/gpt-oss-120b",
+      "prompt_style": "zero_shot",
+      "total_cases": 48,
+      "successful_calls": 45,
+      "mean_latency_seconds": 1.0178609155584126,
+      "mean_input_tokens": 425.8,
+      "mean_output_tokens": 240.88888888888889
+    },
+    {
+      "model_id": "openai/gpt-oss-20b",
+      "prompt_style": "few_shot",
+      "total_cases": 48,
+      "successful_calls": 45,
+      "mean_latency_seconds": 0.8095210555526945,
+      "mean_input_tokens": 521.8,
+      "mean_output_tokens": 277.6666666666667
+    },
+    {
+      "model_id": "openai/gpt-oss-20b",
+      "prompt_style": "zero_shot",
+      "total_cases": 48,
+      "successful_calls": 45,
+      "mean_latency_seconds": 0.8388139733372049,
+      "mean_input_tokens": 425.8,
+      "mean_output_tokens": 261.97777777777776
+    },
+    {
+      "model_id": "qwen/qwen3.8-27b",
+      "prompt_style": "few_shot",
+      "total_cases": 48,
+      "successful_calls": 45,
+      "mean_latency_seconds": 0.7059438755502925,
+      "mean_input_tokens": 502.4888888888889,
+      "mean_output_tokens": 94.44444444444444
+    },
+    {
+      "model_id": "qwen/qwen3.8-27b",
+      "prompt_style": "zero_shot",
+      "total_cases": 48,
+      "successful_calls": 45,
+      "mean_latency_seconds": 0.8870028711105179,
+      "mean_input_tokens": 400.4888888888889,
+      "mean_output_tokens": 116.28888888888889
+    }
+  ]
+}
