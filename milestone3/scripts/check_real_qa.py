@@ -11,8 +11,9 @@ import sys
 from typing import Any
 
 from milestone3.member1.pipeline import Member1Pipeline
+from milestone3.src.groq_client import GroqClient
 from milestone3.src.grounded_answer import AnswerClient, GroundingContext, answer_with_model
-from milestone3.src.llm_models import DEFAULT_MODEL_IDS
+from milestone3.src.llm_models import DEFAULT_PROVIDER, MODEL_IDS_BY_PROVIDER, model_ids_for
 from milestone3.src.neo4j_client import Neo4jClientError, Neo4jReadOnlyClient
 from milestone3.src.openrouter_client import OpenRouterClient
 from milestone3.src.retrieval_engine import RetrievalEngine
@@ -65,7 +66,8 @@ def run_question(
 def main() -> int:
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--question", default=DEFAULT_QUESTION)
-    cli.add_argument("--model", default=DEFAULT_MODEL_IDS[0])
+    cli.add_argument("--provider", choices=tuple(MODEL_IDS_BY_PROVIDER), default=DEFAULT_PROVIDER)
+    cli.add_argument("--model")
     cli.add_argument("--style", choices=("zero_shot", "few_shot"), default="zero_shot")
     args = cli.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
@@ -73,10 +75,14 @@ def main() -> int:
 
     try:
         parser = Member1Pipeline(mode="rule")
-        answer_client = OpenRouterClient.from_env(timeout_seconds=60)
+        model_id = args.model or model_ids_for(args.provider)[0]
+        if model_id not in model_ids_for(args.provider):
+            cli.error("--model must be one of the fixed model IDs for --provider")
+        answer_client = (GroqClient.from_env(timeout_seconds=60) if args.provider == "groq"
+                         else OpenRouterClient.from_env(timeout_seconds=60))
         with Neo4jReadOnlyClient() as graph:
             result = run_question(
-                args.question, args.model, args.style,
+                args.question, model_id, args.style,
                 parser=parser, graph=graph, answer_client=answer_client,
             )
     except (Neo4jClientError, RuntimeError) as error:

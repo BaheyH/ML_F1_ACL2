@@ -1,8 +1,8 @@
 # Milestone 3 shared agent handoff
 
-Last verified: **2026-12-06 (Africa/Cairo)**. Branch: **`MS3`**.
-Overall state: **not submission-complete**; the integrated app and real-data
-evaluations are still pending.
+Last verified: **2026-12-07 (Africa/Cairo)**. Branch: **`MS3`**.
+Overall state: **not submission-complete**; the integrated app, human ratings,
+and final error/improvement analysis are still pending.
 
 This is the working snapshot for all four members and their agents. Read the
 repository [implementation contract](../AGENTS.md) and, if available, the
@@ -28,8 +28,8 @@ and observed; it does not replace either source of requirements.
 | --- | --- | --- | --- |
 | Intent and entities | Member 1 | The `member1/` package implements 12 labels, rule/embedding/hybrid classifiers, graph-scoped entity resolution from M1 raw CSVs, follow-ups, tests, and recorded evaluations. Its 21 tests and the 50-case Member 1-to-Member 2 offline route check pass. The older `src/intent_rules.py`, `src/intent_neural.py`, and `src/entities.py` remain scaffolds. | Review classifier errors and alias/follow-up limits; integrate the package into the app and add a full pipeline test. The real embedding model's recorded results were not rerun in this workspace. |
 | Graph retrieval and prediction | Member 2 | All 37 templates use team-approved counting policies and execute by default. The post-approval live run passed 47/47 cases against CSV gold; 50/50 rule-mode routes and 74 M3 tests pass. The saved LightGBM model, pre-race feature builder, SHAP and optional date-bounded graph context are available. | Connect the callable contracts to Members 3 and 4. See the [Member 2 guide](docs/member2_integration.md). |
-| LLM layer | Member 3 | Grounded prompt, OpenRouter adapter, fixed three-model list, and resumable real-data runners exist. The 50 QA routes and 47 live graph rows passed. A partial three-model, zero/few-shot run saved 49 genuine answers and 74 API fallbacks before the free-tier daily limit was confirmed. Five M1 prediction/SHAP cases passed local checks (4/5 known outcome matches); a partial 25-answer zero-shot two-rater sheet and automated usage summary are saved. | Resume failed and missing model calls after quota reset, run prediction explanation LLM comparisons, obtain two independent human ratings, score quality, and rerun a measured improvement. See the [partial report](evaluation/results/llm_partial_report.md). |
-| State and integration | Member 4 | Implemented `src/session_state.py`, `src/tracing.py`, `src/graph_visualization.py`, `src/app_controller.py`, the two-view Streamlit UI in `app.py`, and mocked tests in `tests/test_session_state.py` and `tests/test_integration.py` (including headless Streamlit `AppTest`). | Connect live local `.env` credentials (`NEO4J_*`, `OPENROUTER_API_KEY`) for visual demo verification; finish remaining Member 3 evals, 2-rater human scoring, `docs/report.md`, and final `Milestone3` branch. |
+| LLM layer | Member 3 | The separate Groq comparison is complete: 50/50 QA routes, 47/47 live graph checks, 288/288 graph answer records (270 provider answers, 18 app-handled cases, zero API errors), and 30/30 prediction explanation answers over five local M1 cases. The 120-answer zero-shot sheet is ready with blank human ratings. The OpenRouter pilot stays separate. An end-to-end real Neo4j-to-Groq terminal check succeeded. See the [Groq baseline report](evaluation/results/groq_llm_baseline_report.md). | Obtain two independent ratings, score correctness/faithfulness and explanation fidelity, run one measured before/after improvement, and add conclusions to the report. See [the LLM contract](docs/llm_contract.md). |
+| State and integration | Member 4 | Implemented `src/session_state.py`, `src/tracing.py`, `src/graph_visualization.py`, `src/app_controller.py`, the two-view 16-Bit Pixel GP Streamlit UI in `app.py` (supporting both Groq and OpenRouter providers), and unit/integration/AppTest coverage in `tests/test_session_state.py` and `tests/test_integration.py`. | Finish Member 3 2-rater human scoring, measured improvement, `docs/report.md`, and final `Milestone3` branch. |
 
 The PDF assigns the final report across the team. Every member must be able to
 explain the full question-to-answer pipeline. **Milestone 2** refers to the
@@ -48,18 +48,23 @@ and prediction. Do not conflate them.
   the 15-feature order and **0.29** threshold. The M3 prediction and
   feature builder load local artifacts and versioned raw history.
 - The current Part 3 runtime files are [`src/grounded_answer.py`](src/grounded_answer.py),
+  [`src/groq_client.py`](src/groq_client.py),
   [`src/openrouter_client.py`](src/openrouter_client.py),
   [`src/llm_models.py`](src/llm_models.py), and [`src/settings.py`](src/settings.py).
-  `settings.py` reads the OpenRouter key from process environment or the
-  ignored root `.env`. Do not commit or print the key.
-- Fixed comparison model IDs: `liquid/lfm-3-1.7b:free`,
+  `settings.py` reads separate Groq and OpenRouter keys from process
+  environment or the ignored root `.env`. Do not commit or print either key.
+- The current default comparison IDs are `openai/gpt-oss-120b`,
+  `openai/gpt-oss-20b`, and `qwen/qwen3.8-27b` on Groq. The earlier
+  OpenRouter comparison used `liquid/lfm-3-1.7b:free`,
   `baidu/ernie-5.5-flash-preview:free`, and
   `nvidia/nemotron-3-ultra-550b-a55b:free`. Free availability and rate limits
   can change. The `openrouter/free` router was used only for a connection check,
   because it does not fix the model identity.
 - [`evaluation/evaluate_llms.py`](evaluation/evaluate_llms.py) collects answer,
   latency, prompt, and token records for at least three models under zero-shot
-  and few-shot styles. It **does not yet score** quality metrics. See
+  and few-shot styles. [`evaluation/score_llm_eval.py`](evaluation/score_llm_eval.py)
+  summarizes availability and usage and prepares the human rating sheet; full
+  answer-quality scores are pending human review. See
   [`docs/llm_contract.md`](docs/llm_contract.md) for the LLM interface.
 - Member 1's current API is
   `from milestone3.member1.pipeline import Member1Pipeline`, then
@@ -136,15 +141,20 @@ prediction view is part of Member 4 integration.
   observations are not real-data evaluation scores or a model ranking.
 - Member 2 saved the [retrieval QA](evaluation/results/member2_retrieval.json)
   and [prediction checks](evaluation/results/member2_predictions.json).
-- The partial automated LLM summary and a 25-answer zero-shot human rating sheet exist;
-  neither contains finished correctness, faithfulness, or fluency scores. The
-  integrated UI check is still pending.
+- The complete Groq [automated summary](evaluation/results/groq_llm_auto_summary.json),
+  [baseline report](evaluation/results/groq_llm_baseline_report.md), and
+  [120-answer zero-shot rating sheet](evaluation/results/groq_llm_human_ratings.csv)
+  exist. The prediction comparison has 30/30 successful records; every answer
+  contains the exact saved probability, threshold, and predicted label by an
+  automated text check. These checks do not establish full explanation fidelity.
+  Correctness, faithfulness, and fluency ratings are pending. The integrated
+  UI check is also pending.
 
 ## Working-tree and setup notes
 
-- Part 3 work is committed in `7b4cf02`; Member 1's work is in `90376b1` and
+- Earlier Part 3 work is committed in `7b4cf02`; Member 1's work is in `90376b1` and
   `a966a7d`; the Member 1 import fix is in `a8b86ef`; Member 2's implementation
-  is in `134a64b`. The current policy-approval edits are local and uncommitted.
+  is in `134a64b`. The Groq provider and evaluation edits are local and uncommitted.
   The shared `milestone3/README.md` explains the approved query support,
   current app shell, and component checks. Inspect `git status` before editing
   or committing.
@@ -161,6 +171,9 @@ prediction view is part of Member 4 integration.
 
 ## Change log
 
+- **2026-12-07 - Member 4 + `origin/MS3` Groq integration.**
+  Merged Member 3's Groq baseline (`origin/MS3`) with Member 4's integrated 16-Bit Pixel GP app and added a sidebar **LLM Provider** toggle (`Groq` / `OpenRouter`) in `app.py` and `src/app_controller.py` supporting both `GROQ_API_KEY` (`GroqClient`, `GROQ_MODEL_IDS`) and `OPENROUTER_API_KEY` (`OpenRouterClient`, `UI_MODEL_IDS`).
+
 - **2026-12-07 - Member 4 Pixel GP UX telemetry and interactive grid polish.**
   Added 6 Pixel GP UX enhancements across `src/app_controller.py`, `src/graph_visualization.py`, `app.py`, and `tests/test_integration.py`:
   1. `render_sector_race_bar_html`: Purple-Sector Model Race Bar below each 2-model comparison (crowning only grounded faster models; error/fallback models never receive `PURPLE SECTOR`).
@@ -169,10 +182,44 @@ prediction view is part of Member 4 integration.
   4. `render_starting_grid_html`: Staggered `P1-P20` F1 Starting Grid Preview in `Historical Race Lookup` and live reactive `Manual What-If Simulator` (`FRONT ROW`, `PIT LANE START`, `BACK OF GRID`, `GRID PENALTY` / `PROMOTED`).
   5. `compute_session_telemetry`: Live sidebar Session Scoreboard (`Laps / Follow-ups`, `Grounded / Fallback`, `Total Tokens`, per-model average grounded latency).
   6. `export_session_markdown`: 1-Click `Export Session Report (.md)` sidebar download button sanitizing `out_of_scope` turns with zero Cypher/trace leakage.
-  7. `UI_MODEL_IDS`: Replaced the retired (`baidu/ernie-5.5-flash-preview:free`, HTTP 404) and stalled (`nvidia/nemotron-3-ultra-550b-a55b:free`, 90s timeout) models in Member 4's UI selector (`src/app_controller.py` / `app.py`) with live-verified active OpenRouter `:free` models (`liquid/lfm-3-1.7b:free`, `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`, `nvidia/nemotron-3.5-super-vl:free`, `nvidia/nemotron-3.5-lightning:free`), keeping Member 3's `llm_models.py` unchanged.
+  7. `UI_MODEL_IDS`: Replaced the retired (`baidu/ernie-5.5-flash-preview:free`, HTTP 404) and stalled (`nvidia/nemotron-3-ultra-550b-a55b:free`, 90s timeout) models in Member 4's OpenRouter UI selector (`src/app_controller.py` / `app.py`) with live-verified active OpenRouter `:free` models (`liquid/lfm-3-1.7b:free`, `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`, `nvidia/nemotron-3.5-super-vl:free`, `nvidia/nemotron-3.5-lightning:free`), keeping Member 3's `llm_models.py` unchanged.
+
+- **2026-12-07 - Groq comparison completed.** The final live graph run passed
+  50/50 routes and 47/47 correct-template/CSV checks, then saved 288/288
+  comparable records with no API errors. The scorer generated the separate
+  Groq summary and 120-answer rating sheet; its human fields remain blank.
+  The five local M1/SHAP cases produced 30/30 successful explanation answers,
+  and an automated check found exact probability, threshold, and predicted
+  label in each. The terminal Member 1-to-Member 2-to-Groq check returned
+  Lewis Hamilton's real 2021 podium count of 17. Added the
+  [baseline report](evaluation/results/groq_llm_baseline_report.md) and updated
+  evaluation docs. A temporary sandbox network error and provider HTTP 429
+  were resolved by running authorized network checks outside the restricted
+  sandbox, resuming saved records, and slowing prediction calls; rejected
+  requests were never saved as model answers. The runner now stops on any
+  provider connection failure. Verification: 90 M3 unit tests pass;
+  `git diff --check` exits successfully; the ignored `.env` is not tracked,
+  and a scan of changed/untracked text found no copied credential. Next:
+  two independent human raters, measured improvement, and Member 4 app work.
+
+- **2026-12-07 - Groq provider preparation and live pilot.** Added
+  `src/groq_client.py` and separate Groq key loading. `src/llm_models.py` now
+  records three fixed Groq IDs alongside the unchanged OpenRouter lineup.
+  Both real-row runners, the scorer, rating summarizer, and terminal smoke
+  script accept `--provider groq`, now default to it after the live pilot, and
+  use separate output files; existing OpenRouter results stay intact. Updated
+  `.env.example`, evaluation docs, and mocked tests. A first Groq pilot got
+  Cloudflare 1010 from urllib's default client signature; an explicit normal
+  client identifier resolved it. All six model/style answers to the same real
+  Neo4j row then succeeded, while QA still passed 50/50 routes and 47/47 live
+  graph results. The full Groq comparison was started with resumption and
+  measured pacing. The Groq key is only in ignored local `.env`. Verification
+  before the full run: 87 M3 tests passed; focused provider-scoring tests also
+  pass. Then Member 3 completed the Groq run and its prediction explanation
+  comparison, then reviews quality.
 
 - **2026-12-07 - Member 4 answer formatting, retry wrapper, and OpenRouter free-tier finding.**
-  Added `RetryingAnswerClient` (single retry on transient HTTP `429`/`502`/`503`/`504` only, leaving permanent errors to surface exact `API connection error` + factual fallback) and XSS-safe `format_answer_html` in `src/app_controller.py` / `app.py` so `**bold**` and `` `code` `` render cleanly instead of raw asterisks. A live OpenRouter diagnostic across `DEFAULT_MODEL_IDS` confirmed `liquid/lfm-3-1.7b:free` and `nvidia/nemotron-3-ultra-550b-a55b:free` return HTTP `200`, whereas `baidu/ernie-5.5-flash-preview:free` now returns HTTP `404` because OpenRouter retired its free tier. Updated `app.py`'s default sidebar Model B to `nvidia/nemotron-3-ultra-550b-a55b:free` (with a clear sidebar note if `baidu` is selected), keeping Member 3's `llm_models.py` unchanged; Member 3 will need a replacement free third model if resuming batch evals. Verification: `py_compile`, 21 Member 1 tests, and all Milestone 3 tests pass.
+  Added `RetryingAnswerClient` (progressively retrying transient HTTP `429`/`502`/`503`/`504` only, leaving permanent errors to surface exact `API connection error` + factual fallback) and XSS-safe `format_answer_html` in `src/app_controller.py` / `app.py` so `**bold**` and `` `code` `` render cleanly instead of raw asterisks. A live OpenRouter diagnostic across `OPENROUTER_MODEL_IDS` confirmed `liquid/lfm-3-1.7b:free` returned HTTP `200`, whereas `baidu/ernie-5.5-flash-preview:free` returned HTTP `404` because OpenRouter retired its free tier.
 
 - **2026-12-07 - Member 4 16-Bit Pixel GP theme and Streamlit 1.68 polish.**
   Expanded script-level `.streamlit/config.toml` with `[client] toolbarMode = "viewer"` (hiding the Deploy button and developer menu items) and full pixel typography (`Silkscreen` headings, `Pixelify Sans` body, `JetBrains Mono` telemetry/code, zero corner radii, locked dark arcade palette), and restyled `src/graph_visualization.py` and `app.py` in full 16-Bit Pixel GP theme (pixel asphalt viewport grid, chunky tactile arcade buttons, scoreboard metrics, F1 red/white kerb dividers, HTML-grid pixel sprites for the car/lights/helmet/starters/flags/podium, an animated 5-light start-gantry & racing-car `_pixel_loader` for all slow operations, CRT/kerb interactive SVG canvas, 4-spine SHAP scoreboard chart, and 20-block segmented probability gauge pinned at `0.29`). Removed duplicate model IDs in comparison headers, changed the idle no-key pill to `NO LLM KEY · FALLBACK MODE` (keeping exact `API connection error` on failed calls), migrated `st.components.v1.html` and raw `st.markdown` HTML calls to native `st.iframe` and `st.html`, and added `alt=` descriptions on images, iframes, and dataframes.

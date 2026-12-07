@@ -22,6 +22,7 @@ from milestone3.src.app_controller import (
     UI_MODEL_IDS,
     HistoricalRaceCatalog,
     RetryingAnswerClient,
+    UI_MODELS_BY_PROVIDER,
     UnavailableAnswerClient,
     apply_clarification_choice,
     compute_session_telemetry,
@@ -45,7 +46,7 @@ from milestone3.src.graph_visualization import (
     render_starting_grid_html,
     render_subgraph_matplotlib,
 )
-from milestone3.src.llm_models import DEFAULT_MODEL_IDS
+from milestone3.src.groq_client import GroqClient
 from milestone3.src.neo4j_client import Neo4jClientError, Neo4jConfig, Neo4jReadOnlyClient
 from milestone3.src.openrouter_client import OpenRouterClient
 from milestone3.src.prediction import PredictionError, PredictionInputError, PodiumPredictionService
@@ -56,7 +57,7 @@ from milestone3.src.session_state import (
     ConversationSession,
     EntityLabelIndex,
 )
-from milestone3.src.settings import get_llm_api_key
+from milestone3.src.settings import get_groq_api_key, get_llm_api_key
 from milestone3.src.tracing import TurnLogger, default_log_path
 
 VIEW_CHAT = "Chat & Graph-RAG"
@@ -786,7 +787,25 @@ def _load_prediction_components() -> tuple[PodiumPredictionService, PodiumPredic
     return service, explainer
 
 
-def _get_answer_client() -> tuple[Any, bool]:
+def _default_llm_provider() -> str:
+    try:
+        get_groq_api_key()
+        return "groq"
+    except RuntimeError:
+        return "openrouter"
+
+
+def _get_answer_client(provider: str = "openrouter") -> tuple[Any, bool]:
+    if provider == "groq":
+        try:
+            get_groq_api_key()
+        except RuntimeError:
+            return UnavailableAnswerClient(), False
+        try:
+            return RetryingAnswerClient(GroqClient.from_env(timeout_seconds=60.0)), True
+        except Exception:
+            return UnavailableAnswerClient(), False
+
     try:
         get_llm_api_key()
     except RuntimeError:
@@ -837,6 +856,7 @@ def _run_chat_question(
     classifier_mode: str,
     model_pair: tuple[str, str],
     prompt_style: str,
+    provider: str = "openrouter",
 ) -> None:
     parser, warn_msg = _get_parser(classifier_mode)
     if warn_msg:
@@ -844,7 +864,7 @@ def _run_chat_question(
     else:
         st.session_state.pop("classifier_warning", None)
 
-    answer_client, _ = _get_answer_client()
+    answer_client, _ = _get_answer_client(provider)
     label_index = _load_label_index()
     logger = _get_logger(session)
 
@@ -874,8 +894,9 @@ def _run_clarification_choice(
     classifier_mode: str,
     model_pair: tuple[str, str],
     prompt_style: str,
+    provider: str = "openrouter",
 ) -> None:
-    answer_client, _ = _get_answer_client()
+    answer_client, _ = _get_answer_client(provider)
     label_index = _load_label_index()
     logger = _get_logger(session)
     with _pixel_loader(
@@ -899,7 +920,7 @@ def _run_clarification_choice(
 def _render_sidebar(
     session: ConversationSession,
     logger: TurnLogger,
-) -> tuple[tuple[str, str], str, str]:
+) -> tuple[tuple[str, str], str, str, str]:
     with st.sidebar:
         st.html(
             f'<div class="px-sidebar-head">'
@@ -909,20 +930,30 @@ def _render_sidebar(
             f'</div>'
         )
 
+    default_provider = _default_llm_provider()
+    provider = st.sidebar.radio(
+        "LLM Provider",
+        options=["groq", "openrouter"],
+        index=0 if default_provider == "groq" else 1,
+        horizontal=True,
+        format_func=lambda p: "Groq" if p == "groq" else "OpenRouter",
+        key="cfg_llm_provider",
+    )
+    provider_models = list(UI_MODELS_BY_PROVIDER[provider])
     model_a = st.sidebar.selectbox(
         "Model A (Primary)",
-        options=list(UI_MODEL_IDS),
+        options=provider_models,
         index=0,
         format_func=format_model_label,
-        key="cfg_model_a",
+        key=f"cfg_model_a_{provider}",
     )
-    model_b_choices = [m for m in UI_MODEL_IDS if m != model_a]
+    model_b_choices = [m for m in provider_models if m != model_a]
     model_b = st.sidebar.selectbox(
         "Model B (Comparison)",
         options=model_b_choices,
         index=0,
         format_func=format_model_label,
-        key="cfg_model_b",
+        key=f"cfg_model_b_{provider}",
     )
     prompt_style = st.sidebar.radio(
         "Prompt Style",
@@ -1029,7 +1060,7 @@ def _render_sidebar(
         width="stretch",
     )
 
-    return (model_a, model_b), prompt_style, classifier_mode
+    return (model_a, model_b), prompt_style, classifier_mode, provider
 
 
 def _render_entity_cache_bar(session: ConversationSession, label_index: EntityLabelIndex) -> None:
@@ -1225,6 +1256,7 @@ def _render_chat_view(
     model_pair: tuple[str, str],
     prompt_style: str,
     classifier_mode: str,
+    provider: str = "openrouter",
 ) -> None:
     label_index = _load_label_index()
     if st.session_state.get("classifier_warning"):
@@ -1256,6 +1288,7 @@ def _render_chat_view(
                         classifier_mode=classifier_mode,
                         model_pair=model_pair,
                         prompt_style=prompt_style,
+                        provider=provider,
                     )
                     st.rerun()
 
@@ -1313,6 +1346,7 @@ def _render_chat_view(
                                     classifier_mode=classifier_mode,
                                     model_pair=model_pair,
                                     prompt_style=prompt_style,
+                                    provider=provider,
                                 )
                                 st.rerun()
                 if st.button("Cancel clarification", key=f"cancel_clarify_{turn['turn_id']}"):
@@ -1375,6 +1409,7 @@ def _render_chat_view(
                             classifier_mode=classifier_mode,
                             model_pair=model_pair,
                             prompt_style=prompt_style,
+                            provider=provider,
                         )
                         st.rerun()
 
@@ -1388,6 +1423,7 @@ def _render_chat_view(
             classifier_mode=classifier_mode,
             model_pair=model_pair,
             prompt_style=prompt_style,
+            provider=provider,
         )
         st.rerun()
 
@@ -1400,6 +1436,7 @@ def _render_prediction_results(
     prompt_style: str,
     session: ConversationSession,
     logger: TurnLogger,
+    provider: str = "openrouter",
 ) -> None:
     st.html(
         render_probability_gauge_html(
@@ -1496,7 +1533,7 @@ def _render_prediction_results(
         run_cmp = st.button("Compare 2-Model Explanation", key="btn_pred_llm_cmp", width="stretch")
 
     if run_cmp:
-        answer_client, _ = _get_answer_client()
+        answer_client, _ = _get_answer_client(provider)
         turn_id = session.next_turn_id()
         with _pixel_loader(
             "TEAM RADIO · GENERATING 2-MODEL EXPLANATION",
@@ -1558,6 +1595,7 @@ def _render_prediction_view(
     logger: TurnLogger,
     model_pair: tuple[str, str],
     prompt_style: str,
+    provider: str = "openrouter",
 ) -> str:
     try:
         service, explainer = _load_prediction_components()
@@ -1664,7 +1702,7 @@ def _render_prediction_view(
                     st.session_state["pred_result"] = res
                     turn_id = session.next_turn_id()
                     if auto_llm:
-                        answer_client, _ = _get_answer_client()
+                        answer_client, _ = _get_answer_client(provider)
                         st.session_state["pred_llm_comparison"] = explain_prediction_with_models(
                             res,
                             model_pair=model_pair,
@@ -1709,6 +1747,7 @@ def _render_prediction_view(
                 prompt_style=prompt_style,
                 session=session,
                 logger=logger,
+                provider=provider,
             )
         return ""
 
@@ -1832,7 +1871,7 @@ def _render_prediction_view(
                     st.session_state["pred_result"] = res
                     turn_id = session.next_turn_id()
                     if auto_manual_llm:
-                        answer_client, _ = _get_answer_client()
+                        answer_client, _ = _get_answer_client(provider)
                         st.session_state["pred_llm_comparison"] = explain_prediction_with_models(
                             res,
                             model_pair=model_pair,
@@ -1863,6 +1902,7 @@ def _render_prediction_view(
             prompt_style=prompt_style,
             session=session,
             logger=logger,
+            provider=provider,
         )
     elif validated_values is None and not field_errors:
         pass
@@ -1884,14 +1924,15 @@ def main() -> None:
 
     session = _init_session()
     logger = _get_logger(session)
-    model_pair, prompt_style, classifier_mode = _render_sidebar(session, logger)
+    model_pair, prompt_style, classifier_mode, provider = _render_sidebar(session, logger)
 
-    _, llm_ready = _get_answer_client()
+    _, llm_ready = _get_answer_client(provider)
     neo4j_ready = _is_neo4j_configured()
+    provider_label = "GROQ" if provider == "groq" else "OPENROUTER"
     llm_pill = (
-        '<span class="px-pill px-pill-ok">LLM API READY</span>'
+        f'<span class="px-pill px-pill-ok">{provider_label} API READY</span>'
         if llm_ready
-        else '<span class="px-pill px-pill-warn">NO LLM KEY · FALLBACK MODE</span>'
+        else f'<span class="px-pill px-pill-warn">NO {provider_label} KEY · FALLBACK MODE</span>'
     )
     neo4j_pill = (
         '<span class="px-pill px-pill-ok">NEO4J CONFIGURED</span>'
@@ -1934,9 +1975,9 @@ def main() -> None:
 
     manual_css = ""
     if view == VIEW_CHAT:
-        _render_chat_view(session, model_pair, prompt_style, classifier_mode)
+        _render_chat_view(session, model_pair, prompt_style, classifier_mode, provider=provider)
     else:
-        manual_css = _render_prediction_view(session, logger, model_pair, prompt_style)
+        manual_css = _render_prediction_view(session, logger, model_pair, prompt_style, provider=provider)
 
     _inject_pixel_css(manual_css)
 

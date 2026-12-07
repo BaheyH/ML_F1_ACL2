@@ -10,21 +10,29 @@ The five local prediction explanation cases are in
 ## Where the rating sheet is
 
 - [`results/llm_human_ratings_partial.csv`](results/llm_human_ratings_partial.csv)
-  currently has **25 genuine zero-shot model answers**. It is for preview or
-  early review; its human rating cells are blank. Do not rate API fallback text.
-- The final `results/llm_human_ratings.csv` will be generated once all 40
-  selected questions have an answer from each of the three fixed models in
-  one consistent prompt style. It will have **120 answer rows**. The PDF also
+  has **25 genuine zero-shot OpenRouter answers** from the earlier pilot. It is
+  for preview; its human rating cells are blank. Do not rate API fallback text.
+- The completed Groq comparison generated
+  [`results/groq_llm_human_ratings.csv`](results/groq_llm_human_ratings.csv)
+  with **120 zero-shot answer rows from 40 distinct questions**. Its ratings
+  are blank. See the [Groq baseline report](results/groq_llm_baseline_report.md).
+  The PDF also
   requires a separate zero-shot/few-shot comparison on the same rows and
   models, but does not explicitly require both styles to be human-rated for
   all 40 questions.
 
-Generate the final zero-shot sheet from the repository root after the saved
-model run has supplied all selected answers:
+To regenerate the final zero-shot sheet from the repository root after the
+saved model run, first move or back up the existing sheet. The scorer refuses
+to overwrite human ratings:
 
 ```powershell
 python -m milestone3.evaluation.score_llm_eval
 ```
+
+Groq is the default provider. To score the earlier OpenRouter lineup instead,
+pass `--provider openrouter`. Keep those answers in their original files; the
+two providers use different fixed model lineups. The same rating columns and
+rubric apply.
 
 ## How to rate each answer
 
@@ -60,8 +68,11 @@ From the repository root, after the two raters finish the **final** sheet:
 python -m milestone3.evaluation.summarize_human_ratings --update-report
 ```
 
+Groq is the default for this report command too. Use `--provider openrouter`
+only for the older OpenRouter lineup.
+
 The script checks all 120 expected rows and rating values, writes
-`results/llm_human_summary.json`, and inserts a model-by-model table into
+`results/groq_llm_human_summary.json`, and inserts a model-by-model table into
 [`docs/report.md`](../docs/report.md). It refuses to write final scores if a
 row or rating is missing. It reports correctness and faithfulness counts,
 mean fluency from both raters, causal-language flags, and rater agreement on

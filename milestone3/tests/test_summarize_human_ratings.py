@@ -11,11 +11,11 @@ from milestone3.evaluation.score_llm_eval import selected_rating_case_ids
 from milestone3.evaluation.summarize_human_ratings import (
     insert_report_section, report_section, summarize_ratings,
 )
-from milestone3.src.llm_models import DEFAULT_MODEL_IDS
+from milestone3.src.llm_models import DEFAULT_MODEL_IDS, OPENROUTER_MODEL_IDS
 
 
 class HumanRatingSummaryTests(TestCase):
-    def _rows(self):
+    def _rows(self, model_ids=DEFAULT_MODEL_IDS):
         return [{
             "case_id": case_id, "model_id": model, "prompt_style": "zero_shot",
             "api_error": "", "answer": "Model answer from a row.",
@@ -23,7 +23,7 @@ class HumanRatingSummaryTests(TestCase):
             "causal_rater_1_yes_no": "no", "causal_rater_2_yes_no": "no",
             "fluency_rater_1_1_to_5": "4", "fluency_rater_2_1_to_5": "5",
         } for case_id in selected_rating_case_ids(load_cases())
-          for model in DEFAULT_MODEL_IDS]
+          for model in model_ids]
 
     def test_complete_sheet_aggregates_and_report_update_is_idempotent(self):
         summary = summarize_ratings(self._rows())
@@ -52,4 +52,13 @@ class HumanRatingSummaryTests(TestCase):
         rows[0]["fluency_rater_2_1_to_5"] = "6"
         with self.assertRaises(ValueError):
             summarize_ratings(rows)
+
+    def test_openrouter_sheet_uses_its_own_three_model_ids(self):
+        summary = summarize_ratings(self._rows(OPENROUTER_MODEL_IDS),
+                                    model_ids=OPENROUTER_MODEL_IDS)
+        self.assertTrue(summary["complete"])
+        self.assertEqual([item["model_id"] for item in summary["models"]],
+                         list(OPENROUTER_MODEL_IDS))
+        with self.assertRaises(ValueError):
+            summarize_ratings(self._rows(OPENROUTER_MODEL_IDS))
 

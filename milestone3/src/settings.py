@@ -26,3 +26,19 @@ def get_llm_api_key() -> str:
             if value:
                 return value
     raise RuntimeError("OpenRouter API key is not configured")
+
+
+def get_groq_api_key() -> str:
+    """Read Groq's separate credential without falling back to OpenRouter's key."""
+    value = os.environ.get("GROQ_API_KEY", "").strip()
+    if value:
+        return value
+    env_path = PROJECT_ROOT / ".env"
+    if env_path.is_file():
+        for line in env_path.read_text(encoding="utf-8-sig").splitlines():
+            key, separator, raw_value = line.partition("=")
+            if separator and key.strip() == "GROQ_API_KEY":
+                value = raw_value.strip().strip('"').strip("'")
+                if value:
+                    return value
+    raise RuntimeError("Groq API key is not configured")

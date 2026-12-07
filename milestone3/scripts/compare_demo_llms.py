@@ -8,7 +8,7 @@ from pathlib import Path
 
 from milestone3.evaluation.evaluate_llms import EvaluationCase, collect_answer_records
 from milestone3.src.grounded_answer import GroundingContext
-from milestone3.src.llm_models import DEFAULT_MODEL_IDS
+from milestone3.src.llm_models import OPENROUTER_MODEL_IDS
 from milestone3.src.openrouter_client import OpenRouterClient
 
 
@@ -32,7 +32,7 @@ def main() -> None:
     )
     records = collect_answer_records(
         [EvaluationCase("demo-season-podium-leader", context)],
-        DEFAULT_MODEL_IDS,
+        OPENROUTER_MODEL_IDS,
         OpenRouterClient.from_env(timeout_seconds=60),
         styles=("zero_shot",),
     )

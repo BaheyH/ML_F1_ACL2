@@ -22,7 +22,7 @@ from milestone3.src.grounded_answer import (
     ModelResponse,
     compare_models,
 )
-from milestone3.src.llm_models import DEFAULT_MODEL_IDS
+from milestone3.src.llm_models import DEFAULT_MODEL_IDS, GROQ_MODEL_IDS
 from milestone3.src.pre_race_features import FEATURE_ORDER
 from milestone3.src.retrieval_engine import RetrievalEngine
 from milestone3.src.retrieval_trace import grounding_payload, retrieval_trace
@@ -46,7 +46,15 @@ UI_MODEL_IDS: tuple[str, ...] = (
     "nvidia/nemotron-3.5-lightning:free",
 )
 
+UI_MODELS_BY_PROVIDER: dict[str, tuple[str, ...]] = {
+    "groq": GROQ_MODEL_IDS,
+    "openrouter": UI_MODEL_IDS,
+}
+
 MODEL_DISPLAY_NAMES: dict[str, str] = {
+    "openai/gpt-oss-120b": "OpenAI GPT-OSS 120B",
+    "openai/gpt-oss-20b": "OpenAI GPT-OSS 20B",
+    "qwen/qwen3.8-27b": "Qwen 3.8 27B",
     "liquid/lfm-3-1.7b:free": "Liquid LFM3 1.7B",
     "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": "NVIDIA Nemotron 3 Nano 30B",
     "nvidia/nemotron-3.5-super-vl:free": "NVIDIA Nemotron 3.5 Super VL",

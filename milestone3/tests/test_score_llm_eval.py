@@ -9,7 +9,7 @@ from milestone3.evaluation.evaluate_graph_retrieval import load_cases
 from milestone3.evaluation.score_llm_eval import (
     rating_rows, selected_rating_case_ids, summarize, unsupported_numbers,
 )
-from milestone3.src.llm_models import DEFAULT_MODEL_IDS
+from milestone3.src.llm_models import DEFAULT_MODEL_IDS, OPENROUTER_MODEL_IDS
 
 
 class ScoreLlmEvalTests(TestCase):
@@ -60,4 +60,23 @@ class ScoreLlmEvalTests(TestCase):
         self.assertEqual(len(partial), 1)
         few_rows = rating_rows(records, cases, style="few_shot")
         self.assertEqual(len(few_rows), 120)
+
+    def test_openrouter_lineup_is_scored_separately_from_groq_default(self) -> None:
+        case = load_cases()[0]
+        records = [{
+            "case_id": case["id"], "model_id": model, "prompt_style": "zero_shot",
+            "question": case["question"], "intent": case["expected_intent"],
+            "entities": case["expected_entities"], "retrieved_rows": case["gold_facts"],
+            "scope": "Graph scope", "answer": "Retrieved answer", "prompt": "prompt",
+            "error": None, "used_fallback": False,
+            "latency_seconds": 1.0, "input_tokens": 20,
+            "output_tokens": 10,
+        } for model in OPENROUTER_MODEL_IDS]
+        summary = summarize(records, load_cases(), model_ids=OPENROUTER_MODEL_IDS)
+        self.assertEqual(summary["model_ids"], list(OPENROUTER_MODEL_IDS))
+        self.assertEqual(summary["rating_successful_answers"], 3)
+        self.assertEqual(len(rating_rows(records, load_cases(), partial=True,
+                                         model_ids=OPENROUTER_MODEL_IDS)), 3)
+        with self.assertRaises(ValueError):
+            summarize(records, load_cases())
 
