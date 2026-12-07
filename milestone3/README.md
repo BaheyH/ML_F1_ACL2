@@ -1,24 +1,10 @@
-# Milestone 3: Formula 1 Graph-RAG assistant
+# Milestone 3: Formula 1 Graph-RAG Assistant
 
-**Current status:** the complete app is not yet implemented. Member 1 has
-defined 12 intent labels and built classification and entity extraction in
-[`member1/`](member1/). Member 2 has implemented 37 team-approved Neo4j query
-templates, saved-model prediction, and local explanations. Member 4 still needs
-to connect the stages in the chat and prediction views. Member 3's grounded
-answer and OpenRouter code have been tested with real graph rows. The full
-three-model evaluation is partially collected and paused by the provider's
-free-tier daily request limit; see the [partial report](evaluation/results/llm_partial_report.md).
+The Milestone 3 application integrates intent classification and entity resolution ([`member1/`](member1/)), deterministic Neo4j knowledge-graph retrieval (`src/retrieval_engine.py`, `src/cypher_templates.py`), grounded two-model answer comparison (`src/grounded_answer.py`), saved Milestone 1 podium prediction with local SHAP explanations (`src/prediction.py`, `src/prediction_explanations.py`), session management (`src/session_state.py`), subgraph visualization (`src/graph_visualization.py`), and JSONL turn logging (`src/tracing.py`) inside [`app.py`](app.py).
 
-Member 1's [`INTENT_CONTRACT.csv`](member1/INTENT_CONTRACT.csv) lists the intent
-and metric labels. Member 2's registry covers the graph combinations. A
-question classified as `ready` gets a graph answer only after the app connects
-the parser, retrieval engine, and answer layer.
+Read [`HANDOFF.md`](HANDOFF.md) and [`docs/architecture.md`](docs/architecture.md) for module contracts, evaluation status, and pipeline architecture.
 
-Read [HANDOFF.md](HANDOFF.md) for each member's current status, verified tests,
-integration boundaries, and next steps. Agents should update it after
-meaningful changes.
-
-## Run the current app shell
+## Run the Streamlit App
 
 From the repository root:
 
@@ -27,12 +13,18 @@ python -m pip install -r requirements.txt
 python -m streamlit run milestone3/app.py
 ```
 
-The current app displays only a title and a pending-views message. It does not
-yet query Neo4j, compare answers in the UI, or make predictions. The completed
-app will require local credentials in the ignored `.env` file; use
-[`../.env.example`](../.env.example) as the template and never commit `.env`.
+Copy [`../.env.example`](../.env.example) to an untracked `.env` at the repository root with your local `NEO4J_*` credentials (and `OPENROUTER_API_KEY` / `LLM_API_KEY` for live LLM comparisons). Never commit `.env` or `milestone2/config.txt`. If OpenRouter credentials are unavailable or a request fails, the app displays `API connection error` and renders a factual fallback from retrieved Neo4j rows.
 
-## Check the implemented components
+### Views & Capabilities
+- **Chat & Graph-RAG View:** Supports multi-turn follow-ups via a visible entity cache, clickable disambiguation cards for missing/ambiguous slots, side-by-side comparison of two selected OpenRouter models (`zero_shot` or `few_shot`), a 4-tab Retrieval Trace drawer (interactive SVG / Matplotlib subgraph, node & edge tables, relationship statements, raw rows, and parameterized Cypher), and sanitized JSONL turn logs in `milestone3/logs/`.
+- **Podium Prediction View:** Provides **Historical Race Lookup** (with optional strictly pre-race Neo4j graph context prior to the race date) and **Manual What-If Simulator** (15 inputs from `artifacts/feature_spec.json` with distinct default vs. edited styling, strict range/type validation that refuses invalid inputs without returning a probability, probability gauge pinned at threshold `0.29`, local SHAP log-odds breakdown, and optional 2-model explanation excluding post-race outcomes).
+
+### Refused Question Types, Features & Unchanged Graph Schema
+- **Refused (`out_of_scope`) questions:** Topics outside historical Formula 1 KG coverage or pre-race podium prediction (e.g., driver salaries, weather forecasts, live lap telemetry/tyre compounds, sprint bonus points, or non-F1 queries) bypass Neo4j and the LLM API cleanly, return no retrieval trace, and leave the cached entities intact. Empty Neo4j results likewise bypass the LLM and state that the graph has no data.
+- **Pre-race feature computation:** `src/pre_race_features.py` reconstructs the exact 15 Milestone 1 features from versioned `milestone1/data/raw/` CSVs using only canonical records strictly dated before the target race (`date < target_date`), loading the saved LightGBM model and median imputer from [`artifacts/`](artifacts/) without retraining.
+- **Unchanged Milestone 2 graph schema:** All 37 registered Cypher templates read the immutable Milestone 2 labels (`Driver`, `Constructor`, `Race`, `Circuit`, `Season`, `Result`, `Qualifying`, `PitStop`, `Status`) and relationships via parameterized read transactions; the LLM never writes or executes Cypher.
+
+## Verification & Evaluation Commands
 
 ```powershell
 python -m unittest discover -s milestone3/member1/tests -v
@@ -40,24 +32,10 @@ python -m unittest discover -s milestone3/tests -v
 python -m milestone3.member1.demo
 ```
 
-See [Member 1's README](member1/README.md) for its classifier evaluation and
-embedding dependency. To check the OpenRouter connection with demonstration
-rows, run `python -m milestone3.scripts.check_openrouter`. To compare the three
-fixed models on the same demonstration rows, run
-`python -m milestone3.scripts.compare_demo_llms`. These two commands make live
-API requests; their outputs are **not** the final Milestone 3 evaluation.
-To run one real Neo4j question through Member 1, Member 2, and one selected
-OpenRouter model in the terminal, use:
+To test live Neo4j + OpenRouter integration from the terminal (`scripts/check_real_qa.py`, not the scored three-model evaluation):
 
 ```powershell
 python -m milestone3.scripts.check_real_qa
 ```
 
-The default question asks for Hamilton's 2021 podium count. The command prints
-the resolved IDs, registered query name, actual graph rows, model answer, token
-counts, and latency. Use `--question`, `--model`, and `--style` to change the
-test. This is a real-data smoke check, not the scored three-model evaluation.
-
-The resumable real-data evaluation and local M1 explanation checks are in
-[`docs/llm_contract.md`](docs/llm_contract.md). The partial report states
-exactly which model answers and human ratings are still missing.
+See [`docs/llm_contract.md`](docs/llm_contract.md), [`docs/member2_integration.md`](docs/member2_integration.md), and [`evaluation/results/llm_partial_report.md`](evaluation/results/llm_partial_report.md) for the three-model LLM evaluation status and remaining human ratings.

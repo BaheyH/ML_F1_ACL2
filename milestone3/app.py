@@ -1,13 +1,1804 @@
-"""Streamlit entry point for the Milestone 3 Formula 1 Graph-RAG assistant."""
+"""Streamlit entry point for the Milestone 3 Formula 1 Pit-Wall Graph-RAG assistant."""
+
+from __future__ import annotations
+
+import html
+import json
+import sys
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Any, Iterator, Mapping
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 import streamlit as st
 
+from milestone3.member1.pipeline import Member1Pipeline
+from milestone3.src.app_controller import (
+    MANUAL_PRESETS,
+    MODEL_DISPLAY_NAMES,
+    HistoricalRaceCatalog,
+    UnavailableAnswerClient,
+    apply_clarification_choice,
+    explain_prediction_with_models,
+    format_model_label,
+    handle_chat_message,
+    parse_and_validate_manual_inputs,
+)
+from milestone3.src.graph_visualization import (
+    DARK_PALETTE,
+    figure_to_png_bytes,
+    format_non_causal_shap_summary,
+    render_interactive_subgraph_html,
+    render_probability_gauge_html,
+    render_shap_chart_matplotlib,
+    render_subgraph_matplotlib,
+)
+from milestone3.src.llm_models import DEFAULT_MODEL_IDS
+from milestone3.src.neo4j_client import Neo4jClientError, Neo4jConfig, Neo4jReadOnlyClient
+from milestone3.src.openrouter_client import OpenRouterClient
+from milestone3.src.prediction import PredictionError, PredictionInputError, PodiumPredictionService
+from milestone3.src.prediction_explanations import PredictionExperience, PodiumPredictionExplainer
+from milestone3.src.session_state import (
+    SLOT_COLORS,
+    SLOT_DISPLAY_NAMES,
+    ConversationSession,
+    EntityLabelIndex,
+)
+from milestone3.src.settings import get_llm_api_key
+from milestone3.src.tracing import TurnLogger, default_log_path
+
+VIEW_CHAT = "Chat & Graph-RAG"
+VIEW_PREDICTION = "Podium Prediction"
+
+STARTER_PROMPTS: tuple[dict[str, str], ...] = (
+    {
+        "tag": "Multi-Hop · Follow-up Ready",
+        "title": "Hamilton 2021 Podiums",
+        "question": "How many podiums did Lewis Hamilton get in 2021?",
+        "hint": "Then ask: What about 2020?",
+    },
+    {
+        "tag": "Detail Subgraph",
+        "title": "2023 Bahrain Podium",
+        "question": "Who finished on the podium in the 2023 Bahrain Grand Prix?",
+        "hint": "Inspect Driver-Result-Race-Constructor edges",
+    },
+    {
+        "tag": "20-Row Qualifying Trace",
+        "title": "2019 German GP Qualifying",
+        "question": "Show qualifying positions from the 2019 German Grand Prix.",
+        "hint": "Q1/Q2/Q3 grid classification",
+    },
+    {
+        "tag": "Clarification Flow",
+        "title": "Ambiguous Surname",
+        "question": "How many wins did Schumacher get in 2004?",
+        "hint": "Triggers disambiguation without guessing",
+    },
+    {
+        "tag": "Multi-Entity Duel",
+        "title": "Hamilton vs Rosberg",
+        "question": "Compare Hamilton versus Rosberg in race finishes in 2016.",
+        "hint": "Head-to-head race comparison",
+    },
+    {
+        "tag": "Out-of-Scope Refusal",
+        "title": "Driver Salary Check",
+        "question": "What is Lewis Hamilton's current salary?",
+        "hint": "Refused with zero Neo4j/LLM calls; preserves cache",
+    },
+)
+
+
+def _pixel_grid_sprite(
+    rows: tuple[str, ...],
+    palette: Mapping[str, str],
+    *,
+    cell_px: int = 4,
+    border: str = "#343D5E",
+    bg: str = "#101322",
+    padding: str = "4px",
+    shadow: bool = True,
+) -> str:
+    cols = len(rows[0]) if rows else 1
+    cells = "".join(
+        f'<div style="width:{cell_px}px;height:{cell_px}px;background:{palette.get(ch, "transparent")};"></div>'
+        for row in rows
+        for ch in row
+    )
+    box_shadow = "box-shadow:3px 3px 0 #05060B;" if shadow else ""
+    return (
+        f'<div aria-hidden="true" style="display:inline-grid;grid-template-columns:repeat({cols},{cell_px}px);'
+        f'gap:0;padding:{padding};background:{bg};border:2px solid {border};{box_shadow}flex-shrink:0;">'
+        f"{cells}</div>"
+    )
+
+
+def _pixel_car_html() -> str:
+    palette = {
+        ".": "transparent",
+        "R": "#FF2A2A",
+        "D": "#B81414",
+        "W": "#F4F6FB",
+        "G": "#FFD700",
+        "C": "#00E5FF",
+        "K": "#05060B",
+        "T": "#64748B",
+    }
+    rows = (
+        "G....KKK.....",
+        "G...KCCCK....",
+        "DRRRRRRRRRW..",
+        "DRRRRRRRRRRRW",
+        ".KTTKDDDKTTK.",
+        "..KK.....KK..",
+    )
+    return _pixel_grid_sprite(rows, palette, cell_px=4, padding="5px 6px")
+
+
+def _pixel_lights_html() -> str:
+    bulbs = "".join(
+        '<div style="width:12px;height:12px;background:#FF2A2A;border:2px solid #05060B;'
+        'box-shadow:0 0 6px rgba(255,42,42,0.75);"></div>'
+        for _ in range(5)
+    )
+    return (
+        '<div aria-hidden="true" style="display:inline-flex;align-items:center;gap:4px;'
+        'padding:4px 6px;background:#101322;border:2px solid #343D5E;">'
+        f"{bulbs}</div>"
+    )
+
+
+def _pixel_helmet_html() -> str:
+    palette = {".": "transparent", "R": "#FF2A2A", "W": "#F4F6FB", "C": "#00E5FF", "K": "#05060B"}
+    rows = (
+        "..RRR..",
+        ".RRRRR.",
+        "RRCCCCR",
+        "RRCCCCW",
+        "RRRRRRR",
+        ".KKKKK.",
+    )
+    return _pixel_grid_sprite(rows, palette, cell_px=3, border="#FF2A2A", padding="4px", shadow=False)
+
+
+def _pixel_yellow_flag_html() -> str:
+    palette = {".": "transparent", "Y": "#FFD700", "A": "#EAB308", "W": "#F4F6FB"}
+    rows = (
+        "WYYYYY",
+        "WYAYYY",
+        "WYYYYA",
+        "W.....",
+        "W.....",
+    )
+    return _pixel_grid_sprite(rows, palette, cell_px=3, border="#FFD700", bg="#1A1608", padding="3px", shadow=False)
+
+
+def _pixel_barrier_html() -> str:
+    palette = {".": "transparent", "R": "#FF2A2A", "W": "#F4F6FB", "K": "#475569"}
+    rows = (
+        "RRWWRR",
+        "WWRRWW",
+        "RRWWRR",
+        ".K..K.",
+        ".K..K.",
+    )
+    return _pixel_grid_sprite(rows, palette, cell_px=3, border="#FF4D6D", bg="#1E0E14", padding="3px", shadow=False)
+
+
+def _pixel_podium_html() -> str:
+    palette = {".": "transparent", "G": "#FFD700", "S": "#CBD5E1", "B": "#FB923C", "W": "#F4F6FB"}
+    rows = (
+        "...GGG...",
+        "...GWG...",
+        "SSSGWG...",
+        "SWWGWGBBB",
+        "SSSGWGBWB",
+        "SSSGWGBBB",
+    )
+    return _pixel_grid_sprite(rows, palette, cell_px=4, border="#FFD700", padding="4px 5px")
+
+
+def _pixel_starter_icon(idx: int) -> str:
+    specs: tuple[tuple[tuple[str, ...], dict[str, str], str], ...] = (
+        (
+            ("GGGGG", ".GWG.", "..G..", "..G..", ".GGG."),
+            {".": "transparent", "G": "#FFD700", "W": "#FFF4B8"},
+            "#FFD700",
+        ),
+        (
+            ("R...C", "RR.CC", "..G..", "P..G.", "PP..."),
+            {".": "transparent", "R": "#FF2A2A", "C": "#00E5FF", "G": "#22FF88", "P": "#C084FC"},
+            "#22FF88",
+        ),
+        (
+            (".CCC.", "C.W.C", "C.WWC", "C...C", ".CCC."),
+            {".": "transparent", "C": "#00E5FF", "W": "#F4F6FB"},
+            "#00E5FF",
+        ),
+        (
+            (".AAA.", "A...A", "..AA.", ".....", "..A.."),
+            {".": "transparent", "A": "#FFD700"},
+            "#FFD700",
+        ),
+        (
+            ("PP.CC", "PP.CC", "PP.CC", "PP.CC", "PP.CC"),
+            {".": "transparent", "P": "#C084FC", "C": "#00E5FF"},
+            "#C084FC",
+        ),
+        (
+            ("RRWWR", "WWRRW", "RRWWR", ".K.K.", ".K.K."),
+            {".": "transparent", "R": "#FF2A2A", "W": "#F4F6FB", "K": "#94A3B8"},
+            "#FF4D6D",
+        ),
+    )
+    rows, palette, border = specs[idx % len(specs)]
+    return _pixel_grid_sprite(rows, palette, cell_px=3, border=border, padding="3px", shadow=False)
+
+
+def _inject_pixel_css(manual_field_css: str = "") -> None:
+    st.html(
+        f"""
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@400;500;600;700&display=swap');
+
+  .stApp {{
+    background-color: {DARK_PALETTE["bg"]};
+    background-image:
+      linear-gradient(to right, rgba(52, 61, 94, 0.16) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(52, 61, 94, 0.16) 1px, transparent 1px);
+    background-size: 24px 24px;
+    color: {DARK_PALETTE["text"]};
+  }}
+  .px-font {{
+    font-family: 'Silkscreen', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+  }}
+  .px-kerb {{
+    height: 6px;
+    width: 100%;
+    background-image: repeating-linear-gradient(90deg, #FF2A2A 0 16px, #F4F6FB 16px 32px);
+    border: 1px solid #05060B;
+    box-shadow: 2px 2px 0 #05060B;
+    margin: 10px 0 12px 0;
+  }}
+  .px-checker {{
+    height: 10px;
+    width: 100%;
+    background-image: repeating-conic-gradient(#F4F6FB 0 90deg, #101322 0 180deg);
+    background-size: 10px 10px;
+    border-top: 2px solid #343D5E;
+    border-left: 2px solid #343D5E;
+    border-right: 2px solid #343D5E;
+  }}
+  .px-banner {{
+    background: linear-gradient(90deg, rgba(255,42,42,0.16) 0%, #161A2B 45%, #161A2B 100%);
+    border: 2px solid {DARK_PALETTE["border"]};
+    border-top: 4px solid {DARK_PALETTE["accent"]};
+    border-radius: 0px;
+    box-shadow: 4px 4px 0 #05060B;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }}
+  .px-title {{
+    font-family: 'Silkscreen', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #F4F6FB;
+    margin: 0;
+  }}
+  .px-sub {{
+    font-size: 12px;
+    color: {DARK_PALETTE["muted"]};
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    margin-top: 4px;
+  }}
+  .px-pill {{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 0px;
+    box-shadow: 2px 2px 0 #05060B;
+    font-size: 10.5px;
+    font-weight: 700;
+    font-family: 'Silkscreen', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    border: 2px solid #343D5E;
+    background: #101322;
+    color: #F4F6FB;
+    letter-spacing: 0.03em;
+  }}
+  .px-pill-ok {{
+    border-color: #22FF88;
+    background: #10281C;
+    color: #22FF88;
+  }}
+  .px-pill-warn {{
+    border-color: #FFD700;
+    background: #241F0C;
+    color: #FFD700;
+  }}
+  .px-pill-red {{
+    border-color: #FF2A2A;
+    background: #2B1014;
+    color: #FF8A8A;
+  }}
+  .px-pill-cyan {{
+    border-color: #00E5FF;
+    background: #0C222B;
+    color: #00E5FF;
+  }}
+  .px-sidebar-head {{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #161A2B;
+    border: 2px solid #343D5E;
+    border-left: 4px solid #FF2A2A;
+    box-shadow: 3px 3px 0 #05060B;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+  }}
+  .px-sidebar-card {{
+    background: #161A2B;
+    border: 2px solid #343D5E;
+    box-shadow: 3px 3px 0 #05060B;
+    padding: 9px 11px;
+    margin: 6px 0 10px 0;
+    font-size: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }}
+  .px-turn-user {{
+    background: #131828;
+    border: 2px solid #343D5E;
+    border-left: 5px solid #00E5FF;
+    border-radius: 0px;
+    box-shadow: 4px 4px 0 #05060B;
+    padding: 10px 14px;
+    margin: 10px 0 8px 0;
+  }}
+  .px-starter-card {{
+    background: #161A2B;
+    border: 2px solid #343D5E;
+    border-top: 3px solid #00E5FF;
+    border-radius: 0px;
+    box-shadow: 4px 4px 0 #05060B;
+    padding: 12px 14px;
+    margin-bottom: 6px;
+  }}
+  .px-model-card {{
+    background: #161A2B;
+    border: 2px solid #343D5E;
+    border-radius: 0px;
+    box-shadow: 4px 4px 0 #05060B;
+    padding: 14px 16px;
+    margin-bottom: 4px;
+  }}
+  .px-model-head {{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #27304D;
+    margin-bottom: 10px;
+  }}
+  .px-model-foot {{
+    margin-top: 12px;
+    padding-top: 8px;
+    border-top: 1px solid #27304D;
+    font-size: 11px;
+    color: #9BA7C9;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }}
+  .px-clarify-card {{
+    background: #241F0C;
+    border: 2px solid #FFD700;
+    border-left: 5px solid #FFD700;
+    border-radius: 0px;
+    box-shadow: 4px 4px 0 #05060B;
+    padding: 12px 15px;
+    margin: 6px 0 10px 0;
+  }}
+  .px-oos-card {{
+    background: #141824;
+    border: 2px solid #64748B;
+    border-left: 5px solid #94A3B8;
+    border-radius: 0px;
+    box-shadow: 4px 4px 0 #05060B;
+    padding: 12px 15px;
+    margin: 6px 0 10px 0;
+  }}
+  .px-cache-bar {{
+    background: #101322;
+    border: 2px solid #343D5E;
+    border-radius: 0px;
+    box-shadow: 4px 4px 0 #05060B;
+    padding: 10px 14px;
+    margin: 8px 0 6px 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }}
+  .px-chip {{
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 0px;
+    font-size: 11.5px;
+    background: #161A2B;
+    border: 2px solid #343D5E;
+    color: #F4F6FB;
+  }}
+  .px-field-head {{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 6px;
+    margin-bottom: -4px;
+    font-size: 12px;
+  }}
+  .px-state-tag {{
+    font-family: 'Silkscreen', ui-monospace, monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 0px;
+    letter-spacing: 0.04em;
+  }}
+  .px-tag-default {{
+    background: #101322;
+    color: #9BA7C9;
+    border: 1px solid #343D5E;
+  }}
+  .px-tag-edited {{
+    background: #0C222B;
+    color: #00E5FF;
+    border: 1px solid #00E5FF;
+  }}
+  .px-tag-invalid {{
+    background: #2B1014;
+    color: #FF4D6D;
+    border: 1px solid #FF4D6D;
+  }}
+
+  /* Full Pixel GP styling for native Streamlit controls */
+  [data-testid="stButton"] button,
+  [data-testid="stDownloadButton"] button {{
+    border-radius: 0px !important;
+    border: 2px solid #4A5580 !important;
+    box-shadow: 3px 3px 0 #05060B, inset 2px 2px 0 rgba(255,255,255,0.12) !important;
+    font-family: 'Silkscreen', ui-monospace, Menlo, Consolas, monospace !important;
+    font-size: 11.5px !important;
+    letter-spacing: 0.03em !important;
+    text-transform: uppercase !important;
+    transition: transform 0.06s ease, border-color 0.1s ease !important;
+  }}
+  [data-testid="stButton"] button[kind="primary"] {{
+    background-color: #D91E18 !important;
+    border-color: #FF6B6B !important;
+    color: #FFFFFF !important;
+  }}
+  [data-testid="stButton"] button:hover,
+  [data-testid="stDownloadButton"] button:hover {{
+    border-color: #00E5FF !important;
+  }}
+  [data-testid="stButton"] button:active,
+  [data-testid="stDownloadButton"] button:active {{
+    transform: translate(2px, 2px) !important;
+    box-shadow: 1px 1px 0 #05060B !important;
+  }}
+  [data-testid="stMetric"] {{
+    background: #161A2B !important;
+    border: 2px solid #343D5E !important;
+    border-radius: 0px !important;
+    box-shadow: 4px 4px 0 #05060B !important;
+    padding: 10px 12px !important;
+  }}
+  [data-testid="stMetricLabel"] p {{
+    font-family: 'Silkscreen', ui-monospace, monospace !important;
+    font-size: 10px !important;
+    text-transform: uppercase !important;
+    color: #9BA7C9 !important;
+    letter-spacing: 0.04em !important;
+  }}
+  [data-testid="stMetricValue"] {{
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+    font-variant-numeric: tabular-nums !important;
+  }}
+  [data-testid="stExpander"] {{
+    border: 2px solid #343D5E !important;
+    border-radius: 0px !important;
+    box-shadow: 4px 4px 0 #05060B !important;
+    background: #121626 !important;
+  }}
+  [data-testid="stExpander"] summary {{
+    font-family: 'Silkscreen', ui-monospace, monospace !important;
+    font-size: 12px !important;
+    background: #161A2B !important;
+  }}
+  button[role="tab"] {{
+    font-family: 'Silkscreen', ui-monospace, monospace !important;
+    font-size: 11px !important;
+    text-transform: uppercase !important;
+    border-radius: 0px !important;
+  }}
+  button[role="tab"][aria-selected="true"] {{
+    border-bottom: 3px solid #FF2A2A !important;
+    color: #F4F6FB !important;
+  }}
+  [data-testid="stRadio"] > div[role="radiogroup"] label {{
+    border: 2px solid #343D5E !important;
+    border-radius: 0px !important;
+    background: #161A2B !important;
+    box-shadow: 2px 2px 0 #05060B !important;
+    padding: 4px 10px !important;
+    margin-right: 6px !important;
+  }}
+  [data-testid="stChatInput"] > div,
+  [data-testid="stSelectbox"] > div > div,
+  [data-testid="stTextInput"] > div > div,
+  [data-testid="stAlert"] {{
+    border-radius: 0px !important;
+  }}
+  [data-testid="stChatInput"] > div {{
+    border: 2px solid #00E5FF !important;
+    box-shadow: 4px 4px 0 #05060B !important;
+    background: #101322 !important;
+  }}
+  [data-testid="stAppDeployButton"] {{
+    display: none !important;
+  }}
+  [data-testid="stStatusWidget"] {{
+    background: #101322 !important;
+    border: 2px solid #00E5FF !important;
+    border-radius: 0px !important;
+    box-shadow: 3px 3px 0 #05060B !important;
+    padding: 2px 8px !important;
+    font-family: 'Silkscreen', ui-monospace, monospace !important;
+  }}
+
+  @keyframes px-light-seq {{
+    0%, 100% {{
+      background-color: #331015;
+      box-shadow: none;
+    }}
+    45%, 80% {{
+      background-color: #FF2A2A;
+      box-shadow: 0 0 8px rgba(255, 42, 42, 0.9);
+    }}
+  }}
+  @keyframes px-car-dash {{
+    0% {{
+      transform: translateX(-15%);
+    }}
+    100% {{
+      transform: translateX(105%);
+    }}
+  }}
+  @keyframes px-blink {{
+    0%, 49% {{
+      opacity: 1;
+    }}
+    50%, 100% {{
+      opacity: 0;
+    }}
+  }}
+  .px-loader-card {{
+    background: #101322;
+    border: 2px solid #00E5FF;
+    border-radius: 0px;
+    box-shadow: 4px 4px 0 #05060B;
+    margin: 10px 0 12px 0;
+    overflow: hidden;
+  }}
+  .px-loader-body {{
+    padding: 12px 16px 14px 16px;
+  }}
+  .px-loader-top {{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+  }}
+  .px-gantry {{
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 6px;
+    background: #0D0F18;
+    border: 2px solid #343D5E;
+  }}
+  .px-gantry-bulb {{
+    width: 11px;
+    height: 11px;
+    border: 2px solid #05060B;
+    background-color: #331015;
+    animation: px-light-seq 1.8s infinite ease-in-out;
+  }}
+  .px-gantry-bulb:nth-child(1) {{ animation-delay: 0s; }}
+  .px-gantry-bulb:nth-child(2) {{ animation-delay: 0.28s; }}
+  .px-gantry-bulb:nth-child(3) {{ animation-delay: 0.56s; }}
+  .px-gantry-bulb:nth-child(4) {{ animation-delay: 0.84s; }}
+  .px-gantry-bulb:nth-child(5) {{ animation-delay: 1.12s; }}
+  .px-track-lane {{
+    position: relative;
+    height: 44px;
+    background: #0D0F18;
+    border: 2px solid #343D5E;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }}
+  .px-track-dash {{
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 2px;
+    transform: translateY(-50%);
+    background-image: repeating-linear-gradient(90deg, #343D5E 0 16px, transparent 16px 28px);
+  }}
+  .px-track-racer {{
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    animation: px-car-dash 1.6s linear infinite;
+  }}
+  .px-cursor {{
+    display: inline-block;
+    color: #00E5FF;
+    animation: px-blink 0.9s steps(2, end) infinite;
+  }}
+  @media (prefers-reduced-motion: reduce) {{
+    .px-gantry-bulb, .px-track-racer, .px-cursor {{
+      animation: none !important;
+    }}
+    .px-gantry-bulb {{
+      background-color: #FF2A2A;
+    }}
+    .px-track-racer {{
+      transform: translateX(8%);
+    }}
+  }}
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {{
+    outline: 2px solid #00E5FF !important;
+    outline-offset: 2px !important;
+  }}
+  {manual_field_css}
+</style>
+"""
+    )
+
+
+@contextmanager
+def _pixel_loader(title: str, subtitle: str) -> Iterator[None]:
+    """Show an animated 16-bit F1 start-gantry & racing-car loader while work executes."""
+    placeholder = st.empty()
+    gantry = "".join('<div class="px-gantry-bulb"></div>' for _ in range(5))
+    placeholder.html(
+        f"""
+<div class="px-loader-card" role="status" aria-live="polite">
+  <div class="px-kerb" style="margin:0;border-left:none;border-right:none;box-shadow:none;"></div>
+  <div class="px-loader-body">
+    <div class="px-loader-top">
+      <div>
+        <div class="px-font" style="font-size:12.5px;font-weight:700;color:#00E5FF;letter-spacing:0.04em;">
+          {html.escape(title)} <span class="px-cursor">_</span>
+        </div>
+        <div style="font-size:12px;color:#9BA7C9;font-family:ui-monospace,monospace;margin-top:4px;">
+          {html.escape(subtitle)}
+        </div>
+      </div>
+      <div class="px-gantry" aria-hidden="true">{gantry}</div>
+    </div>
+    <div class="px-track-lane" aria-hidden="true">
+      <div class="px-track-dash"></div>
+      <div class="px-track-racer">{_pixel_car_html()}</div>
+    </div>
+  </div>
+</div>
+"""
+    )
+    try:
+        yield
+    finally:
+        placeholder.empty()
+
+
+@st.cache_resource
+def _load_parser_cached(mode: str) -> Member1Pipeline:
+    return Member1Pipeline(mode=mode)
+
+
+def _get_parser(mode: str) -> tuple[Member1Pipeline, str | None]:
+    try:
+        return _load_parser_cached(mode), None
+    except Exception as exc:  # fallback cleanly if neural dependency is absent
+        return _load_parser_cached("rule"), f"Classifier mode '{mode}' unavailable ({exc}); using rule mode."
+
+
+@st.cache_resource
+def _load_label_index() -> EntityLabelIndex:
+    return EntityLabelIndex()
+
+
+@st.cache_resource
+def _load_race_catalog() -> HistoricalRaceCatalog:
+    return HistoricalRaceCatalog()
+
+
+@st.cache_resource
+def _load_prediction_components() -> tuple[PodiumPredictionService, PodiumPredictionExplainer]:
+    service = PodiumPredictionService()
+    explainer = PodiumPredictionExplainer(service)
+    return service, explainer
+
+
+def _get_answer_client() -> tuple[Any, bool]:
+    try:
+        get_llm_api_key()
+    except RuntimeError:
+        return UnavailableAnswerClient(), False
+    try:
+        return OpenRouterClient.from_env(timeout_seconds=45.0), True
+    except Exception:
+        return UnavailableAnswerClient(), False
+
+
+def _is_neo4j_configured() -> bool:
+    try:
+        Neo4jConfig.load()
+        return True
+    except Exception:
+        return False
+
+
+def _init_session() -> ConversationSession:
+    if "m4_session" not in st.session_state:
+        st.session_state["m4_session"] = ConversationSession()
+    if "active_view" not in st.session_state:
+        st.session_state["active_view"] = VIEW_CHAT
+    if "pred_mode" not in st.session_state:
+        st.session_state["pred_mode"] = "Historical Race Lookup"
+    if "pred_result" not in st.session_state:
+        st.session_state["pred_result"] = None
+    if "pred_llm_comparison" not in st.session_state:
+        st.session_state["pred_llm_comparison"] = None
+    return st.session_state["m4_session"]
+
+
+def _get_logger(session: ConversationSession) -> TurnLogger:
+    return TurnLogger(default_log_path(session.session_id))
+
+
+def _relative_log_label(logger: TurnLogger) -> str:
+    try:
+        return logger.log_path.relative_to(PROJECT_ROOT).as_posix()
+    except ValueError:
+        return logger.log_path.name
+
+
+def _run_chat_question(
+    session: ConversationSession,
+    question: str,
+    *,
+    classifier_mode: str,
+    model_pair: tuple[str, str],
+    prompt_style: str,
+) -> None:
+    parser, warn_msg = _get_parser(classifier_mode)
+    if warn_msg:
+        st.session_state["classifier_warning"] = warn_msg
+    else:
+        st.session_state.pop("classifier_warning", None)
+
+    answer_client, _ = _get_answer_client()
+    label_index = _load_label_index()
+    logger = _get_logger(session)
+
+    with _pixel_loader(
+        "BOX BOX · QUERYING NEO4J KG & COMPARING 2 MODELS",
+        "Running intent parser, parameterized Cypher template, and grounded LLMs...",
+    ):
+        with Neo4jReadOnlyClient() as graph_client:
+            handle_chat_message(
+                session,
+                question,
+                parser=parser,
+                graph_client=graph_client,
+                answer_client=answer_client,
+                model_pair=model_pair,
+                prompt_style=prompt_style,
+                classifier_mode=parser.mode,
+                label_index=label_index,
+                logger=logger,
+            )
+
+
+def _run_clarification_choice(
+    session: ConversationSession,
+    choice: Mapping[str, Any],
+    *,
+    classifier_mode: str,
+    model_pair: tuple[str, str],
+    prompt_style: str,
+) -> None:
+    answer_client, _ = _get_answer_client()
+    label_index = _load_label_index()
+    logger = _get_logger(session)
+    with _pixel_loader(
+        "RACE CONTROL · RESOLVING CLARIFICATION",
+        "Applying chosen entity/metric and querying Neo4j knowledge graph...",
+    ):
+        with Neo4jReadOnlyClient() as graph_client:
+            apply_clarification_choice(
+                session,
+                choice,
+                graph_client=graph_client,
+                answer_client=answer_client,
+                model_pair=model_pair,
+                prompt_style=prompt_style,
+                classifier_mode=classifier_mode,
+                label_index=label_index,
+                logger=logger,
+            )
+
+
+def _render_sidebar(
+    session: ConversationSession,
+    logger: TurnLogger,
+) -> tuple[tuple[str, str], str, str]:
+    with st.sidebar:
+        st.html(
+            f'<div class="px-sidebar-head">'
+            f'{_pixel_helmet_html()}'
+            f'<div><div class="px-font" style="font-size:13px;font-weight:700;color:#F4F6FB;">RACE CONTROL</div>'
+            f'<div style="font-size:10.5px;color:#9BA7C9;font-family:ui-monospace,monospace;">PIT-WALL CONFIG</div></div>'
+            f'</div>'
+        )
+
+    model_a = st.sidebar.selectbox(
+        "Model A (Primary)",
+        options=list(DEFAULT_MODEL_IDS),
+        index=0,
+        format_func=format_model_label,
+        key="cfg_model_a",
+    )
+    model_b_choices = [m for m in DEFAULT_MODEL_IDS if m != model_a]
+    model_b = st.sidebar.selectbox(
+        "Model B (Comparison)",
+        options=model_b_choices,
+        index=0,
+        format_func=format_model_label,
+        key="cfg_model_b",
+    )
+    prompt_style = st.sidebar.radio(
+        "Prompt Style",
+        options=["zero_shot", "few_shot"],
+        index=0,
+        horizontal=True,
+        key="cfg_prompt_style",
+    )
+    classifier_mode = st.sidebar.selectbox(
+        "Intent Classifier Mode",
+        options=["rule", "embedding", "hybrid"],
+        index=0,
+        key="cfg_classifier_mode",
+    )
+
+    with st.sidebar:
+        st.html('<div class="px-kerb"></div>')
+    st.sidebar.markdown("### Diagnostics & State")
+
+    if st.sidebar.button("Test Neo4j Connection", width="stretch"):
+        with _pixel_loader(
+            "TELEMETRY CHECK · PINGING NEO4J",
+            "Verifying read-only Neo4j AuraDB connectivity...",
+        ):
+            try:
+                with Neo4jReadOnlyClient() as graph:
+                    ok = graph.verify_connectivity()
+                st.session_state["neo4j_probe"] = ("ok", "Neo4j read-only connection verified.") if ok else ("err", "Neo4j check failed.")
+            except Neo4jClientError as exc:
+                st.session_state["neo4j_probe"] = ("err", str(exc))
+
+    probe = st.session_state.get("neo4j_probe")
+    if probe:
+        if probe[0] == "ok":
+            st.sidebar.success(probe[1])
+        else:
+            st.sidebar.error(probe[1])
+
+    cache = session.cache
+    with st.sidebar:
+        st.html(
+            f'<div class="px-sidebar-card">'
+            f'<div class="px-font" style="font-size:10px;color:#FFD700;margin-bottom:5px;">LIVE CACHE TELEMETRY</div>'
+            f'<div><span style="color:#9BA7C9;">Intent:</span> <span style="color:#F4F6FB;">{html.escape(cache.intent or "None")}</span></div>'
+            f'<div><span style="color:#9BA7C9;">Metric:</span> <span style="color:#F4F6FB;">{html.escape(cache.metric or "None")}</span></div>'
+            f'<div><span style="color:#9BA7C9;">Status:</span> <span style="color:#00E5FF;">{html.escape(cache.status)}</span></div>'
+            f'</div>'
+        )
+    col_r1, col_r2 = st.sidebar.columns(2)
+    with col_r1:
+        if st.button("Reset Cache", width="stretch"):
+            session.reset_cache()
+            st.rerun()
+    with col_r2:
+        if st.button("Clear Chat", width="stretch"):
+            session.clear_history()
+            st.rerun()
+
+    with st.sidebar:
+        st.html('<div class="px-kerb"></div>')
+    log_count = logger.record_count()
+    st.sidebar.markdown("### Turn Logs (JSONL)")
+    st.sidebar.caption(f"Path: `{_relative_log_label(logger)}`")
+    st.sidebar.caption(f"Logged records: **{log_count}**")
+    st.sidebar.download_button(
+        "Download Session JSONL",
+        data=logger.read_text() or "",
+        file_name=logger.log_path.name,
+        mime="application/x-ndjson",
+        disabled=log_count == 0,
+        width="stretch",
+    )
+
+    return (model_a, model_b), prompt_style, classifier_mode
+
+
+def _render_entity_cache_bar(session: ConversationSession, label_index: EntityLabelIndex) -> None:
+    cache = session.cache
+    status_badge = {
+        "updated": '<span class="px-pill px-pill-ok">UPDATED</span>',
+        "preserved": '<span class="px-pill px-pill-warn">PRESERVED</span>',
+        "cleared": '<span class="px-pill">CLEARED</span>',
+        "empty": '<span class="px-pill">EMPTY</span>',
+    }.get(cache.status, '<span class="px-pill">ACTIVE</span>')
+
+    chips_html: list[str] = [
+        '<span class="px-font" style="font-size:10.5px;font-weight:700;letter-spacing:0.06em;color:#FFD700;">RADIO MEMORY</span>',
+        status_badge,
+        f'<span class="px-chip"><span style="color:#9BA7C9;">Intent:</span> <code>{html.escape(cache.intent or "—")}</code></span>',
+        f'<span class="px-chip"><span style="color:#9BA7C9;">Metric:</span> <code>{html.escape(cache.metric or "—")}</code></span>',
+    ]
+
+    for slot_key, raw_val in cache.entities.items():
+        slot_name = SLOT_DISPLAY_NAMES.get(slot_key, slot_key)
+        color = SLOT_COLORS.get(slot_key, "#64748B")
+        val_label = label_index.format_slot(slot_key, raw_val)
+        tag = ""
+        if slot_key in cache.updated_slots:
+            tag = ' <span class="px-font" style="color:#22FF88;font-size:9px;font-weight:700;">NEW</span>'
+        elif slot_key in cache.retained_slots:
+            tag = ' <span class="px-font" style="color:#FFD700;font-size:9px;font-weight:700;">KEPT</span>'
+        chips_html.append(
+            f'<span class="px-chip" style="border-color:{color};">'
+            f'<span style="color:{color};font-weight:700;">{html.escape(slot_name)}</span> '
+            f'{html.escape(val_label)}{tag}</span>'
+        )
+
+    c_bar, c_btn = st.columns([0.88, 0.12], vertical_alignment="center")
+    with c_bar:
+        st.html(f'<div class="px-cache-bar">{"".join(chips_html)}</div>')
+    with c_btn:
+        if st.button("Reset", key="inline_cache_reset", width="stretch"):
+            session.reset_cache()
+            st.rerun()
+
+
+def _render_model_comparison_cards(turn: Mapping[str, Any]) -> None:
+    answers = list(turn.get("answers") or ())
+    if not answers:
+        return
+    cols = st.columns(len(answers))
+    for col, ans in zip(cols, answers):
+        with col:
+            model_id = str(ans.get("model_id") or "")
+            friendly = MODEL_DISPLAY_NAMES.get(model_id, model_id)
+            err = ans.get("error")
+            used_fallback = bool(ans.get("used_fallback"))
+            in_tok = ans.get("input_tokens")
+            out_tok = ans.get("output_tokens")
+            lat = float(ans.get("latency_seconds") or 0.0)
+            tok_str = (
+                f"In: {in_tok} · Out: {out_tok}"
+                if in_tok is not None or out_tok is not None
+                else "Tokens: —"
+            )
+            badge = (
+                '<span class="px-pill px-pill-red">FALLBACK</span>'
+                if used_fallback
+                else '<span class="px-pill px-pill-ok">GROUNDED</span>'
+            )
+            answer_html = html.escape(str(ans.get("answer") or "")).replace("\n", "<br/>")
+            st.html(
+                f'<div class="px-model-card">'
+                f'<div class="px-model-head">'
+                f'<div><div class="px-font" style="font-size:12px;font-weight:700;color:#F4F6FB;">{html.escape(friendly)}</div>'
+                f'<div style="font-size:10.5px;color:#9BA7C9;font-family:ui-monospace,monospace;">{html.escape(model_id)} · {html.escape(str(turn.get("prompt_style") or ""))}</div></div>'
+                f'{badge}'
+                f'</div>'
+                f'<div style="font-size:14px;line-height:1.55;color:#F4F6FB;">{answer_html}</div>'
+                f'<div class="px-model-foot">Latency: {lat:.2f}s · {html.escape(tok_str)}</div>'
+                f'</div>'
+            )
+            if err:
+                st.error(str(err))
+
+
+def _render_retrieval_trace_drawer(turn: Mapping[str, Any]) -> None:
+    # Out-of-scope turns expose ZERO retrieval trace per contract.
+    if turn.get("status") == "out_of_scope" or turn.get("trace") is None:
+        return
+    trace = turn["trace"]
+    tables = turn.get("trace_tables") or {}
+    row_count = len(turn.get("rows") or ())
+    template_name = str(trace.get("template_name") or turn.get("template_name") or "template")
+
+    with st.expander(f"Retrieval Trace · {template_name} ({row_count} row{'s' if row_count != 1 else ''})", expanded=False):
+        meta_cols = st.columns(5)
+        meta_cols[0].metric("Intent", str(trace.get("intent") or "-"))
+        meta_cols[1].metric("Metric", str(trace.get("metric") or "-"))
+        meta_cols[2].metric("Template", template_name)
+        meta_cols[3].metric("Policy", str(trace.get("policy_status") or "-"))
+        meta_cols[4].metric("Evidence", str(trace.get("evidence_status") or "-"))
+
+        tab_graph, tab_tables, tab_rows, tab_cypher = st.tabs(
+            ["Graph", "Statements & Tables", "Raw Rows", "Cypher & Params"]
+        )
+
+        with tab_graph:
+            if tables.get("has_graph"):
+                viz_mode = st.radio(
+                    "Renderer",
+                    options=["Interactive SVG", "Static Matplotlib"],
+                    horizontal=True,
+                    key=f"viz_mode_{turn['turn_id']}",
+                )
+                if viz_mode == "Interactive SVG":
+                    svg_html = render_interactive_subgraph_html(trace, height=460)
+                    if svg_html:
+                        st.iframe(
+                            svg_html,
+                            height=470,
+                            alt=f"Interactive knowledge graph evidence subgraph for {template_name}",
+                        )
+                else:
+                    fig = render_subgraph_matplotlib(trace)
+                    if fig is not None:
+                        png_bytes = figure_to_png_bytes(fig)
+                        st.image(
+                            png_bytes,
+                            width="stretch",
+                            alt=f"Static Neo4j evidence subgraph for {template_name}",
+                        )
+                        st.download_button(
+                            "Download Subgraph PNG",
+                            data=png_bytes,
+                            file_name=f"subgraph_turn_{turn['turn_id']}.png",
+                            mime="image/png",
+                            key=f"dl_subgraph_{turn['turn_id']}",
+                        )
+            else:
+                st.info(
+                    f"Aggregate or tabular query (`{template_name}`): returned scalar/table values scoped to `{turn.get('scope') or 'registered KG template'}` without individual event-path edges."
+                )
+
+        with tab_tables:
+            statements = tables.get("statements") or tables.get("raw_statements") or []
+            if statements:
+                st.markdown("**Directed Relationship Statements**")
+                for stmt in statements[:25]:
+                    st.markdown(f"- `{stmt}`")
+            else:
+                st.caption("No edge relationship statements for this aggregate/scalar trace.")
+
+            tcol1, tcol2 = st.columns(2)
+            with tcol1:
+                st.markdown("**Node Table**")
+                st.dataframe(
+                    tables.get("node_rows") or [],
+                    width="stretch",
+                    hide_index=True,
+                    alt=f"Retrieved Neo4j evidence nodes for {template_name}",
+                )
+            with tcol2:
+                st.markdown("**Edge Table**")
+                st.dataframe(
+                    tables.get("edge_rows") or [],
+                    width="stretch",
+                    hide_index=True,
+                    alt=f"Retrieved Neo4j evidence edges for {template_name}",
+                )
+
+        with tab_rows:
+            rows = turn.get("rows") or []
+            if rows:
+                st.dataframe(
+                    rows,
+                    width="stretch",
+                    hide_index=True,
+                    alt=f"Raw Neo4j result rows for {template_name}",
+                )
+            else:
+                st.info("0 rows returned from Neo4j.")
+
+        with tab_cypher:
+            if trace.get("cypher"):
+                st.code(str(trace["cypher"]).strip(), language="cypher")
+            st.markdown("**Bound Parameters (no user string interpolation)**")
+            st.json(trace.get("parameters") or {})
+            answers = turn.get("answers") or []
+            if answers and answers[0].get("prompt"):
+                with st.expander("Exact 3-Part LLM Prompt Sent", expanded=False):
+                    st.code(str(answers[0]["prompt"]), language="text")
+
+
+def _render_chat_view(
+    session: ConversationSession,
+    model_pair: tuple[str, str],
+    prompt_style: str,
+    classifier_mode: str,
+) -> None:
+    label_index = _load_label_index()
+    if st.session_state.get("classifier_warning"):
+        st.warning(st.session_state["classifier_warning"])
+
+    if not session.history:
+        st.markdown("#### Hotlap Starter Queries")
+        st.caption("Click any telemetry prompt to test multi-hop retrieval, subgraph visualization, clarifications, or refusals.")
+        cols = st.columns(3)
+        for idx, item in enumerate(STARTER_PROMPTS):
+            with cols[idx % 3]:
+                st.html(
+                    f'<div class="px-starter-card">'
+                    f'<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">'
+                    f'<div>'
+                    f'<div class="px-font" style="font-size:9.5px;font-weight:700;color:#00E5FF;text-transform:uppercase;letter-spacing:0.05em;">{html.escape(item["tag"])}</div>'
+                    f'<div class="px-font" style="font-size:13px;font-weight:700;color:#F4F6FB;margin:6px 0 4px 0;">{html.escape(item["title"])}</div>'
+                    f'</div>'
+                    f'{_pixel_starter_icon(idx)}'
+                    f'</div>'
+                    f'<div style="font-size:12.5px;color:#CBD5E1;margin-bottom:4px;">"{html.escape(item["question"])}"</div>'
+                    f'<div style="font-size:11px;color:#9BA7C9;font-family:ui-monospace,monospace;">{html.escape(item["hint"])}</div>'
+                    f'</div>'
+                )
+                if st.button("Run Query", key=f"starter_{idx}", width="stretch"):
+                    _run_chat_question(
+                        session,
+                        item["question"],
+                        classifier_mode=classifier_mode,
+                        model_pair=model_pair,
+                        prompt_style=prompt_style,
+                    )
+                    st.rerun()
+
+    for idx, turn in enumerate(session.history):
+        is_latest = idx == len(session.history) - 1
+        st.html(
+            f'<div class="px-turn-user">'
+            f'<span class="px-pill px-pill-cyan" style="margin-right:8px;">T{int(turn["turn_id"]):02d}</span>'
+            f'<span style="font-size:11px;color:#9BA7C9;font-family:ui-monospace,monospace;">{html.escape(str(turn.get("timestamp") or ""))}</span>'
+            f'<div style="font-size:14.5px;font-weight:600;color:#F4F6FB;margin-top:6px;">{html.escape(str(turn["question"]))}</div>'
+            f'</div>'
+        )
+
+        status = turn.get("status")
+        if status == "out_of_scope":
+            st.html(
+                f'<div class="px-oos-card">'
+                f'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">'
+                f'{_pixel_barrier_html()}'
+                f'<span class="px-pill px-pill-warn">OUT OF BOUNDS</span>'
+                f'<span class="px-pill px-pill-ok">CACHE PRESERVED · 0 DB · 0 LLM</span>'
+                f'</div>'
+                f'<div style="margin-top:8px;font-size:13.5px;color:#F4F6FB;">{html.escape(str(turn.get("message") or ""))}</div>'
+                f'</div>'
+            )
+            continue
+
+        if status in {"clarify_intent", "clarify_metric", "clarify_entities"}:
+            st.html(
+                f'<div class="px-clarify-card">'
+                f'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">'
+                f'{_pixel_yellow_flag_html()}'
+                f'<span class="px-pill px-pill-warn">YELLOW FLAG · {html.escape(str(status).upper())}</span>'
+                f'</div>'
+                f'<div style="margin-top:8px;font-size:13.5px;color:#FFF3C4;">{html.escape(str(turn.get("message") or ""))}</div>'
+                f'</div>'
+            )
+            if turn.get("resolved_label"):
+                st.caption(f"Resolved via choice: **{turn['resolved_label']}**")
+            elif is_latest and session.pending_clarification is not None:
+                opts = list(turn.get("clarification_options") or ())
+                if opts:
+                    bcols = st.columns(min(4, max(1, len(opts))))
+                    for o_idx, opt in enumerate(opts):
+                        with bcols[o_idx % min(4, len(opts))]:
+                            if st.button(
+                                str(opt["label"]),
+                                key=f"clarify_{turn['turn_id']}_{o_idx}",
+                                width="stretch",
+                            ):
+                                _run_clarification_choice(
+                                    session,
+                                    opt,
+                                    classifier_mode=classifier_mode,
+                                    model_pair=model_pair,
+                                    prompt_style=prompt_style,
+                                )
+                                st.rerun()
+                if st.button("Cancel clarification", key=f"cancel_clarify_{turn['turn_id']}"):
+                    session.clear_pending_clarification()
+                    st.rerun()
+            continue
+
+        if status == "prediction_view":
+            handoff = turn.get("prediction_handoff") or {}
+            st.info(str(turn.get("message") or "Routed to Podium Prediction view."))
+            if handoff:
+                st.caption("Pre-resolved context: " + json.dumps(label_index.format_entities(handoff), ensure_ascii=False))
+            if st.button("Open Podium Prediction View →", key=f"goto_pred_{turn['turn_id']}", type="primary"):
+                st.session_state["active_view"] = VIEW_PREDICTION
+                st.session_state["pred_handoff"] = dict(handoff)
+                st.rerun()
+            continue
+
+        if status == "empty_result":
+            st.info(f"{turn.get('message')} (LLM bypassed · 0 API calls)")
+            _render_retrieval_trace_drawer(turn)
+            continue
+
+        if status == "success":
+            _render_model_comparison_cards(turn)
+            if turn.get("scope"):
+                st.caption(f"Data scope: {turn['scope']}")
+            _render_retrieval_trace_drawer(turn)
+            continue
+
+        st.error(f"{turn.get('message') or 'Request failed.'} (code: {turn.get('error_code') or status})")
+
+    _render_entity_cache_bar(session, label_index)
+
+    prompt_text = st.chat_input(
+        "Ask about F1 drivers, circuits, qualifying, pit stops, head-to-head duels, or follow up..."
+    )
+    if prompt_text:
+        _run_chat_question(
+            session,
+            prompt_text,
+            classifier_mode=classifier_mode,
+            model_pair=model_pair,
+            prompt_style=prompt_style,
+        )
+        st.rerun()
+
+
+def _render_prediction_results(
+    result: Mapping[str, Any],
+    *,
+    feature_labels: Mapping[str, str],
+    model_pair: tuple[str, str],
+    prompt_style: str,
+    session: ConversationSession,
+    logger: TurnLogger,
+) -> None:
+    st.html(
+        render_probability_gauge_html(
+            float(result["probability"]),
+            float(result["threshold"]),
+            str(result["predicted_label"]),
+            actual_outcome=result.get("actual_outcome"),
+            model_name=str(result.get("model_name") or "LightGBM"),
+        )
+    )
+
+    k1, k2, k3, k4 = st.columns(4)
+    k1.metric("Podium Probability", f"{float(result['probability']) * 100:.2f}%")
+    k2.metric("Decision Threshold", f"{float(result['threshold']):.2f}")
+    k3.metric("Predicted Class", str(result["predicted_label"]))
+    actual = result.get("actual_outcome")
+    if actual is not None:
+        k4.metric("Actual Finish (Post-Race)", f"P{actual.get('position_order')} ({'Podium' if actual.get('is_podium') else 'Outside Top 3'})")
+    else:
+        k4.metric("Input Mode", "Manual What-If")
+
+    shap_block = result.get("shap") or {}
+    col_chart, col_explain = st.columns([1.25, 1.0])
+    with col_chart:
+        fig = render_shap_chart_matplotlib(shap_block, feature_labels=feature_labels)
+        png_bytes = figure_to_png_bytes(fig)
+        st.image(
+            png_bytes,
+            width="stretch",
+            alt="Local SHAP log-odds feature contributions for the pre-race podium prediction",
+        )
+        st.download_button(
+            "Download SHAP Plot PNG",
+            data=png_bytes,
+            file_name="shap_local_explanation.png",
+            mime="image/png",
+            key="dl_shap_png",
+        )
+    with col_explain:
+        st.markdown("#### Model Reliance Summary (Non-Causal)")
+        st.markdown(format_non_causal_shap_summary(result, feature_labels=feature_labels))
+        verified = bool(shap_block.get("additivity_verified"))
+        st.html(
+            f'<div style="background:#101322;border:2px solid #343D5E;border-radius:0px;box-shadow:3px 3px 0 #05060B;padding:10px 12px;margin-top:8px;font-family:ui-monospace,monospace;font-size:11.5px;">'
+            f'<div>SHAP Additivity: <strong style="color:{"#22FF88" if verified else "#FF4D6D"};">{"VERIFIED ✓" if verified else "CHECK FAILED"}</strong></div>'
+            f'<div>Base log-odds: {float(shap_block.get("base_value", 0.0)):+.4f}</div>'
+            f'<div>Raw score sum: {float(shap_block.get("raw_score", 0.0)):+.4f}</div>'
+            f'<div>Reconstructed P: {float(shap_block.get("reconstructed_probability", 0.0)) * 100:.2f}%</div>'
+            f'</div>'
+        )
+
+    with st.expander("All 15 Pre-Race Features & SHAP Contributions", expanded=False):
+        rows_tbl = []
+        provenance = result.get("feature_provenance") or {}
+        for item in shap_block.get("feature_contributions") or ():
+            fname = str(item["feature"])
+            rows_tbl.append(
+                {
+                    "feature": fname,
+                    "label": feature_labels.get(fname, fname),
+                    "value": item["feature_value"],
+                    "shap_log_odds": round(float(item["shap_value"]), 5),
+                    "global_mean_abs_shap": round(float(item["global_mean_abs_shap"]), 5),
+                    "provenance": provenance.get(fname, ""),
+                }
+            )
+        st.dataframe(
+            rows_tbl,
+            width="stretch",
+            hide_index=True,
+            alt="All 15 pre-race features with values, local SHAP log-odds contributions, global importance, and provenance",
+        )
+
+    st.divider()
+    ex_col1, ex_col2 = st.columns([0.75, 0.25])
+    with ex_col1:
+        st.markdown("#### Side-by-Side Grounded Prediction Explanation")
+        st.caption("Actual race finish is strictly excluded from the prompt passed to both models.")
+    with ex_col2:
+        run_cmp = st.button("Compare 2-Model Explanation", key="btn_pred_llm_cmp", width="stretch")
+
+    if run_cmp:
+        answer_client, _ = _get_answer_client()
+        turn_id = session.next_turn_id()
+        with _pixel_loader(
+            "TEAM RADIO · GENERATING 2-MODEL EXPLANATION",
+            "Comparing grounded non-causal explanations (post-race outcome excluded)...",
+        ):
+            st.session_state["pred_llm_comparison"] = explain_prediction_with_models(
+                result,
+                model_pair=model_pair,
+                prompt_style=prompt_style,
+                answer_client=answer_client,
+                label_index=_load_label_index(),
+                logger=logger,
+                session_id=session.session_id,
+                turn_id=turn_id,
+            )
+
+    pred_cmp = st.session_state.get("pred_llm_comparison")
+    if pred_cmp:
+        _render_model_comparison_cards(
+            {"answers": pred_cmp["answers"], "prompt_style": pred_cmp["prompt_style"]}
+        )
+
+    graph_ctx = result.get("graph_context")
+    if isinstance(graph_ctx, Mapping) and graph_ctx.get("rows"):
+        ctx_row = graph_ctx["rows"][0]
+        cutoff = (graph_ctx.get("parameters") or {}).get("before_date")
+        with st.expander(f"Pre-Race Graph Context (Strictly before {cutoff})", expanded=False):
+            t_drv, t_con, t_cir, t_cyp = st.tabs(
+                ["Driver Last 5", "Constructor Last 10", "Driver at Circuit", "Cypher & Params"]
+            )
+            with t_drv:
+                st.dataframe(
+                    ctx_row.get("driver_history") or [],
+                    width="stretch",
+                    hide_index=True,
+                    alt="Driver last 5 pre-race Neo4j results prior to target race date",
+                )
+            with t_con:
+                st.dataframe(
+                    ctx_row.get("constructor_history") or [],
+                    width="stretch",
+                    hide_index=True,
+                    alt="Constructor last 10 pre-race Neo4j results prior to target race date",
+                )
+            with t_cir:
+                st.dataframe(
+                    ctx_row.get("driver_circuit_history") or [],
+                    width="stretch",
+                    hide_index=True,
+                    alt="Driver pre-race history at the target circuit prior to target race date",
+                )
+            with t_cyp:
+                st.code(str((graph_ctx.get("trace") or {}).get("cypher") or "").strip(), language="cypher")
+                st.json(graph_ctx.get("parameters") or {})
+
+
+def _render_prediction_view(
+    session: ConversationSession,
+    logger: TurnLogger,
+    model_pair: tuple[str, str],
+    prompt_style: str,
+) -> str:
+    try:
+        service, explainer = _load_prediction_components()
+        feature_specs = service.manual_feature_spec()
+    except PredictionError as exc:
+        st.error(f"Saved Milestone 1 artifacts failed to load: {exc}")
+        return ""
+
+    feature_labels = {spec["name"]: spec["label"] for spec in feature_specs}
+
+    st.html(
+        f'<div class="px-cache-bar" style="justify-content:space-between;">'
+        f'<div style="display:flex;align-items:center;gap:12px;">'
+        f'{_pixel_podium_html()}'
+        f'<div><div class="px-font" style="font-size:13px;font-weight:700;color:#FFD700;">PRE-RACE PODIUM PREDICTOR</div>'
+        f'<div style="font-size:11.5px;color:#9BA7C9;font-family:ui-monospace,monospace;">Saved Milestone 1 LightGBM + Local TreeExplainer SHAP · Zero Post-Race Leakage</div></div>'
+        f'</div>'
+        f'<span class="px-pill px-pill-ok">THRESHOLD τ = {service.threshold:.2f}</span>'
+        f'</div>'
+    )
+
+    mode = st.radio(
+        "Prediction Mode",
+        options=["Historical Race Lookup", "Manual What-If Simulator"],
+        horizontal=True,
+        key="pred_mode",
+    )
+
+    if mode == "Historical Race Lookup":
+        catalog = _load_race_catalog()
+        seasons = catalog.seasons()
+        handoff = st.session_state.pop("pred_handoff", None) or {}
+
+        default_year = int(handoff["year"]) if handoff.get("year") in seasons else (2024 if 2024 in seasons else seasons[0])
+        c_year, c_race, c_driver = st.columns([0.8, 1.4, 1.4])
+        with c_year:
+            selected_year = st.selectbox(
+                "Season",
+                options=seasons,
+                index=seasons.index(default_year),
+                key="hist_year",
+            )
+        races = catalog.races_for_season(int(selected_year))
+        race_ids = [r["race_id"] for r in races]
+        race_labels = {r["race_id"]: f"R{r['round']:02d} · {r['name']} ({r['date']})" for r in races}
+        default_race_idx = race_ids.index(int(handoff["race_id"])) if handoff.get("race_id") in race_ids else 0
+        with c_race:
+            selected_race_id = st.selectbox(
+                "Grand Prix",
+                options=race_ids,
+                index=default_race_idx,
+                format_func=lambda rid: race_labels.get(rid, str(rid)),
+                key="hist_race_id",
+            )
+        entries = catalog.entries_for_race(int(selected_race_id))
+        driver_ids = [e["driver_id"] for e in entries]
+        driver_labels = {
+            e["driver_id"]: f"G{e['grid']} · {e['driver_name']} ({e['constructor_name']})"
+            for e in entries
+        }
+        default_drv_idx = driver_ids.index(int(handoff["driver_id"])) if handoff.get("driver_id") in driver_ids else 0
+        with c_driver:
+            selected_driver_id = st.selectbox(
+                "Driver Entry",
+                options=driver_ids,
+                index=default_drv_idx,
+                format_func=lambda did: driver_labels.get(did, str(did)),
+                key="hist_driver_id",
+            )
+
+        opt1, opt2 = st.columns(2)
+        include_graph = opt1.checkbox("Include strictly pre-race Neo4j graph context", value=True, key="hist_inc_graph")
+        auto_llm = opt2.checkbox("Generate 2-model LLM explanation automatically", value=False, key="hist_auto_llm")
+
+        btn_run, btn_copy = st.columns([1.0, 1.0])
+        if btn_run.button("Run Prediction & SHAP", type="primary", width="stretch"):
+            st.session_state["pred_llm_comparison"] = None
+            with _pixel_loader(
+                "PIT WALL · SCORING M1 LIGHTGBM & SHAP",
+                "Computing leakage-safe pre-race features, probability, and TreeExplainer SHAP...",
+            ):
+                try:
+                    if include_graph:
+                        try:
+                            with Neo4jReadOnlyClient() as graph:
+                                exp = PredictionExperience(service, graph_client=graph, explainer=explainer)
+                                res = exp.predict_historical(
+                                    driver_id=int(selected_driver_id),
+                                    race_id=int(selected_race_id),
+                                    include_graph_context=True,
+                                )
+                        except Neo4jClientError as g_exc:
+                            st.warning(f"Pre-race Neo4j context unavailable ({g_exc}); recovered local prediction & SHAP.")
+                            res = PredictionExperience(service, explainer=explainer).predict_historical(
+                                driver_id=int(selected_driver_id),
+                                race_id=int(selected_race_id),
+                                include_graph_context=False,
+                            )
+                    else:
+                        res = PredictionExperience(service, explainer=explainer).predict_historical(
+                            driver_id=int(selected_driver_id),
+                            race_id=int(selected_race_id),
+                            include_graph_context=False,
+                        )
+                    st.session_state["pred_result"] = res
+                    turn_id = session.next_turn_id()
+                    if auto_llm:
+                        answer_client, _ = _get_answer_client()
+                        st.session_state["pred_llm_comparison"] = explain_prediction_with_models(
+                            res,
+                            model_pair=model_pair,
+                            prompt_style=prompt_style,
+                            answer_client=answer_client,
+                            label_index=_load_label_index(),
+                            logger=logger,
+                            session_id=session.session_id,
+                            turn_id=turn_id,
+                        )
+                    else:
+                        logger.log_prediction_turn(
+                            session_id=session.session_id,
+                            turn_id=turn_id,
+                            mode="historical",
+                            user_message=f"Historical podium prediction: driver {selected_driver_id} at race {selected_race_id}",
+                            prediction_result=res,
+                        )
+                except (PredictionInputError, PredictionError) as exc:
+                    st.session_state["pred_result"] = None
+                    st.error(str(exc))
+
+        if btn_copy.button("Copy Pre-Race Features to What-If Form →", width="stretch"):
+            try:
+                hist = service.feature_engineer.build_historical(
+                    driver_id=int(selected_driver_id),
+                    race_id=int(selected_race_id),
+                )
+                for fname, val in hist.features.items():
+                    fval = float(val)
+                    st.session_state[f"manual_{fname}"] = str(int(fval)) if fval.is_integer() else f"{fval:.3f}".rstrip("0").rstrip(".")
+                st.session_state["pred_mode"] = "Manual What-If Simulator"
+                st.rerun()
+            except Exception as exc:
+                st.error(str(exc))
+
+        if st.session_state.get("pred_result"):
+            _render_prediction_results(
+                st.session_state["pred_result"],
+                feature_labels=feature_labels,
+                model_pair=model_pair,
+                prompt_style=prompt_style,
+                session=session,
+                logger=logger,
+            )
+        return ""
+
+    # Manual What-If Simulator
+    for spec in feature_specs:
+        key = f"manual_{spec['name']}"
+        if key not in st.session_state:
+            dval = float(spec["default"])
+            st.session_state[key] = str(int(dval)) if spec["input_type"] == "integer" and dval.is_integer() else f"{dval:.4g}"
+
+    p_cols = st.columns(5)
+    for idx, (preset_name, preset_vals) in enumerate(MANUAL_PRESETS.items()):
+        if p_cols[idx].button(preset_name, key=f"preset_{idx}", width="stretch"):
+            for fname, val in preset_vals.items():
+                st.session_state[f"manual_{fname}"] = str(val)
+            st.rerun()
+    if p_cols[3].button("Reset Defaults", key="btn_reset_defaults", width="stretch"):
+        for spec in feature_specs:
+            dval = float(spec["default"])
+            st.session_state[f"manual_{spec['name']}"] = str(int(dval)) if spec["input_type"] == "integer" and dval.is_integer() else f"{dval:.4g}"
+        st.rerun()
+    if p_cols[4].button("Clear All", key="btn_clear_all", width="stretch"):
+        for spec in feature_specs:
+            st.session_state[f"manual_{spec['name']}"] = ""
+        st.session_state["pred_result"] = None
+        st.rerun()
+
+    raw_inputs = {spec["name"]: st.session_state.get(f"manual_{spec['name']}", "") for spec in feature_specs}
+    validated_values, field_errors, edited_flags = parse_and_validate_manual_inputs(raw_inputs, feature_specs)
+
+    edited_count = sum(1 for v in edited_flags.values() if v)
+    default_count = len(feature_specs) - edited_count
+    st.caption(
+        f"**Input Provenance:** `{edited_count} / {len(feature_specs)} Edited` · `{default_count} / {len(feature_specs)} Default` "
+        f"(Defaults from saved M1 training medians appear muted gray; edited values highlight blue.)"
+    )
+
+    css_rules: list[str] = []
+    for spec in feature_specs:
+        fname = spec["name"]
+        if fname in field_errors:
+            css_rules.append(
+                f'.st-key-manual_{fname} input {{ border: 2px solid #FF4D6D !important; border-radius: 0px !important; background: #2B1014 !important; color: #FECDD3 !important; }}'
+            )
+        elif edited_flags.get(fname):
+            css_rules.append(
+                f'.st-key-manual_{fname} input {{ border: 2px solid #00E5FF !important; border-radius: 0px !important; background: #161A2B !important; color: #F4F6FB !important; font-weight: 600 !important; }}'
+            )
+        else:
+            css_rules.append(
+                f'.st-key-manual_{fname} input {{ border: 1.5px dashed #343D5E !important; border-radius: 0px !important; background: #101322 !important; color: #9BA7C9 !important; font-style: italic !important; }}'
+            )
+
+    f_cols = st.columns(3)
+    for idx, spec in enumerate(feature_specs):
+        fname = spec["name"]
+        with f_cols[idx % 3]:
+            if fname in field_errors:
+                tag_html = '<span class="px-state-tag px-tag-invalid">INVALID</span>'
+            elif edited_flags.get(fname):
+                tag_html = '<span class="px-state-tag px-tag-edited">EDITED</span>'
+            else:
+                tag_html = '<span class="px-state-tag px-tag-default">DEFAULT</span>'
+            st.html(
+                f'<div class="px-field-head"><span><strong>#{idx + 1}</strong> {html.escape(spec["label"])}</span>{tag_html}</div>'
+            )
+            st.text_input(
+                spec["label"],
+                key=f"manual_{fname}",
+                label_visibility="collapsed",
+                help=f"Unit: {spec['unit']} | Range: {spec['minimum']} to {spec['maximum']} | Default: {spec['default']}",
+            )
+            st.caption(f"{spec['unit']} · range [{spec['minimum']:.3g}, {spec['maximum']:.3g}]")
+            if fname in field_errors:
+                st.error(field_errors[fname])
+
+    auto_manual_llm = st.checkbox(
+        "Generate 2-model LLM explanation automatically",
+        value=False,
+        key="manual_auto_llm",
+    )
+    if st.button("Validate & Predict Podium", type="primary", width="stretch"):
+        st.session_state["pred_llm_comparison"] = None
+        if validated_values is None:
+            st.session_state["pred_result"] = None
+            st.error(
+                f"Validation refused ({len(field_errors)} invalid or missing field{'s' if len(field_errors) != 1 else ''}). "
+                "No prediction probability can be returned until all 15 inputs pass range and type checks."
+            )
+        else:
+            with _pixel_loader(
+                "PIT WALL · SCORING WHAT-IF SETUP",
+                "Running saved Milestone 1 LightGBM inference and local SHAP...",
+            ):
+                try:
+                    res = PredictionExperience(service, explainer=explainer).predict_manual(validated_values)
+                    st.session_state["pred_result"] = res
+                    turn_id = session.next_turn_id()
+                    if auto_manual_llm:
+                        answer_client, _ = _get_answer_client()
+                        st.session_state["pred_llm_comparison"] = explain_prediction_with_models(
+                            res,
+                            model_pair=model_pair,
+                            prompt_style=prompt_style,
+                            answer_client=answer_client,
+                            label_index=_load_label_index(),
+                            logger=logger,
+                            session_id=session.session_id,
+                            turn_id=turn_id,
+                        )
+                    else:
+                        logger.log_prediction_turn(
+                            session_id=session.session_id,
+                            turn_id=turn_id,
+                            mode="manual",
+                            user_message="Manual pre-race what-if podium prediction",
+                            prediction_result=res,
+                        )
+                except (PredictionInputError, PredictionError) as exc:
+                    st.session_state["pred_result"] = None
+                    st.error(str(exc))
+
+    if validated_values is not None and st.session_state.get("pred_result"):
+        _render_prediction_results(
+            st.session_state["pred_result"],
+            feature_labels=feature_labels,
+            model_pair=model_pair,
+            prompt_style=prompt_style,
+            session=session,
+            logger=logger,
+        )
+    elif validated_values is None and not field_errors:
+        pass
+    elif validated_values is None and st.session_state.get("pred_result"):
+        # Never keep a stale probability displayed when inputs become invalid.
+        st.session_state["pred_result"] = None
+
+    return "\n".join(css_rules)
+
 
 def main() -> None:
-    """Render the temporary application shell until feature views are integrated."""
-    st.set_page_config(page_title="F1 Graph-RAG Assistant", layout="wide")
-    st.title("Formula 1 Graph-RAG Assistant")
-    st.info("Milestone 3 scaffold created. Chat and prediction views are pending.")
+    """Render the Milestone 3 F1 Pixel GP Graph-RAG application."""
+    st.set_page_config(
+        page_title="F1 Pixel GP · Graph-RAG",
+        page_icon=":material/sports_motorsports:",
+        layout="wide",
+        initial_sidebar_state="expanded",
+    )
+
+    session = _init_session()
+    logger = _get_logger(session)
+    model_pair, prompt_style, classifier_mode = _render_sidebar(session, logger)
+
+    _, llm_ready = _get_answer_client()
+    neo4j_ready = _is_neo4j_configured()
+    llm_pill = (
+        '<span class="px-pill px-pill-ok">LLM API READY</span>'
+        if llm_ready
+        else '<span class="px-pill px-pill-warn">NO LLM KEY · FALLBACK MODE</span>'
+    )
+    neo4j_pill = (
+        '<span class="px-pill px-pill-ok">NEO4J CONFIGURED</span>'
+        if neo4j_ready
+        else '<span class="px-pill px-pill-red">NEO4J UNCONFIGURED</span>'
+    )
+    log_pill = f'<span class="px-pill">TURN LOG: {logger.record_count()}</span>'
+
+    st.html(
+        f"""
+<div class="px-checker"></div>
+<div class="px-banner">
+  <div style="display:flex;align-items:center;gap:14px;">
+    {_pixel_car_html()}
+    <div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span class="px-title">F1 PIXEL GP</span>
+        <span class="px-pill px-pill-red">GRAPH-RAG</span>
+        {_pixel_lights_html()}
+      </div>
+      <div class="px-sub">Neo4j Knowledge Graph · Deterministic Cypher Templates · M1 LightGBM Predictor (τ = 0.29)</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+    {neo4j_pill}
+    {llm_pill}
+    {log_pill}
+  </div>
+</div>
+"""
+    )
+
+    view = st.radio(
+        "Workspace View",
+        options=[VIEW_CHAT, VIEW_PREDICTION],
+        horizontal=True,
+        key="active_view",
+        label_visibility="collapsed",
+    )
+
+    manual_css = ""
+    if view == VIEW_CHAT:
+        _render_chat_view(session, model_pair, prompt_style, classifier_mode)
+    else:
+        manual_css = _render_prediction_view(session, logger, model_pair, prompt_style)
+
+    _inject_pixel_css(manual_css)
 
 
 if __name__ == "__main__":

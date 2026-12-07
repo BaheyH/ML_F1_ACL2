@@ -1,1 +1,1311 @@
 """Subgraph, node-table, edge-table, and relationship-trace rendering."""
+
+from __future__ import annotations
+
+import html
+import io
+import json
+import math
+import re
+from typing import Any, Mapping, Sequence
+
+from matplotlib.backends.backend_agg import FigureCanvasAgg
+from matplotlib.figure import Figure
+from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
+
+DARK_PALETTE: dict[str, str] = {
+    "bg": "#0D0F18",
+    "surface": "#161A2B",
+    "surface_alt": "#101322",
+    "border": "#343D5E",
+    "text": "#F4F6FB",
+    "muted": "#9BA7C9",
+    "accent": "#FF2A2A",
+    "emerald": "#22FF88",
+    "rose": "#FF4D6D",
+    "amber": "#FFD700",
+    "cyan": "#00E5FF",
+}
+
+NODE_STYLE: dict[str, str] = {
+    "Driver": "#C084FC",
+    "Constructor": "#FFD700",
+    "Race": "#FF2A2A",
+    "Circuit": "#00E5FF",
+    "Result": "#22FF88",
+    "Qualifying": "#818CF8",
+    "PitStop": "#FF8C42",
+    "Season": "#94A3B8",
+    "Status": "#2DD4BF",
+    "default": "#64748B",
+}
+
+_BAND_ORDER: dict[str, int] = {
+    "Race": 0,
+    "Circuit": 0,
+    "Season": 0,
+    "Result": 1,
+    "Qualifying": 1,
+    "PitStop": 1,
+    "Driver": 2,
+    "Constructor": 3,
+    "Status": 3,
+}
+_BAND_X_FRACTION: dict[int, float] = {
+    0: 0.14,
+    1: 0.42,
+    2: 0.71,
+    3: 0.90,
+}
+
+
+def _safe_script_json(payload: Any) -> str:
+    raw = json.dumps(payload, ensure_ascii=False, default=str)
+    return raw.replace("&", "\\u0026").replace("<", "\\u003c").replace(">", "\\u003e")
+
+
+def _compact_gp_name(name: str) -> str:
+    return re.sub(r"\s+Grand Prix$", " GP", name.strip(), flags=re.IGNORECASE)
+
+
+def format_node_label(node: Mapping[str, Any]) -> tuple[str, str, str]:
+    """Return (primary_label, short_name, subtitle) for one Neo4j evidence node."""
+    labels = [str(lbl) for lbl in (node.get("labels") or ())]
+    primary = labels[0] if labels else "Node"
+    props = node.get("properties") if isinstance(node.get("properties"), Mapping) else {}
+
+    if primary == "Driver":
+        full = f"{props.get('forename', '')} {props.get('surname', '')}".strip()
+        short = full or str(props.get("code") or props.get("driverRef") or props.get("driverId") or "Driver")
+        code = props.get("code")
+        sub = str(code) if code and str(code) != "\\N" else (
+            f"#{props['driverId']}" if "driverId" in props else ""
+        )
+        return primary, short, sub
+
+    if primary == "Constructor":
+        short = str(props.get("constructor_name") or props.get("name") or props.get("constructorRef") or "Constructor")
+        sub = f"#{props['constructorId']}" if "constructorId" in props else ""
+        return primary, short, sub
+
+    if primary == "Race":
+        year = props.get("year")
+        race_name = _compact_gp_name(str(props.get("name") or "Race"))
+        short = f"{year} {race_name}".strip() if year is not None else race_name
+        sub = str(props.get("date") or "")
+        return primary, short, sub
+
+    if primary == "Circuit":
+        short = str(props.get("circuit_name") or props.get("name") or "Circuit")
+        loc_parts = [str(p) for p in (props.get("circuit_loc"), props.get("circuit_country")) if p]
+        sub = ", ".join(loc_parts)
+        return primary, short, sub
+
+    if primary == "Result":
+        pos = props.get("positionOrder")
+        short = f"P{pos}" if pos is not None else f"Result #{props.get('resultId', '')}".strip()
+        sub_parts: list[str] = []
+        if props.get("grid") is not None:
+            sub_parts.append(f"G{props['grid']}")
+        if props.get("points") is not None:
+            try:
+                pts = float(props["points"])
+                sub_parts.append(f"{pts:g} pts")
+            except (TypeError, ValueError):
+                pass
+        return primary, short, " • ".join(sub_parts)
+
+    if primary == "Qualifying":
+        pos = props.get("position")
+        short = f"Q P{pos}" if pos is not None else f"Qual #{props.get('qualifyId', '')}".strip()
+        best_q = next((props.get(k) for k in ("q3", "q2", "q1") if props.get(k) and str(props.get(k)) != "\\N"), None)
+        return primary, short, str(best_q) if best_q else ""
+
+    if primary == "PitStop":
+        stop = props.get("stop")
+        short = f"Stop #{stop}" if stop is not None else f"Pit #{props.get('eventId', '')}".strip()
+        sub_parts = []
+        if props.get("lap") is not None:
+            sub_parts.append(f"Lap {props['lap']}")
+        if props.get("duration") is not None:
+            sub_parts.append(f"{props['duration']}s")
+        return primary, short, " • ".join(sub_parts)
+
+    if primary == "Status":
+        return primary, str(props.get("status") or f"Status #{props.get('statusId', '')}"), ""
+
+    if primary == "Season":
+        return primary, str(props.get("year") or "Season"), ""
+
+    fallback_name = str(props.get("name") or node.get("id") or primary)
+    return primary, fallback_name, ""
+
+
+def _compact_props_preview(props: Mapping[str, Any], max_items: int = 5) -> str:
+    parts: list[str] = []
+    for key, val in props.items():
+        if val is None or val == "\\N":
+            continue
+        parts.append(f"{key}={val}")
+        if len(parts) >= max_items:
+            break
+    return ", ".join(parts)
+
+
+def _node_sort_key(node: Mapping[str, Any]) -> tuple[int, str]:
+    props = node.get("properties") if isinstance(node.get("properties"), Mapping) else {}
+    for key in ("positionOrder", "position", "stop", "lap", "year", "driverId", "resultId"):
+        val = props.get(key)
+        if isinstance(val, (int, float)) and not isinstance(val, bool):
+            return (int(val), str(node.get("id") or ""))
+    return (999999, str(node.get("id") or ""))
+
+
+def _dedupe_trace_elements(
+    trace: Mapping[str, Any],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    nodes_by_id: dict[str, dict[str, Any]] = {}
+    for raw_node in trace.get("nodes") or ():
+        if not isinstance(raw_node, Mapping):
+            continue
+        node_id = str(raw_node.get("id") or "")
+        if not node_id or node_id in nodes_by_id:
+            continue
+        nodes_by_id[node_id] = dict(raw_node)
+
+    edges_by_id: dict[str, dict[str, Any]] = {}
+    for idx, raw_edge in enumerate(trace.get("edges") or ()):
+        if not isinstance(raw_edge, Mapping):
+            continue
+        edge_id = str(raw_edge.get("id") or f"edge_{idx}")
+        if edge_id in edges_by_id:
+            continue
+        edges_by_id[edge_id] = dict(raw_edge)
+    return list(nodes_by_id.values()), list(edges_by_id.values())
+
+
+def build_trace_tables(trace: Mapping[str, Any] | None) -> dict[str, Any] | None:
+    """Build deduplicated node/edge tables and enriched directed relationship statements."""
+    if trace is None:
+        return None
+    nodes, edges = _dedupe_trace_elements(trace)
+    node_meta: dict[str, tuple[str, str, str]] = {}
+    node_rows: list[dict[str, Any]] = []
+    for node in nodes:
+        node_id = str(node.get("id") or "")
+        primary, short_name, subtitle = format_node_label(node)
+        node_meta[node_id] = (primary, short_name, subtitle)
+        props = node.get("properties") if isinstance(node.get("properties"), Mapping) else {}
+        node_rows.append(
+            {
+                "id": node_id,
+                "labels": ":".join(str(lbl) for lbl in (node.get("labels") or (primary,))),
+                "display_name": f"{short_name} ({subtitle})" if subtitle else short_name,
+                "details": _compact_props_preview(props),
+            }
+        )
+
+    edge_rows: list[dict[str, Any]] = []
+    statements: list[str] = []
+    for edge in edges:
+        edge_id = str(edge.get("id") or "")
+        rel_type = str(edge.get("type") or "RELATED_TO")
+        src_id = str(edge.get("source") or "")
+        tgt_id = str(edge.get("target") or "")
+        src_lbl, src_name, src_sub = node_meta.get(src_id, ("Node", src_id or "?", ""))
+        tgt_lbl, tgt_name, tgt_sub = node_meta.get(tgt_id, ("Node", tgt_id or "?", ""))
+        src_desc = f"{src_name} [{src_sub}]" if src_sub else src_name
+        tgt_desc = f"{tgt_name} [{tgt_sub}]" if tgt_sub else tgt_name
+        edge_rows.append(
+            {
+                "id": edge_id,
+                "source_label": src_lbl,
+                "source_name": src_desc,
+                "relationship": rel_type,
+                "target_label": tgt_lbl,
+                "target_name": tgt_desc,
+            }
+        )
+        statements.append(f"({src_lbl}: {src_desc}) -[:{rel_type}]-> ({tgt_lbl}: {tgt_desc})")
+
+    return {
+        "node_rows": node_rows,
+        "edge_rows": edge_rows,
+        "statements": statements,
+        "raw_statements": list(trace.get("relationship_statements") or ()),
+        "has_graph": bool(node_rows),
+    }
+
+
+def compute_graph_layout(
+    nodes: Sequence[Mapping[str, Any]],
+    edges: Sequence[Mapping[str, Any]],
+    width: float = 960.0,
+    height: float = 460.0,
+) -> dict[str, tuple[float, float]]:
+    """Compute a deterministic pure-Python semantic layered (or circular) layout."""
+    del edges  # Layout respects semantic F1 bands with deterministic node sorting.
+    node_list = [dict(n) for n in nodes if isinstance(n, Mapping) and n.get("id")]
+    if not node_list:
+        return {}
+    if len(node_list) == 1:
+        return {str(node_list[0]["id"]): (width / 2.0, height / 2.0)}
+
+    bands: dict[int, list[dict[str, Any]]] = {0: [], 1: [], 2: [], 3: []}
+    unmapped: list[dict[str, Any]] = []
+    for node in node_list:
+        primary, _, _ = format_node_label(node)
+        band = _BAND_ORDER.get(primary)
+        if band is None:
+            unmapped.append(node)
+        else:
+            bands[band].append(node)
+
+    # Fallback circular layout if nodes do not map to standard F1 entity roles.
+    if unmapped or sum(1 for grp in bands.values() if grp) <= 1 and len(node_list) > 2:
+        if unmapped:
+            cx, cy = width / 2.0, height / 2.0
+            rx, ry = width * 0.36, height * 0.34
+            coords: dict[str, tuple[float, float]] = {}
+            for idx, node in enumerate(node_list):
+                angle = (2.0 * math.pi * idx) / len(node_list) - math.pi / 2.0
+                coords[str(node["id"])] = (
+                    cx + rx * math.cos(angle),
+                    cy + ry * math.sin(angle),
+                )
+            return coords
+
+    active_bands = [b for b, grp in bands.items() if grp]
+    coords = {}
+    margin_y = 64.0
+    usable_h = max(140.0, height - 2.0 * margin_y)
+
+    # Spread columns cleanly across active bands.
+    x_positions: dict[int, float] = {}
+    if len(active_bands) == 1:
+        x_positions[active_bands[0]] = width / 2.0
+    elif len(active_bands) == 2:
+        x_positions[active_bands[0]] = width * 0.28
+        x_positions[active_bands[1]] = width * 0.72
+    else:
+        for b in active_bands:
+            x_positions[b] = width * _BAND_X_FRACTION[b]
+
+    for band_idx in active_bands:
+        grp = sorted(bands[band_idx], key=_node_sort_key)
+        count = len(grp)
+        x = x_positions[band_idx]
+        if count == 1:
+            coords[str(grp[0]["id"])] = (x, height / 2.0)
+        else:
+            step = usable_h / max(1, count - 1)
+            for idx, node in enumerate(grp):
+                # Subtle horizontal stagger on dense middle bands keeps edge labels legible.
+                x_jitter = 0.0
+                if count > 10 and band_idx == 1:
+                    x_jitter = -18.0 if idx % 2 == 0 else 18.0
+                coords[str(node["id"])] = (x + x_jitter, margin_y + idx * step)
+    return coords
+
+
+def _scaled_canvas_height(nodes: Sequence[Mapping[str, Any]], base_height: float) -> float:
+    band_counts: dict[int, int] = {}
+    for node in nodes:
+        primary, _, _ = format_node_label(node)
+        band = _BAND_ORDER.get(primary, 1)
+        band_counts[band] = band_counts.get(band, 0) + 1
+    max_col = max(band_counts.values(), default=1)
+    if max_col <= 9:
+        return base_height
+    return max(base_height, max_col * 46.0 + 110.0)
+
+
+def render_interactive_subgraph_html(
+    trace: Mapping[str, Any] | None,
+    *,
+    height: int = 480,
+) -> str | None:
+    """Render a zero-CDN interactive inline SVG/JS subgraph viewer for Streamlit."""
+    if trace is None:
+        return None
+    nodes, edges = _dedupe_trace_elements(trace)
+    if not nodes:
+        return None
+
+    svg_width = 980.0
+    svg_height = _scaled_canvas_height(nodes, float(height))
+    positions = compute_graph_layout(nodes, edges, width=svg_width, height=svg_height)
+
+    present_labels: list[str] = []
+    node_payload: list[dict[str, Any]] = []
+    for node in nodes:
+        node_id = str(node["id"])
+        primary, short_name, subtitle = format_node_label(node)
+        if primary not in present_labels:
+            present_labels.append(primary)
+        x, y = positions.get(node_id, (svg_width / 2.0, svg_height / 2.0))
+        color = NODE_STYLE.get(primary, NODE_STYLE["default"])
+        props = dict(node.get("properties") or {}) if isinstance(node.get("properties"), Mapping) else {}
+        node_payload.append(
+            {
+                "id": node_id,
+                "label": primary,
+                "labels": [str(lbl) for lbl in (node.get("labels") or (primary,))],
+                "title": short_name,
+                "subtitle": subtitle,
+                "color": color,
+                "x": round(x, 2),
+                "y": round(y, 2),
+                "properties": props,
+            }
+        )
+
+    edge_payload: list[dict[str, Any]] = []
+    for idx, edge in enumerate(edges):
+        src = str(edge.get("source") or "")
+        tgt = str(edge.get("target") or "")
+        if src not in positions or tgt not in positions:
+            continue
+        edge_payload.append(
+            {
+                "id": str(edge.get("id") or f"e{idx}"),
+                "source": src,
+                "target": tgt,
+                "type": str(edge.get("type") or "RELATED_TO"),
+            }
+        )
+
+    legend_pills = "".join(
+        f'<span class="legend-chip"><span class="legend-dot" style="background:{html.escape(NODE_STYLE.get(lbl, NODE_STYLE["default"]))};"></span>{html.escape(lbl)}</span>'
+        for lbl in present_labels
+    )
+
+    graph_json = _safe_script_json(
+        {
+            "width": svg_width,
+            "height": svg_height,
+            "nodes": node_payload,
+            "edges": edge_payload,
+        }
+    )
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  * {{ box-sizing: border-box; }}
+  html, body {{
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #0D0F18;
+    color: #F4F6FB;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }}
+  .canvas-shell {{
+    position: relative;
+    width: 100%;
+    height: {int(height)}px;
+    border: 2px solid #343D5E;
+    border-radius: 0px;
+    background-color: #0D0F18;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 4px),
+      linear-gradient(to right, rgba(52, 61, 94, 0.22) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(52, 61, 94, 0.22) 1px, transparent 1px);
+    background-size: 100% 4px, 20px 20px, 20px 20px;
+    box-shadow: 4px 4px 0 #05060B;
+    overflow: hidden;
+  }}
+  .kerb-strip {{
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    z-index: 7;
+    background-image: repeating-linear-gradient(90deg, #FF2A2A 0 14px, #F4F6FB 14px 28px);
+    border-bottom: 1px solid #05060B;
+  }}
+  .toolbar {{
+    position: absolute;
+    top: 12px;
+    left: 10px;
+    right: 10px;
+    z-index: 5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+  }}
+  .legend, .controls {{
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: #101322;
+    border: 2px solid #343D5E;
+    border-radius: 0px;
+    box-shadow: 3px 3px 0 #05060B;
+    padding: 5px 8px;
+    pointer-events: auto;
+  }}
+  .legend-chip {{
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #F4F6FB;
+  }}
+  .legend-dot {{
+    width: 9px;
+    height: 9px;
+    border-radius: 0px;
+    display: inline-block;
+  }}
+  .count-pill {{
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    color: #9BA7C9;
+    margin-right: 4px;
+  }}
+  .ctrl-btn {{
+    background: #161A2B;
+    color: #F4F6FB;
+    border: 2px solid #4A5580;
+    border-radius: 0px;
+    box-shadow: 2px 2px 0 #05060B, inset 1px 1px 0 rgba(255,255,255,0.14);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    cursor: pointer;
+  }}
+  .ctrl-btn:hover {{
+    border-color: #00E5FF;
+    color: #FFFFFF;
+  }}
+  .ctrl-btn:active {{
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 #05060B;
+  }}
+  svg {{
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+    user-select: none;
+    shape-rendering: crispEdges;
+  }}
+  svg.panning {{ cursor: grabbing; }}
+  .node-group {{ cursor: pointer; }}
+  .node-group.dimmed {{ opacity: 0.22; }}
+  .edge-group.dimmed {{ opacity: 0.14; }}
+  .tooltip {{
+    position: absolute;
+    display: none;
+    z-index: 20;
+    max-width: 280px;
+    background: #101322;
+    border: 2px solid #00E5FF;
+    border-radius: 0px;
+    padding: 8px 10px;
+    font-size: 11px;
+    line-height: 1.4;
+    pointer-events: none;
+    box-shadow: 4px 4px 0 #05060B;
+  }}
+  .inspector {{
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    max-width: 500px;
+    z-index: 6;
+    background: #101322;
+    border: 2px solid #343D5E;
+    border-radius: 0px;
+    box-shadow: 3px 3px 0 #05060B;
+    padding: 6px 10px;
+    font-size: 11px;
+    color: #F4F6FB;
+  }}
+</style>
+</head>
+<body>
+<div class="canvas-shell" id="shell">
+  <div class="kerb-strip"></div>
+  <div class="toolbar">
+    <div class="legend">{legend_pills}</div>
+    <div class="controls">
+      <span class="count-pill">{len(node_payload)} NODES · {len(edge_payload)} EDGES</span>
+      <button class="ctrl-btn" id="zoomIn" title="Zoom in">+</button>
+      <button class="ctrl-btn" id="zoomOut" title="Zoom out">-</button>
+      <button class="ctrl-btn" id="resetView" title="Reset view">RESET</button>
+    </div>
+  </div>
+  <svg id="graphSvg" viewBox="0 0 {int(svg_width)} {int(min(svg_height, 560))}">
+    <defs>
+      <marker id="arrowHead" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+        <rect x="0" y="0" width="7" height="6" fill="#64748B"></rect>
+      </marker>
+      <marker id="arrowActive" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+        <rect x="0" y="0" width="7" height="6" fill="#00E5FF"></rect>
+      </marker>
+    </defs>
+    <g id="viewport"></g>
+  </svg>
+  <div class="tooltip" id="tooltip"></div>
+  <div class="inspector" id="inspector">Hover a node for Neo4j properties · Drag nodes or pan canvas · Click node to isolate paths</div>
+</div>
+<script>
+(function() {{
+  const DATA = {graph_json};
+  const svg = document.getElementById("graphSvg");
+  const viewport = document.getElementById("viewport");
+  const tooltip = document.getElementById("tooltip");
+  const inspector = document.getElementById("inspector");
+  const NS = "http://www.w3.org/2000/svg";
+
+  const nodesMap = new Map();
+  DATA.nodes.forEach(n => nodesMap.set(n.id, Object.assign({{}}, n)));
+  const edges = DATA.edges.map(e => Object.assign({{}}, e));
+
+  let scale = Math.min(1.0, (svg.viewBox.baseVal.height || 480) / DATA.height);
+  let tx = (DATA.width * (1 - scale)) / 2;
+  let ty = 12;
+  let focusedNodeId = null;
+  let draggingNode = null;
+  let panning = false;
+  let panStart = {{x: 0, y: 0}};
+
+  function applyTransform() {{
+    viewport.setAttribute("transform", `translate(${{tx.toFixed(1)}}, ${{ty.toFixed(1)}}) scale(${{scale.toFixed(3)}})`);
+  }}
+
+  function svgPoint(clientX, clientY) {{
+    const rect = svg.getBoundingClientRect();
+    const vb = svg.viewBox.baseVal;
+    const vx = ((clientX - rect.left) / rect.width) * vb.width;
+    const vy = ((clientY - rect.top) / rect.height) * vb.height;
+    return {{ x: (vx - tx) / scale, y: (vy - ty) / scale }};
+  }}
+
+  function makeEl(tag, attrs, parent) {{
+    const el = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs || {{}})) {{
+      el.setAttribute(k, String(v));
+    }}
+    if (parent) parent.appendChild(el);
+    return el;
+  }}
+
+  const edgeEls = [];
+  const edgeLayer = makeEl("g", {{id: "edgeLayer"}}, viewport);
+  const nodeLayer = makeEl("g", {{id: "nodeLayer"}}, viewport);
+
+  function edgePathGeometry(e) {{
+    const s = nodesMap.get(e.source);
+    const t = nodesMap.get(e.target);
+    const dx = t.x - s.x;
+    const dy = t.y - s.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    const ux = dx / dist;
+    const uy = dy / dist;
+    const padS = 54;
+    const padT = 58;
+    const sx = s.x + ux * Math.min(padS, dist * 0.35);
+    const sy = s.y + uy * Math.min(22, dist * 0.35);
+    const ex = t.x - ux * Math.min(padT, dist * 0.35);
+    const ey = t.y - uy * Math.min(22, dist * 0.35);
+    const cx = (sx + ex) / 2 - uy * 14;
+    const cy = (sy + ey) / 2 + ux * 14;
+    return {{
+      d: `M ${{sx.toFixed(1)}} ${{sy.toFixed(1)}} Q ${{cx.toFixed(1)}} ${{cy.toFixed(1)}} ${{ex.toFixed(1)}} ${{ey.toFixed(1)}}`,
+      mx: (sx + 2 * cx + ex) / 4,
+      my: (sy + 2 * cy + ey) / 4,
+    }};
+  }}
+
+  edges.forEach((e, idx) => {{
+    const g = makeEl("g", {{class: "edge-group"}}, edgeLayer);
+    const path = makeEl("path", {{
+      fill: "none",
+      stroke: "#475569",
+      "stroke-width": "1.6",
+      "marker-end": "url(#arrowHead)",
+    }}, g);
+    const pillWidth = Math.max(54, e.type.length * 5.8 + 10);
+    const pill = makeEl("rect", {{
+      width: pillWidth,
+      height: 15,
+      rx: 0,
+      fill: "#101322",
+      stroke: "#343D5E",
+      "stroke-width": "1.2",
+    }}, g);
+    const label = makeEl("text", {{
+      fill: "#9BA7C9",
+      "font-size": "8.5",
+      "font-family": "ui-monospace, Menlo, Consolas, monospace",
+      "text-anchor": "middle",
+      "dominant-baseline": "middle",
+    }}, g);
+    label.textContent = e.type;
+    edgeEls.push({{edge: e, g, path, pill, label, pillWidth}});
+  }});
+
+  function updateEdgePositions() {{
+    edgeEls.forEach(item => {{
+      const geom = edgePathGeometry(item.edge);
+      item.path.setAttribute("d", geom.d);
+      item.pill.setAttribute("x", (geom.mx - item.pillWidth / 2).toFixed(1));
+      item.pill.setAttribute("y", (geom.my - 7.5).toFixed(1));
+      item.label.setAttribute("x", geom.mx.toFixed(1));
+      item.label.setAttribute("y", (geom.my + 0.5).toFixed(1));
+    }});
+  }}
+
+  const nodeEls = new Map();
+  DATA.nodes.forEach(n => {{
+    const g = makeEl("g", {{class: "node-group"}}, nodeLayer);
+    const boxW = Math.min(188, Math.max(114, Math.max(n.title.length, n.subtitle.length) * 6.8 + 28));
+    const boxH = n.subtitle ? 44 : 34;
+    makeEl("rect", {{
+      x: -boxW / 2 + 4, y: -boxH / 2 + 4, width: boxW, height: boxH, rx: 0,
+      fill: "#05060B",
+    }}, g);
+    makeEl("rect", {{
+      x: -boxW / 2, y: -boxH / 2, width: boxW, height: boxH, rx: 0,
+      fill: "#161A2B", stroke: n.color, "stroke-width": "2",
+    }}, g);
+    makeEl("rect", {{
+      x: -boxW / 2, y: -boxH / 2, width: 6, height: boxH, rx: 0,
+      fill: n.color,
+    }}, g);
+    const tag = makeEl("text", {{
+      x: -boxW / 2 + 13, y: -boxH / 2 + 11,
+      fill: n.color, "font-size": "8.5", "font-weight": "700",
+      "letter-spacing": "0.06em",
+    }}, g);
+    tag.textContent = n.label.toUpperCase();
+    const title = makeEl("text", {{
+      x: -boxW / 2 + 13, y: n.subtitle ? 3 : 6,
+      fill: "#F4F6FB", "font-size": "11", "font-weight": "700",
+    }}, g);
+    title.textContent = n.title.length > 23 ? n.title.slice(0, 22) + "…" : n.title;
+    if (n.subtitle) {{
+      const sub = makeEl("text", {{
+        x: -boxW / 2 + 13, y: 15,
+        fill: "#9BA7C9", "font-size": "9.2",
+        "font-family": "ui-monospace, Menlo, Consolas, monospace",
+      }}, g);
+      sub.textContent = n.subtitle.length > 26 ? n.subtitle.slice(0, 25) + "…" : n.subtitle;
+    }}
+
+    g.addEventListener("mouseenter", (evt) => showTooltip(evt, n));
+    g.addEventListener("mousemove", (evt) => moveTooltip(evt));
+    g.addEventListener("mouseleave", () => {{ tooltip.style.display = "none"; }});
+    g.addEventListener("mousedown", (evt) => {{
+      evt.stopPropagation();
+      draggingNode = {{ id: n.id, moved: false, startX: evt.clientX, startY: evt.clientY }};
+    }});
+    g.addEventListener("click", (evt) => {{
+      evt.stopPropagation();
+      if (draggingNode && draggingNode.moved) return;
+      focusedNodeId = (focusedNodeId === n.id) ? null : n.id;
+      applyFocus();
+    }});
+
+    nodeEls.set(n.id, g);
+  }});
+
+  function updateNodeTransforms() {{
+    nodesMap.forEach((n, id) => {{
+      const g = nodeEls.get(id);
+      if (g) g.setAttribute("transform", `translate(${{n.x.toFixed(1)}}, ${{n.y.toFixed(1)}})`);
+    }});
+  }}
+
+  function showTooltip(evt, n) {{
+    tooltip.replaceChildren();
+    const header = document.createElement("div");
+    header.style.fontWeight = "700";
+    header.style.color = n.color;
+    header.style.marginBottom = "4px";
+    header.textContent = `${{n.label}}: ${{n.title}}`;
+    tooltip.appendChild(header);
+    const entries = Object.entries(n.properties || {{}}).slice(0, 8);
+    if (!entries.length) {{
+      const empty = document.createElement("div");
+      empty.style.color = "#9CA3AF";
+      empty.textContent = "No additional properties";
+      tooltip.appendChild(empty);
+    }} else {{
+      entries.forEach(([k, v]) => {{
+        const row = document.createElement("div");
+        row.style.fontFamily = "ui-monospace, Menlo, Consolas, monospace";
+        row.textContent = `${{k}}: ${{v}}`;
+        tooltip.appendChild(row);
+      }});
+    }}
+    tooltip.style.display = "block";
+    moveTooltip(evt);
+  }}
+
+  function moveTooltip(evt) {{
+    const shellRect = document.getElementById("shell").getBoundingClientRect();
+    const left = Math.min(shellRect.width - 290, Math.max(10, evt.clientX - shellRect.left + 12));
+    const top = Math.min(shellRect.height - 130, Math.max(46, evt.clientY - shellRect.top + 12));
+    tooltip.style.left = left + "px";
+    tooltip.style.top = top + "px";
+  }}
+
+  function applyFocus() {{
+    if (!focusedNodeId) {{
+      nodeEls.forEach(g => g.classList.remove("dimmed"));
+      edgeEls.forEach(item => {{
+        item.g.classList.remove("dimmed");
+        item.path.setAttribute("stroke", "#475569");
+        item.path.setAttribute("marker-end", "url(#arrowHead)");
+      }});
+      inspector.textContent = "Hover a node for Neo4j properties · Drag nodes or pan canvas · Click node to isolate paths";
+      return;
+    }}
+    const connected = new Set([focusedNodeId]);
+    const relNotes = [];
+    edgeEls.forEach(item => {{
+      const match = item.edge.source === focusedNodeId || item.edge.target === focusedNodeId;
+      if (match) {{
+        connected.add(item.edge.source);
+        connected.add(item.edge.target);
+        item.g.classList.remove("dimmed");
+        item.path.setAttribute("stroke", "#38BDF8");
+        item.path.setAttribute("marker-end", "url(#arrowActive)");
+        const s = nodesMap.get(item.edge.source);
+        const t = nodesMap.get(item.edge.target);
+        relNotes.push(`${{s.title}} -[:${{item.edge.type}}]-> ${{t.title}}`);
+      }} else {{
+        item.g.classList.add("dimmed");
+        item.path.setAttribute("stroke", "#475569");
+        item.path.setAttribute("marker-end", "url(#arrowHead)");
+      }}
+    }});
+    nodeEls.forEach((g, id) => {{
+      if (connected.has(id)) g.classList.remove("dimmed");
+      else g.classList.add("dimmed");
+    }});
+    const fn = nodesMap.get(focusedNodeId);
+    inspector.textContent = `${{fn.label}}: ${{fn.title}} · ` + (relNotes.slice(0, 3).join(" | ") || "Isolated node");
+  }}
+
+  svg.addEventListener("mousedown", (evt) => {{
+    if (draggingNode) return;
+    panning = true;
+    panStart = {{ x: evt.clientX, y: evt.clientY, tx, ty }};
+    svg.classList.add("panning");
+  }});
+
+  window.addEventListener("mousemove", (evt) => {{
+    if (draggingNode) {{
+      if (Math.hypot(evt.clientX - draggingNode.startX, evt.clientY - draggingNode.startY) > 3) {{
+        draggingNode.moved = true;
+      }}
+      const pt = svgPoint(evt.clientX, evt.clientY);
+      const n = nodesMap.get(draggingNode.id);
+      if (n) {{
+        n.x = pt.x;
+        n.y = pt.y;
+        updateNodeTransforms();
+        updateEdgePositions();
+      }}
+      return;
+    }}
+    if (panning) {{
+      const rect = svg.getBoundingClientRect();
+      const vb = svg.viewBox.baseVal;
+      tx = panStart.tx + ((evt.clientX - panStart.x) / rect.width) * vb.width;
+      ty = panStart.ty + ((evt.clientY - panStart.y) / rect.height) * vb.height;
+      applyTransform();
+    }}
+  }});
+
+  window.addEventListener("mouseup", () => {{
+    draggingNode = null;
+    panning = false;
+    svg.classList.remove("panning");
+  }});
+
+  svg.addEventListener("click", () => {{
+    if (focusedNodeId) {{
+      focusedNodeId = null;
+      applyFocus();
+    }}
+  }});
+
+  svg.addEventListener("wheel", (evt) => {{
+    evt.preventDefault();
+    const factor = evt.deltaY < 0 ? 1.1 : 0.9;
+    scale = Math.min(2.4, Math.max(0.42, scale * factor));
+    applyTransform();
+  }}, {{ passive: false }});
+
+  document.getElementById("zoomIn").addEventListener("click", () => {{
+    scale = Math.min(2.4, scale * 1.15);
+    applyTransform();
+  }});
+  document.getElementById("zoomOut").addEventListener("click", () => {{
+    scale = Math.max(0.42, scale * 0.85);
+    applyTransform();
+  }});
+  document.getElementById("resetView").addEventListener("click", () => {{
+    DATA.nodes.forEach(orig => {{
+      const n = nodesMap.get(orig.id);
+      if (n) {{ n.x = orig.x; n.y = orig.y; }}
+    }});
+    scale = Math.min(1.0, (svg.viewBox.baseVal.height || 480) / DATA.height);
+    tx = (DATA.width * (1 - scale)) / 2;
+    ty = 12;
+    focusedNodeId = null;
+    updateNodeTransforms();
+    updateEdgePositions();
+    applyFocus();
+    applyTransform();
+  }});
+
+  updateNodeTransforms();
+  updateEdgePositions();
+  applyTransform();
+}})();
+</script>
+</body>
+</html>"""
+
+
+def render_subgraph_matplotlib(
+    trace: Mapping[str, Any] | None,
+    *,
+    figsize: tuple[float, float] = (10.5, 5.4),
+    dark: bool = True,
+) -> Figure | None:
+    """Render a deterministic Matplotlib figure of the retrieval trace subgraph."""
+    if trace is None:
+        return None
+    nodes, edges = _dedupe_trace_elements(trace)
+    if not nodes:
+        return None
+
+    bg = DARK_PALETTE["bg"] if dark else "#FFFFFF"
+    card_bg = DARK_PALETTE["surface"] if dark else "#F8FAFC"
+    fg = DARK_PALETTE["text"] if dark else "#0F172A"
+    muted = DARK_PALETTE["muted"] if dark else "#475569"
+    edge_col = "#64748B" if dark else "#94A3B8"
+
+    canvas_w = 100.0
+    base_h = 56.0
+    band_counts: dict[int, int] = {}
+    for node in nodes:
+        primary, _, _ = format_node_label(node)
+        b = _BAND_ORDER.get(primary, 1)
+        band_counts[b] = band_counts.get(b, 0) + 1
+    max_col = max(band_counts.values(), default=1)
+    canvas_h = base_h if max_col <= 8 else max(base_h, max_col * 6.5 + 14.0)
+    fig_h = figsize[1] if max_col <= 8 else max(figsize[1], min(11.5, max_col * 0.56 + 1.5))
+
+    fig = Figure(figsize=(figsize[0], fig_h), dpi=150, facecolor=bg)
+    ax = fig.add_subplot(111)
+    ax.set_facecolor(bg)
+    ax.set_xlim(0, canvas_w)
+    ax.set_ylim(0, canvas_h)
+    ax.invert_yaxis()
+    ax.axis("off")
+
+    positions = compute_graph_layout(nodes, edges, width=canvas_w, height=canvas_h)
+
+    for edge in edges:
+        src = str(edge.get("source") or "")
+        tgt = str(edge.get("target") or "")
+        if src not in positions or tgt not in positions:
+            continue
+        x1, y1 = positions[src]
+        x2, y2 = positions[tgt]
+        arrow = FancyArrowPatch(
+            (x1, y1),
+            (x2, y2),
+            connectionstyle="arc3,rad=0.06",
+            arrowstyle="-|>,head_length=5,head_width=3",
+            linewidth=1.1,
+            color=edge_col,
+            alpha=0.82,
+            shrinkA=18,
+            shrinkB=18,
+            zorder=1,
+        )
+        ax.add_patch(arrow)
+        mx, my = (x1 + x2) / 2.0, (y1 + y2) / 2.0
+        ax.text(
+            mx,
+            my,
+            str(edge.get("type") or ""),
+            fontsize=6.5,
+            family="monospace",
+            color=muted,
+            ha="center",
+            va="center",
+            bbox={"boxstyle": "square,pad=0.18", "facecolor": bg, "edgecolor": "none", "alpha": 0.9},
+            zorder=2,
+        )
+
+    present_labels: list[str] = []
+    for node in nodes:
+        node_id = str(node["id"])
+        primary, short_name, subtitle = format_node_label(node)
+        if primary not in present_labels:
+            present_labels.append(primary)
+        color = NODE_STYLE.get(primary, NODE_STYLE["default"])
+        x, y = positions.get(node_id, (canvas_w / 2.0, canvas_h / 2.0))
+        label_text = f"{primary.upper()}\n{short_name[:22]}"
+        if subtitle:
+            label_text += f"\n{subtitle[:24]}"
+        box_w = min(23.0, max(12.5, max(len(short_name[:22]), len(subtitle[:24])) * 0.72 + 4.0))
+        box_h = 5.4 if subtitle else 4.2
+        shadow = FancyBboxPatch(
+            (x - box_w / 2.0 + 0.7, y - box_h / 2.0 + 0.7),
+            box_w,
+            box_h,
+            boxstyle="square,pad=0.32",
+            facecolor="#05060B",
+            edgecolor="none",
+            zorder=2.5,
+        )
+        ax.add_patch(shadow)
+        patch = FancyBboxPatch(
+            (x - box_w / 2.0, y - box_h / 2.0),
+            box_w,
+            box_h,
+            boxstyle="square,pad=0.32",
+            facecolor=card_bg,
+            edgecolor=color,
+            linewidth=1.6,
+            zorder=3,
+        )
+        ax.add_patch(patch)
+        ax.text(
+            x,
+            y,
+            label_text,
+            fontsize=6.8,
+            family="monospace",
+            color=fg,
+            ha="center",
+            va="center",
+            linespacing=1.22,
+            zorder=4,
+        )
+
+    template_name = str(trace.get("template_name") or "Neo4j Evidence Subgraph")
+    legend_text = "  |  ".join(present_labels)
+    ax.set_title(
+        f"KNOWLEDGE GRAPH EVIDENCE · {template_name.upper()}",
+        fontsize=10.0,
+        family="monospace",
+        fontweight="bold",
+        color=fg,
+        loc="left",
+        pad=10,
+    )
+    fig.text(
+        0.02,
+        0.015,
+        f"Nodes: {len(nodes)} · Edges: {len(edges)} · Types: {legend_text}",
+        fontsize=7.5,
+        family="monospace",
+        color=muted,
+    )
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.90, bottom=0.06)
+    return fig
+
+
+def figure_to_png_bytes(fig: Figure, dpi: int = 160) -> bytes:
+    """Render an object-oriented Matplotlib Figure cleanly into PNG bytes."""
+    FigureCanvasAgg(fig)
+    buffer = io.BytesIO()
+    fig.savefig(buffer, format="png", dpi=dpi, facecolor=fig.get_facecolor())
+    return buffer.getvalue()
+
+
+def render_shap_chart_matplotlib(
+    shap_payload: Mapping[str, Any],
+    feature_labels: Mapping[str, str] | None = None,
+    *,
+    top_n: int = 12,
+    dark: bool = True,
+) -> Figure:
+    """Render a diverging horizontal bar chart of local SHAP log-odds contributions."""
+    bg = DARK_PALETTE["bg"] if dark else "#FFFFFF"
+    panel = DARK_PALETTE["surface"] if dark else "#F8FAFC"
+    fg = DARK_PALETTE["text"] if dark else "#0F172A"
+    muted = DARK_PALETTE["muted"] if dark else "#475569"
+    grid_col = DARK_PALETTE["border"] if dark else "#E2E8F0"
+
+    contributions = list(shap_payload.get("feature_contributions") or ())
+    ranked = sorted(
+        contributions,
+        key=lambda item: abs(float(item.get("shap_value", 0.0))),
+        reverse=True,
+    )[: max(1, int(top_n))]
+    ranked = list(reversed(ranked))
+
+    labels_map = dict(feature_labels or {})
+    y_labels: list[str] = []
+    values: list[float] = []
+    colors: list[str] = []
+    for item in ranked:
+        feat = str(item.get("feature") or "")
+        human = labels_map.get(feat, feat.replace("_", " ").title())
+        fval = float(item.get("feature_value", 0.0))
+        fval_str = f"{int(fval)}" if fval.is_integer() else f"{fval:.2f}"
+        y_labels.append(f"{human}  [{fval_str}]")
+        sval = float(item.get("shap_value", 0.0))
+        values.append(sval)
+        colors.append(DARK_PALETTE["emerald"] if sval >= 0 else DARK_PALETTE["rose"])
+
+    fig = Figure(figsize=(8.6, max(4.2, 0.42 * len(ranked) + 1.6)), dpi=150, facecolor=bg)
+    ax = fig.add_subplot(111)
+    ax.set_facecolor(panel)
+
+    y_pos = list(range(len(ranked)))
+    ax.barh(y_pos, values, color=colors, height=0.62, edgecolor=bg, linewidth=1.2, zorder=3)
+    ax.axvline(0.0, color=muted, linestyle="--", linewidth=1.0, zorder=2)
+    ax.grid(axis="x", color=grid_col, linestyle=":", linewidth=0.8, zorder=1)
+
+    max_abs = max((abs(v) for v in values), default=0.5)
+    pad = max(0.08, max_abs * 0.24)
+    ax.set_xlim(-max_abs - pad, max_abs + pad)
+    ax.set_yticks(y_pos)
+    ax.set_yticklabels(y_labels, fontsize=8.3, family="monospace", color=fg)
+    ax.tick_params(axis="x", colors=muted, labelsize=8.0)
+    for spine in ("left", "right", "bottom"):
+        ax.spines[spine].set_color(grid_col)
+        ax.spines[spine].set_linewidth(1.5)
+    ax.spines["top"].set_color(DARK_PALETTE["accent"])
+    ax.spines["top"].set_linewidth(2.2)
+
+    offset = max(0.015, max_abs * 0.03)
+    for idx, sval in enumerate(values):
+        ha = "left" if sval >= 0 else "right"
+        x_txt = sval + offset if sval >= 0 else sval - offset
+        ax.text(
+            x_txt,
+            idx,
+            f"{sval:+.3f}",
+            va="center",
+            ha=ha,
+            fontsize=7.8,
+            family="monospace",
+            color=fg,
+            zorder=4,
+        )
+
+    base_val = float(shap_payload.get("base_value", 0.0))
+    raw_score = float(shap_payload.get("raw_score", 0.0))
+    prob = float(shap_payload.get("model_probability", 0.0)) * 100.0
+    ax.set_title(
+        "LOCAL SHAP CONTRIBUTIONS (LOG-ODDS)",
+        loc="left",
+        fontsize=10.2,
+        family="monospace",
+        fontweight="bold",
+        color=fg,
+        pad=22,
+    )
+    ax.text(
+        0.0,
+        1.035,
+        f"Model reliance (associative, not causal) · Base: {base_val:+.3f} -> Raw: {raw_score:+.3f} -> P: {prob:.1f}%",
+        transform=ax.transAxes,
+        fontsize=7.8,
+        family="monospace",
+        color=muted,
+    )
+    ax.set_xlabel("SHAP contribution to podium log-odds (green raises, rose lowers)", fontsize=8.0, family="monospace", color=muted)
+    fig.tight_layout()
+    return fig
+
+
+def render_probability_gauge_html(
+    probability: float,
+    threshold: float,
+    predicted_label: str,
+    *,
+    actual_outcome: Mapping[str, Any] | None = None,
+    model_name: str = "LightGBM",
+) -> str:
+    """Render an HTML/CSS 16-bit segmented pixel probability gauge pinned at threshold."""
+    prob_clamped = max(0.0, min(1.0, float(probability)))
+    thresh_clamped = max(0.0, min(1.0, float(threshold)))
+    prob_pct = prob_clamped * 100.0
+    thresh_pct = thresh_clamped * 100.0
+    is_podium = prob_clamped >= thresh_clamped
+
+    badge_bg = "#10281C" if is_podium else "#1A2033"
+    badge_fg = "#22FF88" if is_podium else "#CBD5E1"
+    badge_border = "#22FF88" if is_podium else "#475569"
+    lit_color = "#22FF88" if is_podium else "#00E5FF"
+    lit_shadow = "0 0 6px rgba(34,255,136,0.45)" if is_podium else "0 0 6px rgba(0,229,255,0.4)"
+
+    lit_blocks = round(prob_clamped * 20)
+    if prob_clamped > 0 and lit_blocks == 0:
+        lit_blocks = 1
+    blocks_html = "".join(
+        (
+            f'<div style="flex:1;height:18px;background:{lit_color};border:1px solid #0D0F18;'
+            f'box-shadow:{lit_shadow};"></div>'
+            if idx < lit_blocks
+            else '<div style="flex:1;height:18px;background:#101322;border:1px solid #27304D;"></div>'
+        )
+        for idx in range(20)
+    )
+
+    # Pure CSS/div 8x8 pixel trophy (podium) or checkered flag (non-podium) — immune to SVG sanitizers.
+    if is_podium:
+        icon_html = (
+            '<div aria-hidden="true" style="display:grid;grid-template-columns:repeat(5,4px);gap:1px;padding:4px;background:#101322;border:2px solid #FFD700;">'
+            '<div style="width:4px;height:4px;background:#FFD700;"></div>'
+            '<div style="width:4px;height:4px;background:#FFD700;"></div>'
+            '<div style="width:4px;height:4px;background:#FFD700;"></div>'
+            '<div style="width:4px;height:4px;background:#FFD700;"></div>'
+            '<div style="width:4px;height:4px;background:#FFD700;"></div>'
+            '<div style="width:4px;height:4px;background:transparent;"></div>'
+            '<div style="width:4px;height:4px;background:#FFD700;"></div>'
+            '<div style="width:4px;height:4px;background:#FFF4B8;"></div>'
+            '<div style="width:4px;height:4px;background:#FFD700;"></div>'
+            '<div style="width:4px;height:4px;background:transparent;"></div>'
+            '<div style="width:4px;height:4px;background:transparent;"></div>'
+            '<div style="width:4px;height:4px;background:transparent;"></div>'
+            '<div style="width:4px;height:4px;background:#FFD700;"></div>'
+            '<div style="width:4px;height:4px;background:transparent;"></div>'
+            '<div style="width:4px;height:4px;background:transparent;"></div>'
+            '<div style="width:4px;height:4px;background:transparent;"></div>'
+            '<div style="width:4px;height:4px;background:#FFD700;"></div>'
+            '<div style="width:4px;height:4px;background:#FFD700;"></div>'
+            '<div style="width:4px;height:4px;background:#FFD700;"></div>'
+            '<div style="width:4px;height:4px;background:transparent;"></div>'
+            '</div>'
+        )
+    else:
+        icon_html = (
+            '<div aria-hidden="true" style="display:grid;grid-template-columns:repeat(4,5px);gap:1px;padding:4px;background:#101322;border:2px solid #64748B;">'
+            '<div style="width:5px;height:5px;background:#F4F6FB;"></div>'
+            '<div style="width:5px;height:5px;background:#0D0F18;"></div>'
+            '<div style="width:5px;height:5px;background:#F4F6FB;"></div>'
+            '<div style="width:5px;height:5px;background:#0D0F18;"></div>'
+            '<div style="width:5px;height:5px;background:#0D0F18;"></div>'
+            '<div style="width:5px;height:5px;background:#F4F6FB;"></div>'
+            '<div style="width:5px;height:5px;background:#0D0F18;"></div>'
+            '<div style="width:5px;height:5px;background:#F4F6FB;"></div>'
+            '<div style="width:5px;height:5px;background:#F4F6FB;"></div>'
+            '<div style="width:5px;height:5px;background:#0D0F18;"></div>'
+            '<div style="width:5px;height:5px;background:#F4F6FB;"></div>'
+            '<div style="width:5px;height:5px;background:#0D0F18;"></div>'
+            '</div>'
+        )
+
+    actual_html = ""
+    if actual_outcome is not None:
+        pos = actual_outcome.get("position_order")
+        pts = actual_outcome.get("points")
+        actual_podium = bool(actual_outcome.get("is_podium"))
+        matched = actual_podium == is_podium
+        match_color = "#22FF88" if matched else "#FF4D6D"
+        match_label = "MATCH ✓" if matched else "MISS ✗"
+        pts_text = f"{float(pts):g} pts" if pts is not None else ""
+        actual_html = (
+            f'<div style="margin-top:10px;padding-top:8px;border-top:1px solid #27304D;font-size:12px;color:#9BA7C9;">'
+            f'Post-race display metadata (excluded from model &amp; LLM): '
+            f'<span style="color:#F4F6FB;font-family:ui-monospace,monospace;">'
+            f'Actual P{html.escape(str(pos))} · {html.escape(pts_text)} · '
+            f'{"Podium" if actual_podium else "Non-Podium"}</span> '
+            f'<span style="color:{match_color};font-weight:700;font-family:ui-monospace,monospace;margin-left:6px;">{match_label}</span>'
+            f"</div>"
+        )
+
+    return f"""
+<div style="background:#161A2B;border:2px solid #343D5E;border-left:5px solid #FF2A2A;border-radius:0px;box-shadow:4px 4px 0 #05060B;padding:16px 18px;margin-bottom:14px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+    <div style="display:flex;align-items:center;gap:12px;">
+      {icon_html}
+      <div>
+        <div style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#9BA7C9;font-weight:700;font-family:ui-monospace,monospace;">
+          {html.escape(model_name)} PRE-RACE PODIUM PROBABILITY
+        </div>
+        <div style="font-size:30px;font-weight:800;color:#F4F6FB;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;margin-top:2px;">
+          {prob_pct:.1f}%
+        </div>
+      </div>
+    </div>
+    <div style="text-align:right;">
+      <span style="display:inline-block;padding:5px 12px;border-radius:0px;background:{badge_bg};color:{badge_fg};border:2px solid {badge_border};box-shadow:2px 2px 0 #05060B;font-size:12px;font-weight:700;font-family:ui-monospace,monospace;letter-spacing:0.05em;">
+        {html.escape(predicted_label.upper())}
+      </span>
+      <div style="font-size:11px;color:#9BA7C9;font-family:ui-monospace,monospace;margin-top:6px;">
+        Decision threshold τ = {thresh_pct:.1f}% ({thresh_clamped:.2f})
+      </div>
+    </div>
+  </div>
+  <div style="position:relative;margin-top:14px;padding:3px;background:#0D0F18;border:2px solid #343D5E;">
+    <div style="display:flex;gap:2px;">
+      {blocks_html}
+    </div>
+    <div title="Threshold {thresh_pct:.1f}%" style="position:absolute;left:{thresh_pct:.2f}%;top:-6px;bottom:-6px;width:4px;background:#FF2A2A;box-shadow:0 0 8px rgba(255,42,42,0.85);"></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;font-size:10.5px;color:#9BA7C9;font-family:ui-monospace,monospace;margin-top:7px;">
+    <span>0%</span>
+    <span style="color:#FF6B6B;font-weight:700;">▲ THRESHOLD {thresh_pct:.1f}%</span>
+    <span>100%</span>
+  </div>
+  {actual_html}
+</div>
+"""
+
+
+def format_non_causal_shap_summary(
+    prediction_result: Mapping[str, Any],
+    feature_labels: Mapping[str, str] | None = None,
+) -> str:
+    """Format a deterministic non-causal plain-language summary of local SHAP values."""
+    prob_pct = float(prediction_result.get("probability", 0.0)) * 100.0
+    threshold = float(prediction_result.get("threshold", 0.29))
+    predicted_label = str(prediction_result.get("predicted_label") or "")
+    shap_block = prediction_result.get("shap") or {}
+    labels_map = dict(feature_labels or {})
+
+    def _fmt_contrib(item: Mapping[str, Any], verb: str) -> str:
+        feat = str(item.get("feature") or "")
+        human = labels_map.get(feat, feat.replace("_", " "))
+        fval = float(item.get("feature_value", 0.0))
+        fval_str = f"{int(fval)}" if fval.is_integer() else f"{fval:.3g}"
+        delta = abs(float(item.get("shap_value", 0.0)))
+        return f"{human} ({fval_str}) {verb} {delta:.3f}"
+
+    positives = list(shap_block.get("top_positive_contributors") or ())[:3]
+    negatives = list(shap_block.get("top_negative_contributors") or ())[:3]
+
+    parts = [
+        f"The saved LightGBM model outputs a {prob_pct:.1f}% pre-race podium probability "
+        f"(class: {predicted_label}, threshold {threshold:.2f})."
+    ]
+    if positives:
+        pos_text = "; ".join(_fmt_contrib(item, "added") for item in positives)
+        parts.append(f"Largest positive log-odds contributors: {pos_text}.")
+    if negatives:
+        neg_text = "; ".join(_fmt_contrib(item, "subtracted") for item in negatives)
+        parts.append(f"Largest negative log-odds contributors: {neg_text}.")
+    parts.append(
+        "These SHAP values describe saved-model reliance in log-odds units and do not represent causal effects."
+    )
+    return " ".join(parts)

@@ -1,0 +1,40 @@
+[client]
+toolbarMode = "viewer"
+
+[theme]
+base = "dark"
+primaryColor = "#D91E18"
+backgroundColor = "#0D0F18"
+secondaryBackgroundColor = "#161A2B"
+textColor = "#F4F6FB"
+borderColor = "#343D5E"
+linkColor = "#00E5FF"
+codeTextColor = "#7CF5C8"
+codeBackgroundColor = "#101322"
+dataframeHeaderBackgroundColor = "#1D243C"
+dataframeHeaderTextColor = "#F4F6FB"
+dataframeBorderColor = "#343D5E"
+headingFont = "Silkscreen:https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap"
+font = "'Pixelify Sans':https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap"
+codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap"
+baseFontSize = 15
+headingFontSizes = ["22px", "18px", "15px", "13px", "12px", "11px"]
+baseRadius = "none"
+buttonRadius = "none"
+showWidgetBorder = true
+showSidebarBorder = true
+paddingTop = "1rem"
+paddingBottom = "2rem"
+metricValueFontSize = "1.75rem"
+metricValueFontWeight = 700
+
+[theme.sidebar]
+backgroundColor = "#101322"
+secondaryBackgroundColor = "#191E33"
+textColor = "#F4F6FB"
+borderColor = "#343D5E"
+primaryColor = "#D91E18"
+linkColor = "#00E5FF"
+codeBackgroundColor = "#191E33"
+codeTextColor = "#7CF5C8"
+paddingTop = "0.75rem"
