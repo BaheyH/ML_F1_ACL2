@@ -502,6 +502,23 @@ class EndToEndIntegrationTests(TestCase):
         self.assertIsNotNone(at.session_state["pred_result"])
         self.assertEqual(at.session_state["pred_result"]["threshold"], 0.29)
 
+    def test_chat_singular_win_question_asks_for_year_instead_of_rephrase(self) -> None:
+        from streamlit.testing.v1 import AppTest
+
+        app_path = PROJECT_ROOT / "milestone3" / "app.py"
+        at = AppTest.from_file(str(app_path), default_timeout=20).run()
+        at.chat_input[0].set_value("how many races did lewis hamilton win").run()
+
+        self.assertEqual(len(at.exception), 0)
+        turn = at.session_state["m4_session"].history[-1]
+        self.assertEqual(turn["status"], "clarify_entities")
+        self.assertEqual(turn["intent"], "driver_season_performance")
+        self.assertEqual(turn["metric"], "wins")
+        self.assertEqual(turn["entities"], {"driver_id": 1})
+        self.assertEqual(turn["message"], "Please clarify year.")
+        self.assertIsNone(turn["trace"])
+        self.assertEqual(turn["answers"], [])
+
     def test_format_answer_html_renders_safe_markdown_and_escapes_scripts(self) -> None:
         raw = "Driver **Lewis Hamilton** has `17` podiums.\n<script>alert(1)</script>"
         rendered = format_answer_html(raw)

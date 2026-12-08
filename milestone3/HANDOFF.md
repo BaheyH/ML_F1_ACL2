@@ -1,8 +1,8 @@
 # Milestone 3 shared agent handoff
 
 Last verified: **2026-12-08 (Africa/Cairo)**. Branch: **`MS3`**.
-Overall state: **not submission-complete**; the integrated app, human ratings,
-and final error/improvement analysis are still pending.
+Overall state: **not submission-complete**; the app is integrated, while human
+ratings, final error/improvement analysis, and a full manual UI review remain.
 
 This is the working snapshot for all four members and their agents. Read the
 repository [implementation contract](../AGENTS.md) and, if available, the
@@ -170,6 +170,40 @@ prediction view is part of Member 4 integration.
   the normal Streamlit app.
 
 ## Change log
+
+- **2026-12-08 - Singular driver win phrasing fixed.** A user entered
+  "how many races did lewis hamilton win" while the cache held Hamilton and
+  season 2020; the app returned `clarify_intent` because the Member 1 rule
+  pattern matched `wins` but not `win`. Updated only the driver-season
+  pattern to accept either form and added a regression check for cached
+  season/metric replacement, missing-year clarification without a cache, and
+  preservation of race-winner routing. The exact phrase now parses as
+  `driver_season_performance` / `wins` with year 2020. The selected
+  embedding mode falls back to rule mode in this local Python environment
+  because `sentence-transformers` is not installed. Verification: 22 Member 1
+  tests, 112 M3 tests, and 50/50 offline QA routes pass with no CSV failures.
+  A later screenshot showed `clarify_intent` in the already-running browser
+  process, while a fresh Streamlit AppTest returned `clarify_entities` with
+  `wins`, Hamilton, and the message "Please clarify year." Added a focused
+  AppTest regression in `tests/test_integration.py`; the full M3 suite now
+  passes 113/113 tests. The app server
+  likely needs a full restart to load the changed imported classifier module.
+
+- **2026-12-08 - Independent post-push integration check.** Confirmed local
+  `MS3` matches the remote branch and the working tree was clean before this
+  note. Installed the declared `streamlit` dependency in the local Python
+  environment after the first suite could not import the app. Then 112 M3
+  tests and 21 Member 1 tests passed; `compileall` passed. Streamlit started
+  locally and its health endpoint returned HTTP 200. A live Member 4
+  controller call using Member 1 rule parsing, Member 2 Neo4j retrieval,
+  and two Groq models returned `success`, the `driver_season_podiums`
+  template, one real row, two answers without API errors, and a retrieval
+  trace for Hamilton's 2021 podium question. This verifies the controller
+  path; it does not replace a manual browser walkthrough of chat and
+  prediction interactions. The optional `sentence-transformers` package is
+  absent from this local Python environment, so embedding/hybrid UI mode
+  would currently fall back to rule mode. Human ratings and the final
+  report remain pending.
 
 - **2026-12-08 - Aggregate retrieval trace display simplified (Member 4).** In
   `app.py`, replaced the long graph-tab explanation for `driver_season_podiums`

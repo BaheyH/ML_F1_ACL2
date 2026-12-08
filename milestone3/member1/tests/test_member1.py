@@ -39,6 +39,22 @@ class MemberOneTests(unittest.TestCase):
         self.assertEqual(follow['entities']['year'],2020)
         self.assertEqual(follow['status'],'ready')
 
+    def test_singular_win_uses_cached_season_and_changes_metric(self):
+        previous={'intent':'driver_season_performance','metric':'podiums',
+                  'entities':{'driver_id':1,'year':2020}}
+        result=self.pipeline.parse('How many races did Lewis Hamilton win?',previous)
+        self.assertEqual(result['status'],'ready')
+        self.assertEqual(result['intent'],'driver_season_performance')
+        self.assertEqual(result['metric'],'wins')
+        self.assertEqual(result['entities'],{'driver_id':1,'year':2020})
+
+        without_cache=self.pipeline.parse('How many races did Lewis Hamilton win?')
+        self.assertEqual(without_cache['status'],'clarify_entities')
+        self.assertIn('year',without_cache['missing'])
+
+        race_winner=self.pipeline.parse('Who won the 2019 German Grand Prix?')
+        self.assertEqual(race_winner['intent'],'race_results')
+
     def test_out_of_scope_does_not_clear_entities(self):
         r=self.pipeline.parse('How many podiums did Lewis Hamilton get in 2021?')
         follow=self.pipeline.parse('What is the weather tomorrow?',{'intent':r['intent'],'metric':r['metric'],'entities':r['entities']})
