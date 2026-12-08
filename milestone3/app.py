@@ -198,19 +198,6 @@ def _pixel_podium_html() -> str:
     )
 
 
-def _pixel_starter_icon(idx: int) -> str:
-    accents = ("#FBBF24", "#34D399", "#38BDF8", "#F59E0B", "#C084FC", "#FB7185")
-    accent = accents[idx % len(accents)]
-    return (
-        f'<div aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;'
-        f'min-width:26px;height:22px;padding:0 6px;border-radius:6px;'
-        f'background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.10);'
-        f'border-top:2px solid {accent};color:{accent};'
-        f'font-family:\'JetBrains Mono\',monospace;font-size:10px;font-weight:600;flex-shrink:0;">'
-        f'{idx + 1:02d}</div>'
-    )
-
-
 def _inject_pixel_css(manual_field_css: str = "") -> None:
     st.html(
         f"""
@@ -942,34 +929,33 @@ def _render_sidebar(
 
     with st.sidebar:
         st.html('<div class="px-kerb"></div>')
-    st.sidebar.markdown("### Diagnostics & State")
-    highlight_facts = st.sidebar.toggle(
-        "Highlight Verified Facts",
-        value=True,
-        key="cfg_highlight_facts",
-    )
+    with st.sidebar.expander("Diagnostics & state", expanded=False):
+        highlight_facts = st.toggle(
+            "Highlight verified facts",
+            value=True,
+            key="cfg_highlight_facts",
+        )
 
-    if st.sidebar.button("Test Neo4j Connection", width="stretch"):
-        with _pixel_loader(
-            "TELEMETRY CHECK · PINGING NEO4J",
-            "Verifying read-only Neo4j AuraDB connectivity...",
-        ):
-            try:
-                with Neo4jReadOnlyClient() as graph:
-                    ok = graph.verify_connectivity()
-                st.session_state["neo4j_probe"] = ("ok", "Neo4j read-only connection verified.") if ok else ("err", "Neo4j check failed.")
-            except Neo4jClientError as exc:
-                st.session_state["neo4j_probe"] = ("err", str(exc))
+        if st.button("Test Neo4j connection", width="stretch"):
+            with _pixel_loader(
+                "TELEMETRY CHECK · PINGING NEO4J",
+                "Verifying read-only Neo4j AuraDB connectivity...",
+            ):
+                try:
+                    with Neo4jReadOnlyClient() as graph:
+                        ok = graph.verify_connectivity()
+                    st.session_state["neo4j_probe"] = ("ok", "Neo4j read-only connection verified.") if ok else ("err", "Neo4j check failed.")
+                except Neo4jClientError as exc:
+                    st.session_state["neo4j_probe"] = ("err", str(exc))
 
-    probe = st.session_state.get("neo4j_probe")
-    if probe:
-        if probe[0] == "ok":
-            st.sidebar.success(probe[1])
-        else:
-            st.sidebar.error(probe[1])
+        probe = st.session_state.get("neo4j_probe")
+        if probe:
+            if probe[0] == "ok":
+                st.success(probe[1])
+            else:
+                st.error(probe[1])
 
-    cache = session.cache
-    with st.sidebar:
+        cache = session.cache
         st.html(
             f'<div class="px-sidebar-card">'
             f'<div class="px-font" style="font-size:10px;color:#FFD700;margin-bottom:5px;">LIVE CACHE TELEMETRY</div>'
@@ -978,31 +964,28 @@ def _render_sidebar(
             f'<div><span style="color:#9BA7C9;">Status:</span> <span style="color:#00E5FF;">{html.escape(cache.status)}</span></div>'
             f'</div>'
         )
-    col_r1, col_r2 = st.sidebar.columns(2)
-    with col_r1:
-        if st.button("Reset Cache", width="stretch"):
-            session.reset_cache()
-            st.rerun()
-    with col_r2:
-        if st.button("Clear Chat", width="stretch"):
-            session.clear_history()
-            st.rerun()
+        col_r1, col_r2 = st.columns(2)
+        with col_r1:
+            if st.button("Reset cache", width="stretch"):
+                session.reset_cache()
+                st.rerun()
+        with col_r2:
+            if st.button("Clear chat", width="stretch"):
+                session.clear_history()
+                st.rerun()
 
-    with st.sidebar:
-        st.html('<div class="px-kerb"></div>')
-    telemetry = compute_session_telemetry(session.history)
-    if telemetry["total_turns"] > 0:
-        model_rows_list: list[str] = []
-        for m in telemetry["model_stats"]:
-            avg_txt = f"{m['avg_latency_s']:.2f}s" if m["avg_latency_s"] is not None else "—"
-            model_rows_list.append(
-                f'<div style="font-size:11px;color:#9BA7C9;margin-top:2px;">'
-                f'{html.escape(str(m["display_name"]))}: '
-                f'<span style="color:#F4F6FB;">{avg_txt}</span> '
-                f'({m["grounded"]}/{m["calls"]})</div>'
-            )
-        model_rows_html = "".join(model_rows_list)
-        with st.sidebar:
+        telemetry = compute_session_telemetry(session.history)
+        if telemetry["total_turns"] > 0:
+            model_rows_list: list[str] = []
+            for m in telemetry["model_stats"]:
+                avg_txt = f"{m['avg_latency_s']:.2f}s" if m["avg_latency_s"] is not None else "—"
+                model_rows_list.append(
+                    f'<div style="font-size:11px;color:#9BA7C9;margin-top:2px;">'
+                    f'{html.escape(str(m["display_name"]))}: '
+                    f'<span style="color:#F4F6FB;">{avg_txt}</span> '
+                    f'({m["grounded"]}/{m["calls"]})</div>'
+                )
+            model_rows_html = "".join(model_rows_list)
             st.html(
                 '<div class="px-sidebar-card">'
                 '<div class="px-font" style="font-size:10px;color:#00E5FF;margin-bottom:5px;">SESSION SCOREBOARD</div>'
@@ -1014,27 +997,27 @@ def _render_sidebar(
             )
 
     log_count = logger.record_count()
-    st.sidebar.markdown("### Turn Logs & Export")
-    st.sidebar.caption(f"Path: `{_relative_log_label(logger)}`")
-    st.sidebar.caption(f"Logged records: **{log_count}**")
-    st.sidebar.download_button(
-        "Download Session JSONL",
-        data=logger.read_text() or "",
-        file_name=logger.log_path.name,
-        mime="application/x-ndjson",
-        disabled=log_count == 0,
-        width="stretch",
-    )
-    st.sidebar.download_button(
-        "Export Session Report (.md)",
-        data=export_session_markdown(session, label_index=_load_label_index())
-        if session.history
-        else "",
-        file_name=f"{logger.log_path.stem}_report.md",
-        mime="text/markdown",
-        disabled=len(session.history) == 0,
-        width="stretch",
-    )
+    with st.sidebar.expander("Logs & export", expanded=False):
+        st.caption(f"Path: `{_relative_log_label(logger)}`")
+        st.caption(f"Logged records: **{log_count}**")
+        st.download_button(
+            "Download session JSONL",
+            data=logger.read_text() or "",
+            file_name=logger.log_path.name,
+            mime="application/x-ndjson",
+            disabled=log_count == 0,
+            width="stretch",
+        )
+        st.download_button(
+            "Export session report (.md)",
+            data=export_session_markdown(session, label_index=_load_label_index())
+            if session.history
+            else "",
+            file_name=f"{logger.log_path.stem}_report.md",
+            mime="text/markdown",
+            disabled=len(session.history) == 0,
+            width="stretch",
+        )
 
     demo_steps = compute_demo_checklist(
         session.history,
@@ -1273,34 +1256,33 @@ def _render_chat_view(
         st.warning(st.session_state["classifier_warning"])
 
     if not session.history:
-        st.markdown("#### Hotlap Starter Queries")
-        st.caption("Click any telemetry prompt to test multi-hop retrieval, subgraph visualization, clarifications, or refusals.")
-        cols = st.columns(3)
-        for idx, item in enumerate(STARTER_PROMPTS):
-            with cols[idx % 3]:
-                st.html(
-                    f'<div class="px-starter-card">'
-                    f'<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">'
-                    f'<div>'
-                    f'<div class="px-font" style="font-size:9.5px;font-weight:700;color:#00E5FF;text-transform:uppercase;letter-spacing:0.05em;">{html.escape(item["tag"])}</div>'
-                    f'<div class="px-font" style="font-size:13px;font-weight:700;color:#F4F6FB;margin:6px 0 4px 0;">{html.escape(item["title"])}</div>'
-                    f'</div>'
-                    f'{_pixel_starter_icon(idx)}'
-                    f'</div>'
-                    f'<div style="font-size:12.5px;color:#CBD5E1;margin-bottom:4px;">"{html.escape(item["question"])}"</div>'
-                    f'<div style="font-size:11px;color:#9BA7C9;font-family:ui-monospace,monospace;">{html.escape(item["hint"])}</div>'
-                    f'</div>'
-                )
-                if st.button("Run Query", key=f"starter_{idx}", width="stretch"):
-                    _run_chat_question(
-                        session,
-                        item["question"],
-                        classifier_mode=classifier_mode,
-                        model_pair=model_pair,
-                        prompt_style=prompt_style,
-                        provider=provider,
+        st.markdown("#### Start with a question")
+        st.caption("Choose a prompt to explore the race graph.")
+
+        def render_starters(items: list[dict[str, str]], offset: int = 0) -> None:
+            cols = st.columns(3)
+            for idx, item in enumerate(items, start=offset):
+                with cols[(idx - offset) % 3]:
+                    st.html(
+                        f'<div class="px-starter-card">'
+                        f'<div class="px-font" style="font-size:13px;font-weight:700;color:#F4F6FB;margin-bottom:5px;">{html.escape(item["title"])}</div>'
+                        f'<div style="font-size:12.5px;color:#CBD5E1;">{html.escape(item["question"])}</div>'
+                        f'</div>'
                     )
-                    st.rerun()
+                    if st.button("Run Query", key=f"starter_{idx}", width="stretch"):
+                        _run_chat_question(
+                            session,
+                            item["question"],
+                            classifier_mode=classifier_mode,
+                            model_pair=model_pair,
+                            prompt_style=prompt_style,
+                            provider=provider,
+                        )
+                        st.rerun()
+
+        render_starters(STARTER_PROMPTS[:3])
+        with st.expander("More examples", expanded=False):
+            render_starters(STARTER_PROMPTS[3:], offset=3)
 
     for idx, turn in enumerate(session.history):
         is_latest = idx == len(session.history) - 1
@@ -2065,8 +2047,6 @@ def main() -> None:
         if neo4j_ready
         else '<span class="px-pill px-pill-red">NEO4J UNCONFIGURED</span>'
     )
-    log_pill = f'<span class="px-pill">TURN LOG: {logger.record_count()}</span>'
-
     st.html(
         f"""
 <div class="px-banner">
@@ -2075,16 +2055,13 @@ def main() -> None:
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
         <span class="px-title">F1 TELEMETRY</span>
-        <span class="px-pill px-pill-red">GRAPH-RAG</span>
-        {_pixel_lights_html()}
       </div>
-      <div class="px-sub">Neo4j Knowledge Graph · Deterministic Cypher Templates · M1 LightGBM Predictor (τ = 0.29)</div>
+      <div class="px-sub">Knowledge graph · Race predictions</div>
     </div>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
     {neo4j_pill}
     {llm_pill}
-    {log_pill}
   </div>
 </div>
 """

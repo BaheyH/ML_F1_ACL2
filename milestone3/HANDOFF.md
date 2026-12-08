@@ -1,6 +1,6 @@
 # Milestone 3 shared agent handoff
 
-Last verified: **2026-12-07 (Africa/Cairo)**. Branch: **`MS3`**.
+Last verified: **2026-12-08 (Africa/Cairo)**. Branch: **`MS3`**.
 Overall state: **not submission-complete**; the integrated app, human ratings,
 and final error/improvement analysis are still pending.
 
@@ -29,7 +29,7 @@ and observed; it does not replace either source of requirements.
 | Intent and entities | Member 1 | The `member1/` package implements 12 labels, rule/embedding/hybrid classifiers, graph-scoped entity resolution from M1 raw CSVs, follow-ups, tests, and recorded evaluations. Its 21 tests and the 50-case Member 1-to-Member 2 offline route check pass. The older `src/intent_rules.py`, `src/intent_neural.py`, and `src/entities.py` remain scaffolds. | Review classifier errors and alias/follow-up limits; integrate the package into the app and add a full pipeline test. The real embedding model's recorded results were not rerun in this workspace. |
 | Graph retrieval and prediction | Member 2 | All 37 templates use team-approved counting policies and execute by default. The post-approval live run passed 47/47 cases against CSV gold; 50/50 rule-mode routes and 74 M3 tests pass. The saved LightGBM model, pre-race feature builder, SHAP and optional date-bounded graph context are available. | Connect the callable contracts to Members 3 and 4. See the [Member 2 guide](docs/member2_integration.md). |
 | LLM layer | Member 3 | The separate Groq comparison is complete: 50/50 QA routes, 47/47 live graph checks, 288/288 graph answer records (270 provider answers, 18 app-handled cases, zero API errors), and 30/30 prediction explanation answers over five local M1 cases. The 120-answer zero-shot sheet is ready with blank human ratings. The OpenRouter pilot stays separate. An end-to-end real Neo4j-to-Groq terminal check succeeded. See the [Groq baseline report](evaluation/results/groq_llm_baseline_report.md). | Obtain two independent ratings, score correctness/faithfulness and explanation fidelity, run one measured before/after improvement, and add conclusions to the report. See [the LLM contract](docs/llm_contract.md). |
-| State and integration | Member 4 | Implemented `src/session_state.py`, `src/tracing.py`, `src/graph_visualization.py`, `src/app_controller.py`, the two-view Streamlit UI in `app.py` (supporting both Groq and OpenRouter providers), and unit/integration/AppTest coverage in `tests/test_session_state.py` and `tests/test_integration.py`. The header and sidebar use the supplied F1 logo asset at `assets/f1-logo.png`. | Finish Member 3 2-rater human scoring, measured improvement, `docs/report.md`, visually confirm the updated header and sidebar, and finalize the `Milestone3` branch. |
+| State and integration | Member 4 | Implemented `src/session_state.py`, `src/tracing.py`, `src/graph_visualization.py`, `src/app_controller.py`, the two-view Streamlit UI in `app.py` (supporting both Groq and OpenRouter providers), and unit/integration/AppTest coverage in `tests/test_session_state.py` and `tests/test_integration.py`. The header and sidebar use the supplied F1 logo asset at `assets/f1-logo.png`. Starter prompts and secondary sidebar controls were simplified and visually reviewed on desktop and mobile. | Finish Member 3 2-rater human scoring, measured improvement, `docs/report.md`, and finalize the `Milestone3` branch. |
 
 The PDF assigns the final report across the team. Every member must be able to
 explain the full question-to-answer pipeline. **Milestone 2** refers to the
@@ -170,6 +170,25 @@ prediction view is part of Member 4 integration.
   the normal Streamlit app.
 
 ## Change log
+
+- **2026-12-08 - Starter prompts and sidebar simplified (Member 4).**
+  In `app.py`, the empty chat view now shows three starter prompts with only
+  their titles and questions; the remaining examples sit in a collapsed
+  expander. Moved diagnostics/cache/session controls and logs/exports into
+  separate collapsed sidebar sections while keeping provider, model, prompt,
+  and classifier controls visible. Removed the now-unused numbered starter
+  icon helper. Reviewed `impeccable shot` renders at 1440×900 and 390×844;
+  `git diff --check` passed. No tests or live services were used. Next: continue
+  pending report and evaluation work; no follow-up is required for this UI edit.
+
+- **2026-12-08 - Telemetry header simplified (Member 4).** Reduced the banner
+  in `app.py` to “F1 TELEMETRY,” the subtitle “Knowledge graph · Race
+  predictions,” and spaced Neo4j/provider status pills. Removed the Graph-RAG
+  badge, decorative start lights, implementation-detail subtitle, and turn-log
+  count from the banner; session logs remain available under the sidebar's
+  collapsed Logs & export section. Desktop banner render reviewed; mobile
+  capture showed the expanded sidebar. `git diff --check` passed. No tests or
+  live services were used. Next: no follow-up is required for this UI edit.
 
 - **2026-12-08 - Spatial + Swiss Minimalism + Dark Mode restyle (Member 4).**
   Restyled `.streamlit/config.toml`, `app.py`, and `src/graph_visualization.py` from 16-Bit Pixel GP to Spatial + Swiss Minimalism + Dark Mode (obsidian `#090A0D` canvas, frosted translucent glass cards with `backdrop-filter: blur`, `rgba(255,255,255,0.09)` hairline borders and specular top highlights, Swiss racing vermilion `#E10600` accent, `Space Grotesk` / `Inter` / `JetBrains Mono` typography, continuous pill progress bars, rounded corners, and `prefers-reduced-motion` / `prefers-reduced-transparency` fallbacks) while preserving all M4 widgets, test assertions, and Member 1–3 logic unchanged.
