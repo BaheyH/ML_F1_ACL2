@@ -15,30 +15,30 @@ from matplotlib.figure import Figure
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
 DARK_PALETTE: dict[str, str] = {
-    "bg": "#0D0F18",
-    "surface": "#161A2B",
-    "surface_alt": "#101322",
-    "border": "#343D5E",
-    "text": "#F4F6FB",
-    "muted": "#9BA7C9",
-    "accent": "#FF2A2A",
-    "emerald": "#22FF88",
-    "rose": "#FF4D6D",
-    "amber": "#FFD700",
-    "cyan": "#00E5FF",
+    "bg": "#090A0D",
+    "surface": "#12141B",
+    "surface_alt": "#0E1016",
+    "border": "#232734",
+    "text": "#F5F6F8",
+    "muted": "#9CA3AF",
+    "accent": "#E10600",
+    "emerald": "#34D399",
+    "rose": "#FB7185",
+    "amber": "#FBBF24",
+    "cyan": "#38BDF8",
 }
 
 NODE_STYLE: dict[str, str] = {
     "Driver": "#C084FC",
-    "Constructor": "#FFD700",
-    "Race": "#FF2A2A",
-    "Circuit": "#00E5FF",
-    "Result": "#22FF88",
+    "Constructor": "#FBBF24",
+    "Race": "#E10600",
+    "Circuit": "#38BDF8",
+    "Result": "#34D399",
     "Qualifying": "#818CF8",
-    "PitStop": "#FF8C42",
-    "Season": "#94A3B8",
+    "PitStop": "#FB923C",
+    "Season": "#9CA3AF",
     "Status": "#2DD4BF",
-    "default": "#64748B",
+    "default": "#6B7280",
 }
 
 _BAND_ORDER: dict[str, int] = {
@@ -412,28 +412,19 @@ def render_interactive_subgraph_html(
     height: {int(height)}px;
     border: 2px solid #343D5E;
     border-radius: 0px;
-    background-color: #0D0F18;
+    background-color: #0B0D12;
     background-image:
-      repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 4px),
-      linear-gradient(to right, rgba(52, 61, 94, 0.22) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(52, 61, 94, 0.22) 1px, transparent 1px);
-    background-size: 100% 4px, 20px 20px, 20px 20px;
-    box-shadow: 4px 4px 0 #05060B;
+      radial-gradient(ellipse 75% 45% at 50% 0%, rgba(255, 255, 255, 0.045), transparent 72%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 30px rgba(0, 0, 0, 0.42);
+    border-radius: 14px;
     overflow: hidden;
   }}
   .kerb-strip {{
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 4px;
-    z-index: 7;
-    background-image: repeating-linear-gradient(90deg, #FF2A2A 0 14px, #F4F6FB 14px 28px);
-    border-bottom: 1px solid #05060B;
+    display: none;
   }}
   .toolbar {{
     position: absolute;
-    top: 12px;
+    top: 10px;
     left: 10px;
     right: 10px;
     z-index: 5;
@@ -448,11 +439,13 @@ def render_interactive_subgraph_html(
     align-items: center;
     flex-wrap: wrap;
     gap: 8px;
-    background: #101322;
-    border: 2px solid #343D5E;
-    border-radius: 0px;
-    box-shadow: 3px 3px 0 #05060B;
-    padding: 5px 8px;
+    background: rgba(18, 20, 27, 0.80);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 10px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 20px rgba(0, 0, 0, 0.35);
+    padding: 6px 10px;
     pointer-events: auto;
   }}
   .legend-chip {{
@@ -460,40 +453,40 @@ def render_interactive_subgraph_html(
     align-items: center;
     gap: 5px;
     font-size: 11px;
-    font-weight: 700;
-    color: #F4F6FB;
+    font-weight: 600;
+    color: #F5F6F8;
   }}
   .legend-dot {{
-    width: 9px;
-    height: 9px;
-    border-radius: 0px;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
     display: inline-block;
   }}
   .count-pill {{
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 11px;
-    color: #9BA7C9;
+    color: #9CA3AF;
     margin-right: 4px;
   }}
   .ctrl-btn {{
-    background: #161A2B;
-    color: #F4F6FB;
-    border: 2px solid #4A5580;
-    border-radius: 0px;
-    box-shadow: 2px 2px 0 #05060B, inset 1px 1px 0 rgba(255,255,255,0.14);
+    background: rgba(255, 255, 255, 0.05);
+    color: #F5F6F8;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 7px;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 11px;
-    font-weight: 700;
-    padding: 3px 8px;
+    font-weight: 600;
+    padding: 4px 9px;
     cursor: pointer;
+    transition: border-color 140ms ease, background-color 140ms ease, transform 100ms ease;
   }}
   .ctrl-btn:hover {{
-    border-color: #00E5FF;
+    border-color: #38BDF8;
+    background: rgba(56, 189, 248, 0.12);
     color: #FFFFFF;
   }}
   .ctrl-btn:active {{
-    transform: translate(1px, 1px);
-    box-shadow: 1px 1px 0 #05060B;
+    transform: scale(0.96);
   }}
   svg {{
     width: 100%;
@@ -501,7 +494,6 @@ def render_interactive_subgraph_html(
     display: block;
     cursor: grab;
     user-select: none;
-    shape-rendering: crispEdges;
   }}
   svg.panning {{ cursor: grabbing; }}
   .node-group {{ cursor: pointer; }}
@@ -512,28 +504,30 @@ def render_interactive_subgraph_html(
     display: none;
     z-index: 20;
     max-width: 280px;
-    background: #101322;
-    border: 2px solid #00E5FF;
-    border-radius: 0px;
-    padding: 8px 10px;
+    background: rgba(15, 17, 23, 0.92);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 10px;
+    padding: 9px 11px;
     font-size: 11px;
-    line-height: 1.4;
+    line-height: 1.45;
     pointer-events: none;
-    box-shadow: 4px 4px 0 #05060B;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
   }}
   .inspector {{
     position: absolute;
     bottom: 10px;
     left: 10px;
-    max-width: 500px;
+    max-width: 520px;
     z-index: 6;
-    background: #101322;
-    border: 2px solid #343D5E;
-    border-radius: 0px;
-    box-shadow: 3px 3px 0 #05060B;
-    padding: 6px 10px;
+    background: rgba(18, 20, 27, 0.80);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 10px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 20px rgba(0, 0, 0, 0.35);
+    padding: 7px 11px;
     font-size: 11px;
-    color: #F4F6FB;
+    color: #D1D5DB;
   }}
 </style>
 </head>
@@ -643,14 +637,14 @@ def render_interactive_subgraph_html(
     const pillWidth = Math.max(54, e.type.length * 5.8 + 10);
     const pill = makeEl("rect", {{
       width: pillWidth,
-      height: 15,
-      rx: 0,
-      fill: "#101322",
-      stroke: "#343D5E",
-      "stroke-width": "1.2",
+      height: 16,
+      rx: 6,
+      fill: "#12141B",
+      stroke: "#2A2F3D",
+      "stroke-width": "1",
     }}, g);
     const label = makeEl("text", {{
-      fill: "#9BA7C9",
+      fill: "#9CA3AF",
       "font-size": "8.5",
       "font-family": "ui-monospace, Menlo, Consolas, monospace",
       "text-anchor": "middle",
@@ -665,7 +659,7 @@ def render_interactive_subgraph_html(
       const geom = edgePathGeometry(item.edge);
       item.path.setAttribute("d", geom.d);
       item.pill.setAttribute("x", (geom.mx - item.pillWidth / 2).toFixed(1));
-      item.pill.setAttribute("y", (geom.my - 7.5).toFixed(1));
+      item.pill.setAttribute("y", (geom.my - 8).toFixed(1));
       item.label.setAttribute("x", geom.mx.toFixed(1));
       item.label.setAttribute("y", (geom.my + 0.5).toFixed(1));
     }});
@@ -677,15 +671,11 @@ def render_interactive_subgraph_html(
     const boxW = Math.min(188, Math.max(114, Math.max(n.title.length, n.subtitle.length) * 6.8 + 28));
     const boxH = n.subtitle ? 44 : 34;
     makeEl("rect", {{
-      x: -boxW / 2 + 4, y: -boxH / 2 + 4, width: boxW, height: boxH, rx: 0,
-      fill: "#05060B",
+      x: -boxW / 2, y: -boxH / 2, width: boxW, height: boxH, rx: 9,
+      fill: "#12141B", stroke: n.color, "stroke-width": "1.35",
     }}, g);
     makeEl("rect", {{
-      x: -boxW / 2, y: -boxH / 2, width: boxW, height: boxH, rx: 0,
-      fill: "#161A2B", stroke: n.color, "stroke-width": "2",
-    }}, g);
-    makeEl("rect", {{
-      x: -boxW / 2, y: -boxH / 2, width: 6, height: boxH, rx: 0,
+      x: -boxW / 2 + 1, y: -boxH / 2 + 6, width: 3.5, height: boxH - 12, rx: 2,
       fill: n.color,
     }}, g);
     const tag = makeEl("text", {{
@@ -974,24 +964,14 @@ def render_subgraph_matplotlib(
             label_text += f"\n{subtitle[:24]}"
         box_w = min(23.0, max(12.5, max(len(short_name[:22]), len(subtitle[:24])) * 0.72 + 4.0))
         box_h = 5.4 if subtitle else 4.2
-        shadow = FancyBboxPatch(
-            (x - box_w / 2.0 + 0.7, y - box_h / 2.0 + 0.7),
-            box_w,
-            box_h,
-            boxstyle="square,pad=0.32",
-            facecolor="#05060B",
-            edgecolor="none",
-            zorder=2.5,
-        )
-        ax.add_patch(shadow)
         patch = FancyBboxPatch(
             (x - box_w / 2.0, y - box_h / 2.0),
             box_w,
             box_h,
-            boxstyle="square,pad=0.32",
+            boxstyle="round,pad=0.35,rounding_size=0.9",
             facecolor=card_bg,
             edgecolor=color,
-            linewidth=1.6,
+            linewidth=1.35,
             zorder=3,
         )
         ax.add_patch(patch)
@@ -1090,11 +1070,11 @@ def render_shap_chart_matplotlib(
     ax.set_yticks(y_pos)
     ax.set_yticklabels(y_labels, fontsize=8.3, family="monospace", color=fg)
     ax.tick_params(axis="x", colors=muted, labelsize=8.0)
-    for spine in ("left", "right", "bottom"):
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    for spine in ("left", "bottom"):
         ax.spines[spine].set_color(grid_col)
-        ax.spines[spine].set_linewidth(1.5)
-    ax.spines["top"].set_color(DARK_PALETTE["accent"])
-    ax.spines["top"].set_linewidth(2.2)
+        ax.spines[spine].set_linewidth(1.0)
 
     offset = max(0.015, max_abs * 0.03)
     for idx, sval in enumerate(values):
@@ -1146,75 +1126,33 @@ def render_probability_gauge_html(
     actual_outcome: Mapping[str, Any] | None = None,
     model_name: str = "LightGBM",
 ) -> str:
-    """Render an HTML/CSS 16-bit segmented pixel probability gauge pinned at threshold."""
+    """Render a Spatial Swiss probability gauge pinned at the model decision threshold."""
     prob_clamped = max(0.0, min(1.0, float(probability)))
     thresh_clamped = max(0.0, min(1.0, float(threshold)))
     prob_pct = prob_clamped * 100.0
     thresh_pct = thresh_clamped * 100.0
     is_podium = prob_clamped >= thresh_clamped
 
-    badge_bg = "#10281C" if is_podium else "#1A2033"
-    badge_fg = "#22FF88" if is_podium else "#CBD5E1"
-    badge_border = "#22FF88" if is_podium else "#475569"
-    lit_color = "#22FF88" if is_podium else "#00E5FF"
-    lit_shadow = "0 0 6px rgba(34,255,136,0.45)" if is_podium else "0 0 6px rgba(0,229,255,0.4)"
-
-    lit_blocks = round(prob_clamped * 20)
-    if prob_clamped > 0 and lit_blocks == 0:
-        lit_blocks = 1
-    blocks_html = "".join(
-        (
-            f'<div style="flex:1;height:18px;background:{lit_color};border:1px solid #0D0F18;'
-            f'box-shadow:{lit_shadow};"></div>'
-            if idx < lit_blocks
-            else '<div style="flex:1;height:18px;background:#101322;border:1px solid #27304D;"></div>'
-        )
-        for idx in range(20)
+    badge_bg = "rgba(52, 211, 153, 0.12)" if is_podium else "rgba(255, 255, 255, 0.05)"
+    badge_fg = "#6EE7B7" if is_podium else "#D1D5DB"
+    badge_border = "rgba(52, 211, 153, 0.42)" if is_podium else "rgba(255, 255, 255, 0.14)"
+    fill_grad = (
+        "linear-gradient(90deg, #10B981, #34D399)"
+        if is_podium
+        else "linear-gradient(90deg, #0284C7, #38BDF8)"
     )
 
-    # Pure CSS/div 8x8 pixel trophy (podium) or checkered flag (non-podium) — immune to SVG sanitizers.
-    if is_podium:
-        icon_html = (
-            '<div aria-hidden="true" style="display:grid;grid-template-columns:repeat(5,4px);gap:1px;padding:4px;background:#101322;border:2px solid #FFD700;">'
-            '<div style="width:4px;height:4px;background:#FFD700;"></div>'
-            '<div style="width:4px;height:4px;background:#FFD700;"></div>'
-            '<div style="width:4px;height:4px;background:#FFD700;"></div>'
-            '<div style="width:4px;height:4px;background:#FFD700;"></div>'
-            '<div style="width:4px;height:4px;background:#FFD700;"></div>'
-            '<div style="width:4px;height:4px;background:transparent;"></div>'
-            '<div style="width:4px;height:4px;background:#FFD700;"></div>'
-            '<div style="width:4px;height:4px;background:#FFF4B8;"></div>'
-            '<div style="width:4px;height:4px;background:#FFD700;"></div>'
-            '<div style="width:4px;height:4px;background:transparent;"></div>'
-            '<div style="width:4px;height:4px;background:transparent;"></div>'
-            '<div style="width:4px;height:4px;background:transparent;"></div>'
-            '<div style="width:4px;height:4px;background:#FFD700;"></div>'
-            '<div style="width:4px;height:4px;background:transparent;"></div>'
-            '<div style="width:4px;height:4px;background:transparent;"></div>'
-            '<div style="width:4px;height:4px;background:transparent;"></div>'
-            '<div style="width:4px;height:4px;background:#FFD700;"></div>'
-            '<div style="width:4px;height:4px;background:#FFD700;"></div>'
-            '<div style="width:4px;height:4px;background:#FFD700;"></div>'
-            '<div style="width:4px;height:4px;background:transparent;"></div>'
-            '</div>'
-        )
-    else:
-        icon_html = (
-            '<div aria-hidden="true" style="display:grid;grid-template-columns:repeat(4,5px);gap:1px;padding:4px;background:#101322;border:2px solid #64748B;">'
-            '<div style="width:5px;height:5px;background:#F4F6FB;"></div>'
-            '<div style="width:5px;height:5px;background:#0D0F18;"></div>'
-            '<div style="width:5px;height:5px;background:#F4F6FB;"></div>'
-            '<div style="width:5px;height:5px;background:#0D0F18;"></div>'
-            '<div style="width:5px;height:5px;background:#0D0F18;"></div>'
-            '<div style="width:5px;height:5px;background:#F4F6FB;"></div>'
-            '<div style="width:5px;height:5px;background:#0D0F18;"></div>'
-            '<div style="width:5px;height:5px;background:#F4F6FB;"></div>'
-            '<div style="width:5px;height:5px;background:#F4F6FB;"></div>'
-            '<div style="width:5px;height:5px;background:#0D0F18;"></div>'
-            '<div style="width:5px;height:5px;background:#F4F6FB;"></div>'
-            '<div style="width:5px;height:5px;background:#0D0F18;"></div>'
-            '</div>'
-        )
+    icon_html = (
+        '<div aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;'
+        'width:42px;height:42px;border-radius:10px;background:rgba(52,211,153,0.12);'
+        'border:1px solid rgba(52,211,153,0.38);color:#34D399;'
+        'font-family:\'JetBrains Mono\',monospace;font-size:13px;font-weight:700;flex-shrink:0;">P1</div>'
+        if is_podium
+        else '<div aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;'
+        'width:42px;height:42px;border-radius:10px;background:rgba(255,255,255,0.04);'
+        'border:1px solid rgba(255,255,255,0.12);color:#9CA3AF;'
+        'font-family:\'JetBrains Mono\',monospace;font-size:11px;font-weight:700;flex-shrink:0;">OUT</div>'
+    )
 
     actual_html = ""
     if actual_outcome is not None:
@@ -1222,48 +1160,46 @@ def render_probability_gauge_html(
         pts = actual_outcome.get("points")
         actual_podium = bool(actual_outcome.get("is_podium"))
         matched = actual_podium == is_podium
-        match_color = "#22FF88" if matched else "#FF4D6D"
-        match_label = "MATCH ✓" if matched else "MISS ✗"
+        match_color = "#34D399" if matched else "#FB7185"
+        match_label = "MATCH &#10003;" if matched else "MISS &#10007;"
         pts_text = f"{float(pts):g} pts" if pts is not None else ""
         actual_html = (
-            f'<div style="margin-top:10px;padding-top:8px;border-top:1px solid #27304D;font-size:12px;color:#9BA7C9;">'
+            f'<div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);font-size:12px;color:#9CA3AF;">'
             f'Post-race actual (excluded from model &amp; LLM): '
-            f'<span style="color:#F4F6FB;font-family:ui-monospace,monospace;">'
+            f'<span style="color:#F5F6F8;font-family:\'JetBrains Mono\',ui-monospace,monospace;">'
             f'Actual P{html.escape(str(pos))} · {html.escape(pts_text)} · '
             f'{"Podium" if actual_podium else "Non-Podium"}</span> '
-            f'<span style="color:{match_color};font-weight:700;font-family:ui-monospace,monospace;margin-left:6px;">{match_label}</span>'
+            f'<span style="color:{match_color};font-weight:700;font-family:\'JetBrains Mono\',ui-monospace,monospace;margin-left:6px;">{match_label}</span>'
             f"</div>"
         )
 
     return f"""
-<div style="background:#161A2B;border:2px solid #343D5E;border-left:5px solid #FF2A2A;border-radius:0px;box-shadow:4px 4px 0 #05060B;padding:16px 18px;margin-bottom:14px;">
+<div style="background:rgba(18,20,27,0.78);backdrop-filter:blur(18px) saturate(140%);border:1px solid rgba(255,255,255,0.09);border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.06),0 12px 30px rgba(0,0,0,0.38);padding:18px 20px;margin-bottom:14px;">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
-    <div style="display:flex;align-items:center;gap:12px;">
+    <div style="display:flex;align-items:center;gap:14px;">
       {icon_html}
       <div>
-        <div style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#9BA7C9;font-weight:700;font-family:ui-monospace,monospace;">
+        <div style="font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#9CA3AF;font-weight:600;font-family:'JetBrains Mono',ui-monospace,monospace;">
           {html.escape(model_name)} PRE-RACE PODIUM PROBABILITY
         </div>
-        <div style="font-size:30px;font-weight:800;color:#F4F6FB;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;margin-top:2px;">
+        <div style="font-size:32px;font-weight:700;color:#F5F6F8;font-family:'Space Grotesk',Inter,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-0.03em;margin-top:1px;">
           {prob_pct:.1f}%
         </div>
       </div>
     </div>
     <div style="text-align:right;">
-      <span style="display:inline-block;padding:5px 12px;border-radius:0px;background:{badge_bg};color:{badge_fg};border:2px solid {badge_border};box-shadow:2px 2px 0 #05060B;font-size:12px;font-weight:700;font-family:ui-monospace,monospace;letter-spacing:0.05em;">
+      <span style="display:inline-block;padding:5px 14px;border-radius:999px;background:{badge_bg};color:{badge_fg};border:1px solid {badge_border};font-size:11.5px;font-weight:600;font-family:'JetBrains Mono',ui-monospace,monospace;letter-spacing:0.04em;">
         {html.escape(predicted_label.upper())}
       </span>
     </div>
   </div>
-  <div style="position:relative;margin-top:14px;padding:3px;background:#0D0F18;border:2px solid #343D5E;">
-    <div style="display:flex;gap:2px;">
-      {blocks_html}
-    </div>
-    <div title="Threshold {thresh_pct:.1f}%" style="position:absolute;left:{thresh_pct:.2f}%;top:-6px;bottom:-6px;width:4px;transform:translateX(-50%);background:#FF2A2A;box-shadow:0 0 8px rgba(255,42,42,0.85);"></div>
+  <div style="position:relative;margin-top:16px;height:12px;border-radius:999px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.08);">
+    <div style="width:{prob_pct:.2f}%;height:100%;border-radius:999px;background:{fill_grad};"></div>
+    <div title="Threshold {thresh_pct:.1f}%" style="position:absolute;left:{thresh_pct:.2f}%;top:-6px;bottom:-6px;width:2px;transform:translateX(-50%);background:#E10600;box-shadow:0 0 10px rgba(225,6,0,0.9);border-radius:999px;"></div>
   </div>
-  <div style="position:relative;height:28px;font-size:10.5px;color:#9BA7C9;font-family:ui-monospace,monospace;margin-top:6px;">
+  <div style="position:relative;height:30px;font-size:10.5px;color:#9CA3AF;font-family:'JetBrains Mono',ui-monospace,monospace;margin-top:6px;">
     <span style="position:absolute;left:0;top:2px;">0%</span>
-    <span style="position:absolute;left:{thresh_pct:.2f}%;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;line-height:1.15;white-space:nowrap;color:#FF6B6B;font-weight:700;">
+    <span style="position:absolute;left:{thresh_pct:.2f}%;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;line-height:1.2;white-space:nowrap;color:#FCA5A5;font-weight:600;">
       <span>&#9650;</span>
       <span>THRESHOLD {thresh_pct:.1f}% (&tau; = {thresh_clamped:.2f})</span>
     </span>
@@ -1384,29 +1320,28 @@ def render_sector_race_bar_html(
             bar_color = DARK_PALETTE["rose"]
 
         pct = 12 if lat is None else max(8, min(100, int(round((lat / max_latency_safe) * 100))))
-        blocks = 14
-        filled = max(1, min(blocks, int(round((pct / 100.0) * blocks))))
-        seg_cells = "".join(
-            f'<span style="display:inline-block;width:9px;height:10px;'
-            f'background:{bar_color if b < filled else "#1A2038"};'
-            f'border:1px solid {bar_color if b < filled else "#2E3758"};"></span>'
-            for b in range(blocks)
+        bar_track = (
+            f'<div style="width:110px;height:6px;background:rgba(255,255,255,0.08);'
+            f'border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,0.06);">'
+            f'<div style="width:{pct}%;height:100%;background:{bar_color};border-radius:999px;"></div>'
+            f'</div>'
         )
         lat_txt = f"{lat:.2f}s" if lat is not None else "—"
         tok_txt = f"OUT {item['out_tokens']}" if item["is_grounded"] else "FALLBACK"
         rows_html.append(
             '<div style="display:flex;align-items:center;justify-content:space-between;'
-            'gap:10px;padding:6px 8px;background:#101322;border:1px solid #2A3250;flex-wrap:wrap;">'
+            'gap:10px;padding:7px 10px;background:rgba(13,15,21,0.72);'
+            'border:1px solid rgba(255,255,255,0.07);border-radius:8px;flex-wrap:wrap;">'
             '<div style="display:flex;align-items:center;gap:8px;min-width:190px;">'
-            f'<span style="font-family:Silkscreen,monospace;font-size:10px;color:#9BA7C9;">{item["slot"]}</span>'
-            f'<span style="font-size:12px;font-weight:700;color:#F4F6FB;">{item["label"]}</span>'
-            f'<span style="font-family:Silkscreen,monospace;font-size:9px;padding:2px 6px;'
-            f'border:1px solid {badge_color};color:{badge_color};background:#0D0F18;">{badge_text}</span>'
+            f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;font-weight:600;color:#94A3B8;letter-spacing:0.06em;">{item["slot"]}</span>'
+            f'<span style="font-size:12.5px;font-weight:700;color:#F5F6F8;">{item["label"]}</span>'
+            f'<span style="font-family:\'Space Grotesk\',sans-serif;font-size:9px;font-weight:700;letter-spacing:0.07em;padding:2px 8px;'
+            f'border-radius:999px;border:1px solid {badge_color};color:{badge_color};background:rgba(9,10,13,0.78);">{badge_text}</span>'
             '</div>'
-            '<div style="display:flex;align-items:center;gap:8px;">'
-            f'<div style="display:flex;gap:2px;">{seg_cells}</div>'
-            f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:11px;color:#F4F6FB;min-width:52px;text-align:right;">{lat_txt}</span>'
-            f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:11px;color:#9BA7C9;min-width:66px;text-align:right;">{tok_txt}</span>'
+            '<div style="display:flex;align-items:center;gap:10px;">'
+            f'{bar_track}'
+            f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:11px;font-variant-numeric:tabular-nums;color:#F5F6F8;min-width:52px;text-align:right;">{lat_txt}</span>'
+            f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:11px;font-variant-numeric:tabular-nums;color:#94A3B8;min-width:66px;text-align:right;">{tok_txt}</span>'
             '</div>'
             '</div>'
         )
@@ -1417,15 +1352,16 @@ def render_sector_race_bar_html(
         else "NO GROUNDED MODEL · ERROR LATENCY EXCLUDED"
     )
     return (
-        '<div style="background:#161A2B;border:2px solid #343D5E;padding:8px 10px;'
-        'margin:6px 0 8px 0;box-shadow:3px 3px 0 #07080F;">'
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap;">'
-        '<span style="font-family:Silkscreen,monospace;font-size:10px;letter-spacing:0.06em;color:#C084FC;">'
+        '<div style="background:rgba(18,20,27,0.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);'
+        'border:1px solid rgba(255,255,255,0.09);border-radius:12px;padding:10px 12px;'
+        'margin:6px 0 8px 0;box-shadow:inset 0 1px 0 rgba(255,255,255,0.06),0 12px 28px rgba(0,0,0,0.34);">'
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;gap:8px;flex-wrap:wrap;">'
+        '<span style="font-family:\'Space Grotesk\',sans-serif;font-size:10.5px;font-weight:700;letter-spacing:0.08em;color:#C084FC;">'
         'SECTOR TIMING · MODEL RACE'
         '</span>'
-        f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:#9BA7C9;">{header_note}</span>'
+        f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:#94A3B8;">{header_note}</span>'
         '</div>'
-        f'<div style="display:flex;flex-direction:column;gap:5px;">{"".join(rows_html)}</div>'
+        f'<div style="display:flex;flex-direction:column;gap:6px;">{"".join(rows_html)}</div>'
         '</div>'
     )
 
@@ -1501,22 +1437,24 @@ def render_pipeline_telemetry_strip_html(turn: Mapping[str, Any]) -> str:
     cells_html: list[str] = []
     for idx, (stage_name, stage_val, stage_color) in enumerate(stages):
         arrow = (
-            '<span style="font-family:Silkscreen,monospace;font-size:10px;color:#4B5578;padding:0 2px;">&gt;&gt;</span>'
+            '<span style="font-family:\'JetBrains Mono\',monospace;font-size:11px;color:#475569;padding:0 2px;">&rsaquo;</span>'
             if idx < len(stages) - 1
             else ""
         )
         cells_html.append(
-            f'<div style="display:flex;align-items:center;gap:6px;background:#101322;'
-            f'border:1px solid {stage_color};padding:3px 7px;">'
-            f'<span style="font-family:Silkscreen,monospace;font-size:9px;color:#9BA7C9;">{stage_name}</span>'
+            f'<div style="display:flex;align-items:center;gap:6px;background:rgba(18,20,27,0.85);'
+            f'border:1px solid rgba(255,255,255,0.08);border-left:2.5px solid {stage_color};'
+            f'border-radius:999px;padding:3px 9px;">'
+            f'<span style="font-family:\'Space Grotesk\',sans-serif;font-size:9.5px;font-weight:600;letter-spacing:0.06em;color:#94A3B8;">{stage_name}</span>'
             f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;font-weight:700;color:{stage_color};">{html.escape(stage_val)}</span>'
             f'</div>{arrow}'
         )
 
     return (
-        '<div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;'
-        'background:#0D0F18;border:1px solid #343D5E;padding:5px 8px;margin:4px 0 6px 0;">'
-        '<span style="font-family:Silkscreen,monospace;font-size:9px;color:#9BA7C9;margin-right:4px;">TELEMETRY</span>'
+        '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;'
+        'background:rgba(13,15,21,0.74);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);'
+        'border:1px solid rgba(255,255,255,0.09);border-radius:10px;padding:6px 10px;margin:4px 0 6px 0;">'
+        '<span style="font-family:\'Space Grotesk\',sans-serif;font-size:9.5px;font-weight:700;letter-spacing:0.08em;color:#94A3B8;margin-right:4px;">TELEMETRY</span>'
         f'{"".join(cells_html)}'
         '</div>'
     )
@@ -1612,20 +1550,20 @@ def render_starting_grid_html(
         badges.append((str(constructor_name).strip().upper(), livery))
 
     badges_html = "".join(
-        f'<span style="font-family:Silkscreen,monospace;font-size:9px;padding:2px 6px;'
-        f'border:1px solid {color};color:{color};background:#0D0F18;">{html.escape(text)}</span>'
+        f'<span style="font-family:\'Space Grotesk\',sans-serif;font-size:9.5px;font-weight:700;letter-spacing:0.06em;padding:2px 8px;'
+        f'border-radius:999px;border:1px solid {color};color:{color};background:rgba(9,10,13,0.78);">{html.escape(text)}</span>'
         for text, color in badges
     )
 
     def _slot_box(pos: int, *, active: bool, margin_top: int) -> str:
-        bg = livery if active else "#101322"
-        border = "#FFD700" if active else "#343D5E"
-        txt = "#0D0F18" if (active and livery in {"#FFD700", "#00D2BE", "#B8F227", "#52E252", "#FFB800", "#B6BABD"}) else ("#FFFFFF" if active else "#9BA7C9")
+        bg = livery if active else "rgba(18,20,27,0.82)"
+        border = "#FBBF24" if active else "rgba(255,255,255,0.10)"
+        txt = "#090A0D" if (active and livery in {"#FFD700", "#00D2BE", "#B8F227", "#52E252", "#FFB800", "#B6BABD"}) else ("#FFFFFF" if active else "#94A3B8")
         weight = "700" if active else "500"
         marker = "&#9658; " if active else ""
         return (
-            f'<div style="margin-top:{margin_top}px;background:{bg};border:2px solid {border};'
-            f'border-bottom:none;padding:3px 4px;text-align:center;min-width:34px;">'
+            f'<div style="margin-top:{margin_top}px;background:{bg};border:1.5px solid {border};'
+            f'border-bottom:none;border-radius:6px 6px 2px 2px;padding:4px 4px;text-align:center;min-width:34px;">'
             f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;font-weight:{weight};color:{txt};">'
             f'{marker}P{pos}</span></div>'
         )
@@ -1644,31 +1582,32 @@ def render_starting_grid_html(
     extra_slot = ""
     if grid_val == 0:
         extra_slot = (
-            '<div style="margin-top:6px;padding:4px 8px;background:#2A1216;'
-            'border:2px solid #FFD700;display:inline-block;">'
-            '<span style="font-family:Silkscreen,monospace;font-size:10px;color:#FFD700;">'
+            '<div style="margin-top:8px;padding:4px 10px;background:rgba(251,191,36,0.12);'
+            'border:1px solid #FBBF24;border-radius:999px;display:inline-block;">'
+            '<span style="font-family:\'Space Grotesk\',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.06em;color:#FBBF24;">'
             '&#9658; PIT LANE BOX (GRID 0)'
             '</span></div>'
         )
     elif grid_val > 20:
         extra_slot = (
-            f'<div style="margin-top:6px;padding:4px 8px;background:#2A1216;'
-            f'border:2px solid #FF4D6D;display:inline-block;">'
-            f'<span style="font-family:Silkscreen,monospace;font-size:10px;color:#FF4D6D;">'
+            f'<div style="margin-top:8px;padding:4px 10px;background:rgba(251,113,133,0.12);'
+            f'border:1px solid #FB7185;border-radius:999px;display:inline-block;">'
+            f'<span style="font-family:\'Space Grotesk\',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.06em;color:#FB7185;">'
             f'&#9658; OVERFLOW SLOT P{grid_val}'
             '</span></div>'
         )
 
     safe_driver = html.escape(str(driver_label or "DRIVER").upper())
     return (
-        f'<div style="background:#161A2B;border:2px solid #343D5E;border-left:4px solid {livery};padding:8px 10px;'
-        'margin:6px 0 8px 0;box-shadow:3px 3px 0 #07080F;">'
+        f'<div style="background:rgba(18,20,27,0.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);'
+        f'border:1px solid rgba(255,255,255,0.09);border-left:3.5px solid {livery};border-radius:12px;padding:10px 12px;'
+        'margin:6px 0 8px 0;box-shadow:inset 0 1px 0 rgba(255,255,255,0.06),0 12px 28px rgba(0,0,0,0.34);">'
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">'
-        f'<span style="font-family:Silkscreen,monospace;font-size:10px;color:#F4F6FB;">STARTING GRID · {safe_driver}</span>'
+        f'<span style="font-family:\'Space Grotesk\',sans-serif;font-size:10.5px;font-weight:700;letter-spacing:0.08em;color:#F5F6F8;">STARTING GRID · {safe_driver}</span>'
         f'<div style="display:flex;gap:6px;flex-wrap:wrap;">{badges_html}</div>'
         '</div>'
         '<div style="display:grid;grid-template-columns:repeat(10,minmax(36px,1fr));gap:5px;'
-        'padding:6px;background:#0D0F18;border:1px solid #2A3250;overflow-x:auto;">'
+        'padding:8px;background:rgba(11,13,18,0.75);border:1px solid rgba(255,255,255,0.07);border-radius:9px;overflow-x:auto;">'
         f'{"".join(pairs_html)}'
         '</div>'
         f'{extra_slot}'
@@ -1708,11 +1647,11 @@ def render_race_timing_tower_html(
         if (not cutoff_inserted) and prob < threshold:
             cutoff_inserted = True
             rows_html.append(
-                f'<div style="display:flex;align-items:center;gap:8px;margin:4px 0;">'
-                f'<div style="flex:1;border-top:2px dashed #FF2A2A;"></div>'
-                f'<span style="font-family:Silkscreen,monospace;font-size:9px;color:#FF6B6B;white-space:nowrap;">'
+                f'<div style="display:flex;align-items:center;gap:8px;margin:5px 0;">'
+                f'<div style="flex:1;border-top:1.5px dashed rgba(225,6,0,0.75);"></div>'
+                f'<span style="font-family:\'Space Grotesk\',sans-serif;font-size:9.5px;font-weight:700;letter-spacing:0.08em;color:#FF6B6B;white-space:nowrap;">'
                 f'CUTOFF &tau; = {thresh_pct:.1f}% (ABOVE = PODIUM FINISH)</span>'
-                f'<div style="flex:1;border-top:2px dashed #FF2A2A;"></div>'
+                f'<div style="flex:1;border-top:1.5px dashed rgba(225,6,0,0.75);"></div>'
                 f'</div>'
             )
 
@@ -1726,46 +1665,47 @@ def render_race_timing_tower_html(
         grid_tag = f"G{grid:02d}" if grid > 0 else "PL "
         code = html.escape(_driver_short_code(driver_name))
         is_podium_pred = prob >= threshold
-        bar_color = "#22FF88" if is_podium_pred else "#64748B"
-        blocks = 12
-        filled = max(1, min(blocks, int(round(prob * blocks))))
-        seg = "".join(
-            f'<span style="display:inline-block;width:8px;height:9px;'
-            f'background:{bar_color if b < filled else "#161A2B"};'
-            f'border:1px solid {bar_color if b < filled else "#27304D"};"></span>'
-            for b in range(blocks)
+        bar_color = "#22C55E" if is_podium_pred else "#64748B"
+        fill_pct = max(2, min(100, int(round(prob * 100.0))))
+        prob_bar = (
+            f'<div style="width:96px;height:6px;background:rgba(255,255,255,0.08);'
+            f'border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,0.06);">'
+            f'<div style="width:{fill_pct}%;height:100%;background:{bar_color};border-radius:999px;"></div>'
+            f'</div>'
         )
         actual_badge = ""
         act_pos = entry.get("actual_position")
         if act_pos is not None:
-            act_color = "#FFD700" if entry.get("actual_is_podium") else "#9BA7C9"
+            act_color = "#FBBF24" if entry.get("actual_is_podium") else "#94A3B8"
             actual_badge = (
-                f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;'
+                f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;font-variant-numeric:tabular-nums;'
                 f'color:{act_color};min-width:46px;text-align:right;">ACT P{html.escape(str(act_pos))}</span>'
             )
 
-        row_border = "#00E5FF" if is_selected else "#2A3250"
-        row_bg = "#162038" if is_selected else "#101322"
+        row_border = "rgba(56,189,248,0.65)" if is_selected else "rgba(255,255,255,0.07)"
+        row_bg = "rgba(56,189,248,0.10)" if is_selected else "rgba(13,15,21,0.72)"
         sel_tag = (
-            '<span style="font-family:Silkscreen,monospace;font-size:8px;color:#00E5FF;margin-left:4px;">ACTIVE</span>'
+            '<span style="font-family:\'Space Grotesk\',sans-serif;font-size:8.5px;font-weight:700;letter-spacing:0.07em;'
+            'color:#38BDF8;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);'
+            'border-radius:999px;padding:1px 6px;margin-left:4px;">ACTIVE</span>'
             if is_selected
             else ""
         )
         rows_html.append(
             f'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;'
-            f'padding:4px 8px;background:{row_bg};border:1px solid {row_border};border-left:5px solid {livery};">'
+            f'padding:6px 10px;background:{row_bg};border:1px solid {row_border};border-left:4px solid {livery};border-radius:8px;">'
             f'<div style="display:flex;align-items:center;gap:8px;min-width:210px;">'
-            f'<span style="font-family:Silkscreen,monospace;font-size:10px;color:#FFD700;min-width:24px;">{rank:02d}</span>'
-            f'<span style="font-family:Silkscreen,monospace;font-size:10px;color:#F4F6FB;min-width:30px;">{code}</span>'
-            f'<span style="font-size:12px;color:#F4F6FB;font-weight:600;">{html.escape(driver_name)}</span>'
-            f'<span style="font-size:10.5px;color:#9BA7C9;">({html.escape(constructor_name)})</span>'
+            f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:10.5px;font-weight:700;font-variant-numeric:tabular-nums;color:#FBBF24;min-width:24px;">{rank:02d}</span>'
+            f'<span style="font-family:\'Space Grotesk\',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.06em;color:#F5F6F8;min-width:30px;">{code}</span>'
+            f'<span style="font-size:12.5px;color:#F5F6F8;font-weight:600;">{html.escape(driver_name)}</span>'
+            f'<span style="font-size:11px;color:#94A3B8;">({html.escape(constructor_name)})</span>'
             f'{sel_tag}'
             f'</div>'
-            f'<div style="display:flex;align-items:center;gap:8px;">'
-            f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:#9BA7C9;'
-            f'background:#0D0F18;border:1px solid #343D5E;padding:1px 5px;">{grid_tag}</span>'
-            f'<div style="display:flex;gap:2px;">{seg}</div>'
-            f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:11px;font-weight:700;color:{bar_color};'
+            f'<div style="display:flex;align-items:center;gap:9px;">'
+            f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:#94A3B8;'
+            f'background:rgba(9,10,13,0.75);border:1px solid rgba(255,255,255,0.09);border-radius:999px;padding:1px 7px;">{grid_tag}</span>'
+            f'{prob_bar}'
+            f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;color:{bar_color};'
             f'min-width:48px;text-align:right;">{prob * 100:.1f}%</span>'
             f'{actual_badge}'
             f'</div>'
@@ -1774,15 +1714,16 @@ def render_race_timing_tower_html(
 
     skip_note = f" · {skipped} skipped" if skipped else ""
     return (
-        '<div style="background:#161A2B;border:2px solid #343D5E;padding:10px 12px;'
-        'margin:8px 0 12px 0;box-shadow:4px 4px 0 #07080F;">'
-        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">'
-        f'<span style="font-family:Silkscreen,monospace;font-size:11px;color:#FFD700;">'
+        '<div style="background:rgba(18,20,27,0.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);'
+        'border:1px solid rgba(255,255,255,0.09);border-radius:14px;padding:12px 14px;'
+        'margin:8px 0 12px 0;box-shadow:inset 0 1px 0 rgba(255,255,255,0.06),0 14px 32px rgba(0,0,0,0.36);">'
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px;">'
+        f'<span style="font-family:\'Space Grotesk\',sans-serif;font-size:11.5px;font-weight:700;letter-spacing:0.08em;color:#FBBF24;">'
         f'TIMING TOWER · {year_val} {race_name}</span>'
-        f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:10.5px;color:#9BA7C9;">'
+        f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:10.5px;color:#94A3B8;">'
         f'{above_count}/{len(entries)} ABOVE &tau; = {thresh_pct:.1f}%{skip_note}</span>'
         '</div>'
-        f'<div style="display:flex;flex-direction:column;gap:4px;">{"".join(rows_html)}</div>'
+        f'<div style="display:flex;flex-direction:column;gap:5px;">{"".join(rows_html)}</div>'
         '</div>'
     )
 
@@ -1810,12 +1751,12 @@ def render_ghost_delta_html(
         delta_txt = f"{delta_pp:.1f} pp"
 
     verdict_badge = (
-        f'<span style="font-family:Silkscreen,monospace;font-size:9px;padding:2px 6px;'
-        f'border:1px solid #FFD700;color:#FFD700;background:#2A220A;">'
+        f'<span style="font-family:\'Space Grotesk\',sans-serif;font-size:9.5px;font-weight:700;letter-spacing:0.06em;padding:2px 8px;'
+        f'border-radius:999px;border:1px solid #FBBF24;color:#FBBF24;background:rgba(251,191,36,0.12);">'
         f'VERDICT FLIPPED: {html.escape(base_label.upper())} &rarr; {html.escape(curr_label.upper())}</span>'
         if flipped
-        else f'<span style="font-family:Silkscreen,monospace;font-size:9px;padding:2px 6px;'
-        f'border:1px solid #343D5E;color:#9BA7C9;background:#0D0F18;">VERDICT UNCHANGED</span>'
+        else f'<span style="font-family:\'Space Grotesk\',sans-serif;font-size:9.5px;font-weight:600;letter-spacing:0.06em;padding:2px 8px;'
+        f'border-radius:999px;border:1px solid rgba(255,255,255,0.10);color:#94A3B8;background:rgba(9,10,13,0.75);">VERDICT UNCHANGED</span>'
     )
 
     grid_shift = ""
@@ -1826,7 +1767,7 @@ def render_ghost_delta_html(
             bg, cg = int(round(float(base_grid))), int(round(float(curr_grid)))
             if bg != cg:
                 grid_shift = (
-                    f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:10.5px;color:#00E5FF;">'
+                    f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:10.5px;color:#38BDF8;">'
                     f'GRID G{bg} &rarr; G{cg}</span>'
                 )
         except (TypeError, ValueError):
@@ -1834,19 +1775,20 @@ def render_ghost_delta_html(
 
     base_name = html.escape(str(baseline.get("label") or "Baseline"))
     return (
-        '<div style="background:#101322;border:2px solid #00E5FF;padding:8px 12px;'
-        'margin:6px 0 8px 0;box-shadow:3px 3px 0 #07080F;">'
+        '<div style="background:rgba(18,20,27,0.80);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);'
+        'border:1px solid rgba(56,189,248,0.40);border-radius:12px;padding:10px 14px;'
+        'margin:6px 0 8px 0;box-shadow:inset 0 1px 0 rgba(255,255,255,0.06),0 10px 24px rgba(0,0,0,0.32);">'
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">'
         '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">'
-        '<span style="font-family:Silkscreen,monospace;font-size:10px;color:#00E5FF;">GHOST LAP DELTA</span>'
-        f'<span style="font-size:11.5px;color:#9BA7C9;">vs {base_name}</span>'
+        '<span style="font-family:\'Space Grotesk\',sans-serif;font-size:10.5px;font-weight:700;letter-spacing:0.08em;color:#38BDF8;">GHOST LAP DELTA</span>'
+        f'<span style="font-size:11.5px;color:#94A3B8;">vs {base_name}</span>'
         f'{grid_shift}'
         '</div>'
         f'<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">'
-        f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:12px;color:#CBD5E1;">'
-        f'{base_prob:.1f}% &rarr; <strong style="color:#F4F6FB;">{curr_prob:.1f}%</strong></span>'
-        f'<span style="font-family:Silkscreen,monospace;font-size:11px;color:{delta_color};'
-        f'background:#0D0F18;border:1px solid {delta_color};padding:2px 7px;">{delta_txt}</span>'
+        f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:12px;font-variant-numeric:tabular-nums;color:#CBD5E1;">'
+        f'{base_prob:.1f}% &rarr; <strong style="color:#F5F6F8;">{curr_prob:.1f}%</strong></span>'
+        f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;color:{delta_color};'
+        f'background:rgba(9,10,13,0.78);border:1px solid {delta_color};border-radius:999px;padding:2px 9px;">{delta_txt}</span>'
         f'{verdict_badge}'
         '</div>'
         '</div>'
@@ -1893,24 +1835,25 @@ def render_result_highlight_html(turn: Mapping[str, Any]) -> str:
             pts_txt = f" · {float(pts):g} pts" if isinstance(pts, (int, float)) else ""
             steps_html.append(
                 f'<div style="flex:1;min-width:130px;display:flex;flex-direction:column;justify-content:flex-end;">'
-                f'<div style="padding:6px 8px;background:#101322;border:2px solid {metal_color};'
-                f'border-top:4px solid {livery};text-align:center;">'
-                f'<div style="font-size:12px;font-weight:700;color:#F4F6FB;">{drv}</div>'
-                f'<div style="font-size:10.5px;color:#9BA7C9;">{html.escape(con)}{pts_txt}</div>'
+                f'<div style="padding:7px 9px;background:rgba(13,15,21,0.80);border:1px solid rgba(255,255,255,0.10);'
+                f'border-top:3.5px solid {livery};border-radius:10px 10px 0 0;text-align:center;">'
+                f'<div style="font-size:12.5px;font-weight:700;color:#F5F6F8;">{drv}</div>'
+                f'<div style="font-size:10.5px;color:#94A3B8;">{html.escape(con)}{pts_txt}</div>'
                 f'</div>'
-                f'<div style="height:{height_px}px;background:#1A2038;border:2px solid {metal_color};'
-                f'border-top:none;display:flex;align-items:center;justify-content:center;">'
-                f'<span style="font-family:Silkscreen,monospace;font-size:15px;color:{metal_color};">{badge}</span>'
+                f'<div style="height:{height_px}px;background:rgba(255,255,255,0.03);border:1px solid {metal_color};'
+                f'border-top:1px solid rgba(255,255,255,0.08);border-radius:0 0 10px 10px;display:flex;align-items:center;justify-content:center;">'
+                f'<span style="font-family:\'Space Grotesk\',sans-serif;font-size:16px;font-weight:700;letter-spacing:0.06em;color:{metal_color};">{badge}</span>'
                 f'</div>'
                 f'</div>'
             )
 
         return (
-            '<div style="background:#161A2B;border:2px solid #343D5E;padding:10px 12px;'
-            'margin:4px 0 8px 0;box-shadow:3px 3px 0 #07080F;">'
-            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">'
-            f'<span style="font-family:Silkscreen,monospace;font-size:10px;color:#FFD700;">PODIUM STAND · {race_title}</span>'
-            f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:#9BA7C9;">{race_date}</span>'
+            '<div style="background:rgba(18,20,27,0.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);'
+            'border:1px solid rgba(255,255,255,0.09);border-radius:12px;padding:12px 14px;'
+            'margin:4px 0 8px 0;box-shadow:inset 0 1px 0 rgba(255,255,255,0.06),0 12px 28px rgba(0,0,0,0.34);">'
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;flex-wrap:wrap;gap:6px;">'
+            f'<span style="font-family:\'Space Grotesk\',sans-serif;font-size:10.5px;font-weight:700;letter-spacing:0.08em;color:#FBBF24;">PODIUM STAND · {race_title}</span>'
+            f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:#94A3B8;">{race_date}</span>'
             '</div>'
             f'<div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">{"".join(steps_html)}</div>'
             '</div>'
@@ -1931,24 +1874,25 @@ def render_result_highlight_html(turn: Mapping[str, Any]) -> str:
         pct_b = 100 - pct_a
         mode_lbl = "QUALIFYING DUEL" if metric == "qualifying" else "RACE FINISHES DUEL"
         return (
-            '<div style="background:#161A2B;border:2px solid #343D5E;padding:10px 12px;'
-            'margin:4px 0 8px 0;box-shadow:3px 3px 0 #07080F;">'
-            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">'
-            f'<span style="font-family:Silkscreen,monospace;font-size:10px;color:#00E5FF;">HEAD-TO-HEAD · {mode_lbl}</span>'
-            f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:#9BA7C9;">'
+            '<div style="background:rgba(18,20,27,0.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);'
+            'border:1px solid rgba(255,255,255,0.09);border-radius:12px;padding:12px 14px;'
+            'margin:4px 0 8px 0;box-shadow:inset 0 1px 0 rgba(255,255,255,0.06),0 12px 28px rgba(0,0,0,0.34);">'
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;flex-wrap:wrap;gap:6px;">'
+            f'<span style="font-family:\'Space Grotesk\',sans-serif;font-size:10.5px;font-weight:700;letter-spacing:0.08em;color:#38BDF8;">HEAD-TO-HEAD · {mode_lbl}</span>'
+            f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:#94A3B8;">'
             f'{shared} SHARED · {ties} TIES</span>'
             '</div>'
-            '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;gap:8px;flex-wrap:wrap;">'
-            f'<div><span style="font-family:Silkscreen,monospace;font-size:14px;color:#C084FC;">{a_ahead}</span> '
-            f'<span style="font-size:12.5px;font-weight:700;color:#F4F6FB;">{name_a}</span></div>'
-            '<span style="font-family:Silkscreen,monospace;font-size:10px;color:#FFD700;">VS</span>'
-            f'<div><span style="font-size:12.5px;font-weight:700;color:#F4F6FB;">{name_b}</span> '
-            f'<span style="font-family:Silkscreen,monospace;font-size:14px;color:#00E5FF;">{b_ahead}</span></div>'
+            '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px;gap:8px;flex-wrap:wrap;">'
+            f'<div><span style="font-family:\'JetBrains Mono\',monospace;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;color:#C084FC;">{a_ahead}</span> '
+            f'<span style="font-size:13px;font-weight:700;color:#F5F6F8;">{name_a}</span></div>'
+            '<span style="font-family:\'Space Grotesk\',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.1em;color:#FBBF24;">VS</span>'
+            f'<div><span style="font-size:13px;font-weight:700;color:#F5F6F8;">{name_b}</span> '
+            f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;color:#38BDF8;">{b_ahead}</span></div>'
             '</div>'
-            '<div style="display:flex;height:12px;border:2px solid #343D5E;background:#0D0F18;">'
+            '<div style="display:flex;height:9px;border:1px solid rgba(255,255,255,0.10);border-radius:999px;overflow:hidden;background:rgba(9,10,13,0.80);">'
             f'<div style="width:{pct_a}%;background:#C084FC;"></div>'
-            '<div style="width:3px;background:#FFD700;"></div>'
-            f'<div style="width:{pct_b}%;background:#00E5FF;"></div>'
+            '<div style="width:2px;background:#FBBF24;"></div>'
+            f'<div style="width:{pct_b}%;background:#38BDF8;"></div>'
             '</div>'
             '</div>'
         )

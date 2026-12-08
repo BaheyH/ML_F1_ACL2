@@ -419,7 +419,7 @@ class EndToEndIntegrationTests(TestCase):
         at.radio(key="active_view").set_value("Podium Prediction").run()
         self.assertEqual(len(at.exception), 0, f"Unexpected Prediction view exception: {at.exception}")
 
-        copy_btn = next(b for b in at.button if b.label == "Copy Pre-Race Features to What-If Form →")
+        copy_btn = next(b for b in at.button if b.label == "Copy Pre-Race Features to What-If Form")
         copy_btn.click().run()
         self.assertEqual(len(at.exception), 0, f"Copy-to-What-If raised exception: {at.exception}")
         self.assertEqual(at.session_state["pred_mode"], "Manual What-If Simulator")

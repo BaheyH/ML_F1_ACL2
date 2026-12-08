@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import html
 import json
 import sys
@@ -134,314 +135,269 @@ def _pixel_grid_sprite(
     )
 
 
-def _pixel_car_html() -> str:
-    palette = {
-        ".": "transparent",
-        "R": "#FF2A2A",
-        "D": "#B81414",
-        "W": "#F4F6FB",
-        "G": "#FFD700",
-        "C": "#00E5FF",
-        "K": "#05060B",
-        "T": "#64748B",
-    }
-    rows = (
-        "G....KKK.....",
-        "G...KCCCK....",
-        "DRRRRRRRRRW..",
-        "DRRRRRRRRRRRW",
-        ".KTTKDDDKTTK.",
-        "..KK.....KK..",
+def _f1_logo_html(*, width: int = 116, height: int = 30) -> str:
+    logo_path = Path(__file__).resolve().parent / "assets" / "f1-logo.png"
+    logo_data = base64.b64encode(logo_path.read_bytes()).decode("ascii")
+    return (
+        '<img alt="Formula 1 logo mark" '
+        f'src="data:image/png;base64,{logo_data}" '
+        f'style="display:block;width:{width}px;height:{height}px;object-fit:contain;flex-shrink:0;" />'
     )
-    return _pixel_grid_sprite(rows, palette, cell_px=4, padding="5px 6px")
 
 
 def _pixel_lights_html() -> str:
-    bulbs = "".join(
-        '<div style="width:12px;height:12px;background:#FF2A2A;border:2px solid #05060B;'
-        'box-shadow:0 0 6px rgba(255,42,42,0.75);"></div>'
-        for _ in range(5)
+    dots = "".join(
+        f'<span style="display:inline-block;width:5px;height:5px;border-radius:999px;'
+        f'background:{"#E10600" if i == 4 else "rgba(255,255,255,0.20)"};'
+        f'{"box-shadow:0 0 8px rgba(225,6,0,0.85);" if i == 4 else ""}"></span>'
+        for i in range(5)
     )
     return (
-        '<div aria-hidden="true" style="display:inline-flex;align-items:center;gap:4px;'
-        'padding:4px 6px;background:#101322;border:2px solid #343D5E;">'
-        f"{bulbs}</div>"
+        '<div aria-hidden="true" style="display:inline-flex;align-items:center;gap:5px;'
+        'padding:5px 9px;border-radius:999px;background:rgba(255,255,255,0.04);'
+        'border:1px solid rgba(255,255,255,0.09);">'
+        f"{dots}</div>"
     )
 
 
 def _pixel_helmet_html() -> str:
-    palette = {".": "transparent", "R": "#FF2A2A", "W": "#F4F6FB", "C": "#00E5FF", "K": "#05060B"}
-    rows = (
-        "..RRR..",
-        ".RRRRR.",
-        "RRCCCCR",
-        "RRCCCCW",
-        "RRRRRRR",
-        ".KKKKK.",
+    return (
+        '<div aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;'
+        'width:30px;height:30px;border-radius:8px;background:rgba(225,6,0,0.16);'
+        'border:1px solid rgba(225,6,0,0.42);flex-shrink:0;">'
+        '<span style="width:8px;height:8px;border-radius:999px;background:#E10600;'
+        'box-shadow:0 0 10px rgba(225,6,0,0.8);"></span>'
+        '</div>'
     )
-    return _pixel_grid_sprite(rows, palette, cell_px=3, border="#FF2A2A", padding="4px", shadow=False)
 
 
 def _pixel_yellow_flag_html() -> str:
-    palette = {".": "transparent", "Y": "#FFD700", "A": "#EAB308", "W": "#F4F6FB"}
-    rows = (
-        "WYYYYY",
-        "WYAYYY",
-        "WYYYYA",
-        "W.....",
-        "W.....",
+    return (
+        '<div aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;'
+        'width:22px;height:22px;border-radius:999px;background:rgba(251,191,36,0.16);'
+        'border:1px solid rgba(251,191,36,0.45);color:#FBBF24;'
+        'font-family:\'JetBrains Mono\',monospace;font-size:12px;font-weight:700;flex-shrink:0;">!</div>'
     )
-    return _pixel_grid_sprite(rows, palette, cell_px=3, border="#FFD700", bg="#1A1608", padding="3px", shadow=False)
 
 
 def _pixel_barrier_html() -> str:
-    palette = {".": "transparent", "R": "#FF2A2A", "W": "#F4F6FB", "K": "#475569"}
-    rows = (
-        "RRWWRR",
-        "WWRRWW",
-        "RRWWRR",
-        ".K..K.",
-        ".K..K.",
+    return (
+        '<div aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;'
+        'width:22px;height:22px;border-radius:999px;background:rgba(251,113,133,0.14);'
+        'border:1px solid rgba(251,113,133,0.42);color:#FB7185;'
+        'font-family:\'JetBrains Mono\',monospace;font-size:12px;font-weight:700;flex-shrink:0;">&times;</div>'
     )
-    return _pixel_grid_sprite(rows, palette, cell_px=3, border="#FF4D6D", bg="#1E0E14", padding="3px", shadow=False)
 
 
 def _pixel_podium_html() -> str:
-    palette = {".": "transparent", "G": "#FFD700", "S": "#CBD5E1", "B": "#FB923C", "W": "#F4F6FB"}
-    rows = (
-        "...GGG...",
-        "...GWG...",
-        "SSSGWG...",
-        "SWWGWGBBB",
-        "SSSGWGBWB",
-        "SSSGWGBBB",
+    return (
+        '<div aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;'
+        'width:38px;height:38px;border-radius:10px;background:rgba(251,191,36,0.12);'
+        'border:1px solid rgba(251,191,36,0.38);color:#FBBF24;'
+        'font-family:\'JetBrains Mono\',monospace;font-size:13px;font-weight:700;flex-shrink:0;">P1</div>'
     )
-    return _pixel_grid_sprite(rows, palette, cell_px=4, border="#FFD700", padding="4px 5px")
 
 
 def _pixel_starter_icon(idx: int) -> str:
-    specs: tuple[tuple[tuple[str, ...], dict[str, str], str], ...] = (
-        (
-            ("GGGGG", ".GWG.", "..G..", "..G..", ".GGG."),
-            {".": "transparent", "G": "#FFD700", "W": "#FFF4B8"},
-            "#FFD700",
-        ),
-        (
-            ("R...C", "RR.CC", "..G..", "P..G.", "PP..."),
-            {".": "transparent", "R": "#FF2A2A", "C": "#00E5FF", "G": "#22FF88", "P": "#C084FC"},
-            "#22FF88",
-        ),
-        (
-            (".CCC.", "C.W.C", "C.WWC", "C...C", ".CCC."),
-            {".": "transparent", "C": "#00E5FF", "W": "#F4F6FB"},
-            "#00E5FF",
-        ),
-        (
-            (".AAA.", "A...A", "..AA.", ".....", "..A.."),
-            {".": "transparent", "A": "#FFD700"},
-            "#FFD700",
-        ),
-        (
-            ("PP.CC", "PP.CC", "PP.CC", "PP.CC", "PP.CC"),
-            {".": "transparent", "P": "#C084FC", "C": "#00E5FF"},
-            "#C084FC",
-        ),
-        (
-            ("RRWWR", "WWRRW", "RRWWR", ".K.K.", ".K.K."),
-            {".": "transparent", "R": "#FF2A2A", "W": "#F4F6FB", "K": "#94A3B8"},
-            "#FF4D6D",
-        ),
+    accents = ("#FBBF24", "#34D399", "#38BDF8", "#F59E0B", "#C084FC", "#FB7185")
+    accent = accents[idx % len(accents)]
+    return (
+        f'<div aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;'
+        f'min-width:26px;height:22px;padding:0 6px;border-radius:6px;'
+        f'background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.10);'
+        f'border-top:2px solid {accent};color:{accent};'
+        f'font-family:\'JetBrains Mono\',monospace;font-size:10px;font-weight:600;flex-shrink:0;">'
+        f'{idx + 1:02d}</div>'
     )
-    rows, palette, border = specs[idx % len(specs)]
-    return _pixel_grid_sprite(rows, palette, cell_px=3, border=border, padding="3px", shadow=False)
 
 
 def _inject_pixel_css(manual_field_css: str = "") -> None:
     st.html(
         f"""
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@400;500;600;700&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
   .stApp {{
     background-color: {DARK_PALETTE["bg"]};
     background-image:
-      linear-gradient(to right, rgba(52, 61, 94, 0.16) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(52, 61, 94, 0.16) 1px, transparent 1px);
-    background-size: 24px 24px;
+      radial-gradient(ellipse 85% 42% at 50% -12%, rgba(255, 255, 255, 0.055), transparent 72%),
+      radial-gradient(ellipse 45% 30% at 88% 8%, rgba(225, 6, 0, 0.06), transparent 70%);
     color: {DARK_PALETTE["text"]};
   }}
   .px-font {{
-    font-family: 'Silkscreen', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+    font-family: 'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif !important;
+    letter-spacing: -0.015em;
   }}
   .px-kerb {{
-    height: 6px;
+    height: 1px;
     width: 100%;
-    background-image: repeating-linear-gradient(90deg, #FF2A2A 0 16px, #F4F6FB 16px 32px);
-    border: 1px solid #05060B;
-    box-shadow: 2px 2px 0 #05060B;
-    margin: 10px 0 12px 0;
+    background: linear-gradient(90deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03));
+    margin: 14px 0;
   }}
   .px-checker {{
-    height: 10px;
-    width: 100%;
-    background-image: repeating-conic-gradient(#F4F6FB 0 90deg, #101322 0 180deg);
-    background-size: 10px 10px;
-    border-top: 2px solid #343D5E;
-    border-left: 2px solid #343D5E;
-    border-right: 2px solid #343D5E;
+    display: none;
   }}
   .px-banner {{
-    background: linear-gradient(90deg, rgba(255,42,42,0.16) 0%, #161A2B 45%, #161A2B 100%);
-    border: 2px solid {DARK_PALETTE["border"]};
-    border-top: 4px solid {DARK_PALETTE["accent"]};
-    border-radius: 0px;
-    box-shadow: 4px 4px 0 #05060B;
-    padding: 14px 18px;
-    margin-bottom: 14px;
+    background: rgba(18, 20, 27, 0.78);
+    backdrop-filter: blur(20px) saturate(145%);
+    -webkit-backdrop-filter: blur(20px) saturate(145%);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 16px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 14px 36px rgba(0, 0, 0, 0.42);
+    padding: 16px 20px;
+    margin-bottom: 16px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 14px;
   }}
   .px-title {{
-    font-family: 'Silkscreen', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 19px;
+    font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+    font-size: 20px;
     font-weight: 700;
-    letter-spacing: 0.04em;
-    color: #F4F6FB;
+    letter-spacing: -0.025em;
+    color: #F5F6F8;
     margin: 0;
   }}
   .px-sub {{
-    font-size: 12px;
+    font-size: 12.5px;
     color: {DARK_PALETTE["muted"]};
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    margin-top: 4px;
+    font-family: 'Inter', system-ui, sans-serif;
+    margin-top: 3px;
   }}
   .px-pill {{
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 3px 9px;
-    border-radius: 0px;
-    box-shadow: 2px 2px 0 #05060B;
+    padding: 4px 10px;
+    border-radius: 999px;
     font-size: 10.5px;
-    font-weight: 700;
-    font-family: 'Silkscreen', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    border: 2px solid #343D5E;
-    background: #101322;
-    color: #F4F6FB;
-    letter-spacing: 0.03em;
+    font-weight: 600;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    background: rgba(255, 255, 255, 0.04);
+    color: #E5E7EB;
+    letter-spacing: 0.04em;
   }}
   .px-pill-ok {{
-    border-color: #22FF88;
-    background: #10281C;
-    color: #22FF88;
+    border-color: rgba(52, 211, 153, 0.35);
+    background: rgba(52, 211, 153, 0.11);
+    color: #6EE7B7;
   }}
   .px-pill-warn {{
-    border-color: #FFD700;
-    background: #241F0C;
-    color: #FFD700;
+    border-color: rgba(251, 191, 36, 0.38);
+    background: rgba(251, 191, 36, 0.11);
+    color: #FDE68A;
   }}
   .px-pill-red {{
-    border-color: #FF2A2A;
-    background: #2B1014;
-    color: #FF8A8A;
+    border-color: rgba(225, 6, 0, 0.45);
+    background: rgba(225, 6, 0, 0.14);
+    color: #FCA5A5;
   }}
   .px-pill-cyan {{
-    border-color: #00E5FF;
-    background: #0C222B;
-    color: #00E5FF;
+    border-color: rgba(56, 189, 248, 0.38);
+    background: rgba(56, 189, 248, 0.11);
+    color: #7DD3FC;
   }}
   .px-sidebar-head {{
     display: flex;
     align-items: center;
-    gap: 10px;
-    background: #161A2B;
-    border: 2px solid #343D5E;
-    border-left: 4px solid #FF2A2A;
-    box-shadow: 3px 3px 0 #05060B;
-    padding: 8px 10px;
-    margin-bottom: 10px;
+    gap: 11px;
+    background: rgba(20, 23, 32, 0.80);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 12px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    padding: 10px 12px;
+    margin-bottom: 12px;
   }}
   .px-sidebar-card {{
-    background: #161A2B;
-    border: 2px solid #343D5E;
-    box-shadow: 3px 3px 0 #05060B;
-    padding: 9px 11px;
-    margin: 6px 0 10px 0;
+    background: rgba(20, 23, 32, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    padding: 10px 12px;
+    margin: 8px 0 10px 0;
     font-size: 12px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
   }}
   .px-turn-user {{
-    background: #131828;
-    border: 2px solid #343D5E;
-    border-left: 5px solid #00E5FF;
-    border-radius: 0px;
-    box-shadow: 4px 4px 0 #05060B;
-    padding: 10px 14px;
-    margin: 10px 0 8px 0;
+    background: rgba(18, 20, 27, 0.72);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-left: 3px solid #E10600;
+    border-radius: 12px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 24px rgba(0, 0, 0, 0.28);
+    padding: 12px 16px;
+    margin: 12px 0 10px 0;
   }}
   .px-starter-card {{
-    background: #161A2B;
-    border: 2px solid #343D5E;
-    border-top: 3px solid #00E5FF;
-    border-radius: 0px;
-    box-shadow: 4px 4px 0 #05060B;
-    padding: 12px 14px;
-    margin-bottom: 6px;
+    background: rgba(18, 20, 27, 0.72);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 12px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 24px rgba(0, 0, 0, 0.28);
+    padding: 14px 15px;
+    margin-bottom: 8px;
+    transition: border-color 160ms ease, transform 160ms ease;
   }}
   .px-model-card {{
-    background: #161A2B;
-    border: 2px solid #343D5E;
-    border-radius: 0px;
-    box-shadow: 4px 4px 0 #05060B;
-    padding: 14px 16px;
-    margin-bottom: 4px;
+    background: rgba(18, 20, 27, 0.78);
+    backdrop-filter: blur(18px) saturate(135%);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 14px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 28px rgba(0, 0, 0, 0.34);
+    padding: 16px 18px;
+    margin-bottom: 6px;
   }}
   .px-model-head {{
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    padding-bottom: 8px;
-    border-bottom: 2px solid #27304D;
-    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 12px;
   }}
   .px-model-foot {{
-    margin-top: 12px;
-    padding-top: 8px;
-    border-top: 1px solid #27304D;
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
     font-size: 11px;
-    color: #9BA7C9;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: #9CA3AF;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
     font-variant-numeric: tabular-nums;
   }}
   .px-clarify-card {{
-    background: #241F0C;
-    border: 2px solid #FFD700;
-    border-left: 5px solid #FFD700;
-    border-radius: 0px;
-    box-shadow: 4px 4px 0 #05060B;
-    padding: 12px 15px;
-    margin: 6px 0 10px 0;
+    background: rgba(251, 191, 36, 0.08);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(251, 191, 36, 0.32);
+    border-left: 3px solid #FBBF24;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    padding: 13px 16px;
+    margin: 8px 0 10px 0;
   }}
   .px-oos-card {{
-    background: #141824;
-    border: 2px solid #64748B;
-    border-left: 5px solid #94A3B8;
-    border-radius: 0px;
-    box-shadow: 4px 4px 0 #05060B;
-    padding: 12px 15px;
-    margin: 6px 0 10px 0;
+    background: rgba(20, 23, 32, 0.72);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-left: 3px solid #9CA3AF;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    padding: 13px 16px;
+    margin: 8px 0 10px 0;
   }}
   .px-cache-bar {{
-    background: #101322;
-    border: 2px solid #343D5E;
-    border-radius: 0px;
-    box-shadow: 4px 4px 0 #05060B;
+    background: rgba(18, 20, 27, 0.74);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 12px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 24px rgba(0, 0, 0, 0.26);
     padding: 10px 14px;
-    margin: 8px 0 6px 0;
+    margin: 10px 0 8px 0;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -451,68 +407,72 @@ def _inject_pixel_css(manual_field_css: str = "") -> None:
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 3px 9px;
-    border-radius: 0px;
+    padding: 4px 10px;
+    border-radius: 999px;
     font-size: 11.5px;
-    background: #161A2B;
-    border: 2px solid #343D5E;
-    color: #F4F6FB;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #F5F6F8;
   }}
   .px-field-head {{
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-top: 6px;
-    margin-bottom: -4px;
+    margin-top: 8px;
+    margin-bottom: -2px;
     font-size: 12px;
+    color: #E5E7EB;
   }}
   .px-state-tag {{
-    font-family: 'Silkscreen', ui-monospace, monospace;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
     font-size: 9.5px;
-    font-weight: 700;
-    padding: 1px 6px;
-    border-radius: 0px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
     letter-spacing: 0.04em;
   }}
   .px-tag-default {{
-    background: #101322;
-    color: #9BA7C9;
-    border: 1px solid #343D5E;
+    background: rgba(255, 255, 255, 0.04);
+    color: #9CA3AF;
+    border: 1px solid rgba(255, 255, 255, 0.10);
   }}
   .px-tag-edited {{
-    background: #0C222B;
-    color: #00E5FF;
-    border: 1px solid #00E5FF;
+    background: rgba(56, 189, 248, 0.12);
+    color: #7DD3FC;
+    border: 1px solid rgba(56, 189, 248, 0.38);
   }}
   .px-tag-invalid {{
-    background: #2B1014;
-    color: #FF4D6D;
-    border: 1px solid #FF4D6D;
+    background: rgba(251, 113, 133, 0.12);
+    color: #FDA4AF;
+    border: 1px solid rgba(251, 113, 133, 0.42);
   }}
   .px-fact-hit {{
-    background: #0B291E;
-    color: #22FF88;
-    border: 1px solid #22FF88;
-    padding: 0 4px;
-    font-weight: 700;
+    background: rgba(52, 211, 153, 0.14);
+    color: #6EE7B7;
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    border-radius: 4px;
+    padding: 0 5px;
+    font-weight: 600;
   }}
 
-  /* Full Pixel GP styling for native Streamlit controls */
+  /* Spatial + Swiss Minimalist styling for native Streamlit controls */
   [data-testid="stButton"] button,
   [data-testid="stDownloadButton"] button {{
-    border-radius: 0px !important;
-    border: 2px solid #4A5580 !important;
-    box-shadow: 3px 3px 0 #05060B, inset 2px 2px 0 rgba(255,255,255,0.12) !important;
-    font-family: 'Silkscreen', ui-monospace, Menlo, Consolas, monospace !important;
-    font-size: 11.5px !important;
-    letter-spacing: 0.03em !important;
-    text-transform: uppercase !important;
+    border-radius: 9px !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    background: rgba(24, 27, 36, 0.85) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+    font-family: 'Inter', system-ui, sans-serif !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.01em !important;
+    color: #F5F6F8 !important;
     height: auto !important;
     min-height: 2.5rem !important;
-    padding: 6px 10px !important;
+    padding: 7px 12px !important;
     white-space: normal !important;
     line-height: 1.3 !important;
-    transition: transform 0.06s ease, border-color 0.1s ease !important;
+    transition: transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 140ms ease, background-color 140ms ease !important;
   }}
   [data-testid="stButton"] button p,
   [data-testid="stDownloadButton"] button p,
@@ -525,35 +485,39 @@ def _inject_pixel_css(manual_field_css: str = "") -> None:
     text-align: center !important;
   }}
   [data-testid="stButton"] button[kind="primary"] {{
-    background-color: #D91E18 !important;
-    border-color: #FF6B6B !important;
+    background: linear-gradient(180deg, #E10600 0%, #B80500 100%) !important;
+    border-color: rgba(255, 120, 112, 0.45) !important;
     color: #FFFFFF !important;
   }}
   [data-testid="stButton"] button:hover,
   [data-testid="stDownloadButton"] button:hover {{
-    border-color: #00E5FF !important;
+    border-color: rgba(255, 255, 255, 0.28) !important;
+    background: rgba(34, 38, 50, 0.92) !important;
+  }}
+  [data-testid="stButton"] button[kind="primary"]:hover {{
+    border-color: rgba(255, 180, 175, 0.7) !important;
+    background: linear-gradient(180deg, #F2150F 0%, #C70700 100%) !important;
   }}
   [data-testid="stButton"] button:active,
   [data-testid="stDownloadButton"] button:active {{
-    transform: translate(2px, 2px) !important;
-    box-shadow: 1px 1px 0 #05060B !important;
+    transform: scale(0.985) !important;
   }}
   [data-testid="stMetric"] {{
-    background: #161A2B !important;
-    border: 2px solid #343D5E !important;
-    border-radius: 0px !important;
-    box-shadow: 4px 4px 0 #05060B !important;
-    padding: 10px 12px !important;
+    background: rgba(18, 20, 27, 0.76) !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    border-radius: 12px !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+    padding: 12px 14px !important;
     height: 100% !important;
   }}
   [data-testid="stMetricLabel"],
   [data-testid="stMetricLabel"] > div,
   [data-testid="stMetricLabel"] p {{
-    font-family: 'Silkscreen', ui-monospace, monospace !important;
-    font-size: 9.5px !important;
+    font-family: 'JetBrains Mono', ui-monospace, monospace !important;
+    font-size: 10.5px !important;
     text-transform: uppercase !important;
-    color: #9BA7C9 !important;
-    letter-spacing: 0.03em !important;
+    color: #9CA3AF !important;
+    letter-spacing: 0.05em !important;
     white-space: normal !important;
     overflow: visible !important;
     text-overflow: clip !important;
@@ -561,9 +525,9 @@ def _inject_pixel_css(manual_field_css: str = "") -> None:
   }}
   [data-testid="stMetricValue"],
   [data-testid="stMetricValue"] > div {{
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+    font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif !important;
     font-variant-numeric: tabular-nums !important;
-    font-size: clamp(1.05rem, 1.55vw, 1.45rem) !important;
+    font-size: clamp(1.1rem, 1.55vw, 1.5rem) !important;
     white-space: normal !important;
     overflow: visible !important;
     text-overflow: clip !important;
@@ -571,93 +535,89 @@ def _inject_pixel_css(manual_field_css: str = "") -> None:
     overflow-wrap: break-word !important;
   }}
   [data-testid="stExpander"] {{
-    border: 2px solid #343D5E !important;
-    border-radius: 0px !important;
-    box-shadow: 4px 4px 0 #05060B !important;
-    background: #121626 !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    border-radius: 12px !important;
+    background: rgba(16, 18, 24, 0.76) !important;
+    backdrop-filter: blur(14px) !important;
+    overflow: hidden !important;
   }}
   [data-testid="stExpander"] summary {{
-    font-family: 'Silkscreen', ui-monospace, monospace !important;
-    font-size: 12px !important;
-    background: #161A2B !important;
+    font-family: 'Inter', system-ui, sans-serif !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    background: rgba(22, 25, 34, 0.72) !important;
   }}
   button[role="tab"] {{
-    font-family: 'Silkscreen', ui-monospace, monospace !important;
-    font-size: 11px !important;
-    text-transform: uppercase !important;
-    border-radius: 0px !important;
+    font-family: 'Inter', system-ui, sans-serif !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    border-radius: 8px 8px 0 0 !important;
   }}
   button[role="tab"][aria-selected="true"] {{
-    border-bottom: 3px solid #FF2A2A !important;
-    color: #F4F6FB !important;
+    border-bottom: 2px solid #E10600 !important;
+    color: #F5F6F8 !important;
   }}
   [data-testid="stRadio"] > div[role="radiogroup"] label {{
-    border: 2px solid #343D5E !important;
-    border-radius: 0px !important;
-    background: #161A2B !important;
-    box-shadow: 2px 2px 0 #05060B !important;
-    padding: 4px 10px !important;
+    border: 1px solid rgba(255, 255, 255, 0.10) !important;
+    border-radius: 9px !important;
+    background: rgba(20, 23, 32, 0.78) !important;
+    padding: 5px 12px !important;
     margin-right: 6px !important;
+    transition: border-color 140ms ease, background-color 140ms ease !important;
   }}
   [data-testid="stChatInput"] > div,
   [data-testid="stSelectbox"] > div > div,
   [data-testid="stTextInput"] > div > div,
   [data-testid="stAlert"] {{
-    border-radius: 0px !important;
+    border-radius: 10px !important;
   }}
   [data-testid="stChatInput"] > div {{
-    border: 2px solid #00E5FF !important;
-    box-shadow: 4px 4px 0 #05060B !important;
-    background: #101322 !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 28px rgba(0, 0, 0, 0.36) !important;
+    background: rgba(18, 20, 27, 0.88) !important;
+    backdrop-filter: blur(16px) !important;
   }}
   [data-testid="stAppDeployButton"] {{
     display: none !important;
   }}
   [data-testid="stStatusWidget"] {{
-    background: #101322 !important;
-    border: 2px solid #00E5FF !important;
-    border-radius: 0px !important;
-    box-shadow: 3px 3px 0 #05060B !important;
-    padding: 2px 8px !important;
-    font-family: 'Silkscreen', ui-monospace, monospace !important;
+    background: rgba(18, 20, 27, 0.85) !important;
+    backdrop-filter: blur(14px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-radius: 999px !important;
+    padding: 2px 10px !important;
+    font-family: 'JetBrains Mono', ui-monospace, monospace !important;
   }}
 
-  @keyframes px-light-seq {{
+  @keyframes sp-pulse {{
     0%, 100% {{
-      background-color: #331015;
-      box-shadow: none;
+      opacity: 0.45;
+      transform: scale(0.92);
     }}
-    45%, 80% {{
-      background-color: #FF2A2A;
-      box-shadow: 0 0 8px rgba(255, 42, 42, 0.9);
+    50% {{
+      opacity: 1;
+      transform: scale(1.1);
     }}
   }}
-  @keyframes px-car-dash {{
+  @keyframes sp-sweep {{
     0% {{
-      transform: translateX(-15%);
+      transform: translateX(-100%);
     }}
     100% {{
-      transform: translateX(105%);
-    }}
-  }}
-  @keyframes px-blink {{
-    0%, 49% {{
-      opacity: 1;
-    }}
-    50%, 100% {{
-      opacity: 0;
+      transform: translateX(320%);
     }}
   }}
   .px-loader-card {{
-    background: #101322;
-    border: 2px solid #00E5FF;
-    border-radius: 0px;
-    box-shadow: 4px 4px 0 #05060B;
+    background: rgba(18, 20, 27, 0.82);
+    backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 14px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 30px rgba(0, 0, 0, 0.38);
     margin: 10px 0 12px 0;
     overflow: hidden;
   }}
   .px-loader-body {{
-    padding: 12px 16px 14px 16px;
+    padding: 14px 18px 16px 18px;
   }}
   .px-loader-top {{
     display: flex;
@@ -665,70 +625,48 @@ def _inject_pixel_css(manual_field_css: str = "") -> None:
     align-items: center;
     flex-wrap: wrap;
     gap: 10px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
   }}
-  .px-gantry {{
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 4px 6px;
-    background: #0D0F18;
-    border: 2px solid #343D5E;
+  .px-live-dot {{
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #E10600;
+    box-shadow: 0 0 10px rgba(225, 6, 0, 0.8);
+    animation: sp-pulse 1.2s ease-in-out infinite;
   }}
-  .px-gantry-bulb {{
-    width: 11px;
-    height: 11px;
-    border: 2px solid #05060B;
-    background-color: #331015;
-    animation: px-light-seq 1.8s infinite ease-in-out;
-  }}
-  .px-gantry-bulb:nth-child(1) {{ animation-delay: 0s; }}
-  .px-gantry-bulb:nth-child(2) {{ animation-delay: 0.28s; }}
-  .px-gantry-bulb:nth-child(3) {{ animation-delay: 0.56s; }}
-  .px-gantry-bulb:nth-child(4) {{ animation-delay: 0.84s; }}
-  .px-gantry-bulb:nth-child(5) {{ animation-delay: 1.12s; }}
-  .px-track-lane {{
+  .px-rail {{
     position: relative;
-    height: 44px;
-    background: #0D0F18;
-    border: 2px solid #343D5E;
+    height: 3px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
     overflow: hidden;
-    display: flex;
-    align-items: center;
   }}
-  .px-track-dash {{
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 50%;
-    height: 2px;
-    transform: translateY(-50%);
-    background-image: repeating-linear-gradient(90deg, #343D5E 0 16px, transparent 16px 28px);
-  }}
-  .px-track-racer {{
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    animation: px-car-dash 1.6s linear infinite;
-  }}
-  .px-cursor {{
-    display: inline-block;
-    color: #00E5FF;
-    animation: px-blink 0.9s steps(2, end) infinite;
+  .px-rail-sweep {{
+    width: 32%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, #E10600, #38BDF8, transparent);
+    animation: sp-sweep 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   }}
   @media (prefers-reduced-motion: reduce) {{
-    .px-gantry-bulb, .px-track-racer, .px-cursor {{
+    .px-live-dot, .px-rail-sweep {{
       animation: none !important;
     }}
-    .px-gantry-bulb {{
-      background-color: #FF2A2A;
+    .px-rail-sweep {{
+      width: 100%;
+      opacity: 0.7;
     }}
-    .px-track-racer {{
-      transform: translateX(8%);
+  }}
+  @media (prefers-reduced-transparency: reduce) {{
+    .px-banner, .px-model-card, .px-turn-user, .px-starter-card, .px-cache-bar, .px-loader-card {{
+      background: #12141B !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
     }}
   }}
   button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {{
-    outline: 2px solid #00E5FF !important;
+    outline: 2px solid #38BDF8 !important;
     outline-offset: 2px !important;
   }}
   {manual_field_css}
@@ -739,28 +677,28 @@ def _inject_pixel_css(manual_field_css: str = "") -> None:
 
 @contextmanager
 def _pixel_loader(title: str, subtitle: str) -> Iterator[None]:
-    """Show an animated 16-bit F1 start-gantry & racing-car loader while work executes."""
+    """Show a Spatial Swiss progress rail loader while work executes."""
     placeholder = st.empty()
-    gantry = "".join('<div class="px-gantry-bulb"></div>' for _ in range(5))
     placeholder.html(
         f"""
 <div class="px-loader-card" role="status" aria-live="polite">
-  <div class="px-kerb" style="margin:0;border-left:none;border-right:none;box-shadow:none;"></div>
   <div class="px-loader-body">
     <div class="px-loader-top">
       <div>
-        <div class="px-font" style="font-size:12.5px;font-weight:700;color:#00E5FF;letter-spacing:0.04em;">
-          {html.escape(title)} <span class="px-cursor">_</span>
+        <div class="px-font" style="font-size:13px;font-weight:600;color:#F5F6F8;letter-spacing:-0.01em;">
+          {html.escape(title)}
         </div>
-        <div style="font-size:12px;color:#9BA7C9;font-family:ui-monospace,monospace;margin-top:4px;">
+        <div style="font-size:12px;color:#9CA3AF;font-family:'Inter',system-ui,sans-serif;margin-top:3px;">
           {html.escape(subtitle)}
         </div>
       </div>
-      <div class="px-gantry" aria-hidden="true">{gantry}</div>
+      <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);">
+        <div class="px-live-dot" aria-hidden="true"></div>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#9CA3AF;">PROCESSING</span>
+      </div>
     </div>
-    <div class="px-track-lane" aria-hidden="true">
-      <div class="px-track-dash"></div>
-      <div class="px-track-racer">{_pixel_car_html()}</div>
+    <div class="px-rail" aria-hidden="true">
+      <div class="px-rail-sweep"></div>
     </div>
   </div>
 </div>
@@ -942,7 +880,7 @@ def _render_sidebar(
     with st.sidebar:
         st.html(
             f'<div class="px-sidebar-head">'
-            f'{_pixel_helmet_html()}'
+            f'{_f1_logo_html(width=60, height=25)}'
             f'<div><div class="px-font" style="font-size:13px;font-weight:700;color:#F4F6FB;">RACE CONTROL</div>'
             f'<div style="font-size:10.5px;color:#9BA7C9;font-family:ui-monospace,monospace;">PIT-WALL CONFIG</div></div>'
             f'</div>'
@@ -1090,11 +1028,11 @@ def _render_sidebar(
     demo_done = sum(1 for item in demo_steps if item["done"])
     with st.sidebar.expander(f"Demo Tour ({demo_done}/{len(demo_steps)} Laps)", expanded=False):
         demo_rows_html = "".join(
-            f'<div style="display:flex;align-items:flex-start;gap:6px;margin-bottom:5px;font-size:11.5px;">'
-            f'<span style="font-family:Silkscreen,monospace;font-size:10px;color:{"#22FF88" if item["done"] else "#64748B"};">'
-            f'{"[OK]" if item["done"] else "[  ]"}</span>'
-            f'<div><div style="color:{"#F4F6FB" if item["done"] else "#9BA7C9"};font-weight:600;">{html.escape(item["label"])}</div>'
-            f'<div style="font-size:10px;color:#64748B;">{html.escape(item["hint"])}</div></div>'
+            f'<div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:6px;font-size:11.5px;">'
+            f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:11px;font-weight:600;color:{"#34D399" if item["done"] else "#6B7280"};">'
+            f'{"&#10003;" if item["done"] else "&#9675;"}</span>'
+            f'<div><div style="color:{"#F5F6F8" if item["done"] else "#9CA3AF"};font-weight:600;">{html.escape(item["label"])}</div>'
+            f'<div style="font-size:10.5px;color:#6B7280;">{html.escape(item["hint"])}</div></div>'
             f'</div>'
             for item in demo_steps
         )
@@ -1696,16 +1634,6 @@ def _render_prediction_view(
 
     feature_labels = {spec["name"]: spec["label"] for spec in feature_specs}
 
-    st.html(
-        f'<div class="px-cache-bar" style="justify-content:space-between;">'
-        f'<div style="display:flex;align-items:center;gap:12px;">'
-        f'{_pixel_podium_html()}'
-        f'<div><div class="px-font" style="font-size:13px;font-weight:700;color:#FFD700;">PRE-RACE PODIUM PREDICTOR</div>'
-        f'<div style="font-size:11.5px;color:#9BA7C9;font-family:ui-monospace,monospace;">Saved Milestone 1 LightGBM + Local TreeExplainer SHAP · Zero Post-Race Leakage</div></div>'
-        f'</div>'
-        f'</div>'
-    )
-
     mode = st.radio(
         "Prediction Mode",
         options=["Historical Race Lookup", "Manual What-If Simulator"],
@@ -1844,7 +1772,7 @@ def _render_prediction_view(
                     service, catalog, int(selected_race_id)
                 )
 
-        if btn_copy.button("Copy Pre-Race Features to What-If Form →", width="stretch"):
+        if btn_copy.button("Copy Pre-Race Features to What-If Form", width="stretch"):
             try:
                 hist = service.feature_engineer.build_historical(
                     driver_id=int(selected_driver_id),
@@ -1961,15 +1889,15 @@ def _render_prediction_view(
         fname = spec["name"]
         if fname in field_errors:
             css_rules.append(
-                f'.st-key-manual_{fname} input {{ border: 2px solid #FF4D6D !important; border-radius: 0px !important; background: #2B1014 !important; color: #FECDD3 !important; }}'
+                f'.st-key-manual_{fname} input {{ border: 1px solid #FB7185 !important; border-radius: 8px !important; background: rgba(251, 113, 133, 0.10) !important; color: #FECDD3 !important; }}'
             )
         elif edited_flags.get(fname):
             css_rules.append(
-                f'.st-key-manual_{fname} input {{ border: 2px solid #00E5FF !important; border-radius: 0px !important; background: #161A2B !important; color: #F4F6FB !important; font-weight: 600 !important; }}'
+                f'.st-key-manual_{fname} input {{ border: 1px solid #38BDF8 !important; border-radius: 8px !important; background: rgba(56, 189, 248, 0.08) !important; color: #F5F6F8 !important; font-weight: 600 !important; }}'
             )
         else:
             css_rules.append(
-                f'.st-key-manual_{fname} input {{ border: 1.5px dashed #343D5E !important; border-radius: 0px !important; background: #101322 !important; color: #9BA7C9 !important; font-style: italic !important; }}'
+                f'.st-key-manual_{fname} input {{ border: 1px dashed rgba(255, 255, 255, 0.14) !important; border-radius: 8px !important; background: rgba(255, 255, 255, 0.025) !important; color: #9CA3AF !important; }}'
             )
 
     f_cols = st.columns(3)
@@ -2097,9 +2025,9 @@ def _render_prediction_view(
 
 
 def main() -> None:
-    """Render the Milestone 3 F1 Pixel GP Graph-RAG application."""
+    """Render the Milestone 3 F1 Telemetry Spatial Swiss Graph-RAG application."""
     st.set_page_config(
-        page_title="F1 Pixel GP · Graph-RAG",
+        page_title="F1 Telemetry · Graph-RAG",
         page_icon=":material/sports_motorsports:",
         layout="wide",
         initial_sidebar_state="expanded",
@@ -2126,13 +2054,12 @@ def main() -> None:
 
     st.html(
         f"""
-<div class="px-checker"></div>
 <div class="px-banner">
   <div style="display:flex;align-items:center;gap:14px;">
-    {_pixel_car_html()}
+    {_f1_logo_html()}
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-        <span class="px-title">F1 PIXEL GP</span>
+        <span class="px-title">F1 TELEMETRY</span>
         <span class="px-pill px-pill-red">GRAPH-RAG</span>
         {_pixel_lights_html()}
       </div>

@@ -829,7 +829,6 @@ class HistoricalRaceCatalog:
                 return dict(race)
         return None
 
-
 _DEFAULT_FOLLOWUP_DRIVERS: tuple[tuple[int, str], ...] = (
     (1, "Lewis Hamilton"),
     (830, "Max Verstappen"),
