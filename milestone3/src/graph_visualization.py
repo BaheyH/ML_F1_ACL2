@@ -1610,7 +1610,7 @@ def render_starting_grid_html(
     return (
         f'<div style="background:rgba(18,20,27,0.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);'
         f'border:1px solid rgba(255,255,255,0.09);border-left:3.5px solid {livery};border-radius:12px;padding:10px 12px;'
-        'margin:6px 0 8px 0;box-shadow:inset 0 1px 0 rgba(255,255,255,0.06),0 12px 28px rgba(0,0,0,0.34);">'
+        'margin:6px 0 14px 0;box-shadow:inset 0 1px 0 rgba(255,255,255,0.06),0 12px 28px rgba(0,0,0,0.34);">'
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">'
         f'<span style="font-family:\'Space Grotesk\',sans-serif;font-size:10.5px;font-weight:700;letter-spacing:0.08em;color:#F5F6F8;">STARTING GRID · {safe_driver}</span>'
         f'<div style="display:flex;gap:6px;flex-wrap:wrap;">{badges_html}</div>'

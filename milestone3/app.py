@@ -676,6 +676,14 @@ def _inject_pixel_css(manual_field_css: str = "") -> None:
     outline: 2px solid #38BDF8 !important;
     outline-offset: 2px !important;
   }}
+  [data-testid="stImage"] [data-testid="stElementToolbar"],
+  [data-testid="stFullScreenFrame"]:has([data-testid="stImage"]) [data-testid="stElementToolbar"],
+  [data-testid="stImage"] [data-testid="stElementToolbar"]:hover,
+  [data-testid="stFullScreenFrame"]:has([data-testid="stImage"]) [data-testid="stElementToolbar"]:hover {{
+    top: 0px !important;
+    right: 8px !important;
+    padding: 0 !important;
+  }}
   {manual_field_css}
 </style>
 """
