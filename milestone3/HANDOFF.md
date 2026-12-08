@@ -174,6 +174,18 @@ prediction view is part of Member 4 integration.
 - **2026-12-08 - Spatial + Swiss Minimalism + Dark Mode restyle (Member 4).**
   Restyled `.streamlit/config.toml`, `app.py`, and `src/graph_visualization.py` from 16-Bit Pixel GP to Spatial + Swiss Minimalism + Dark Mode (obsidian `#090A0D` canvas, frosted translucent glass cards with `backdrop-filter: blur`, `rgba(255,255,255,0.09)` hairline borders and specular top highlights, Swiss racing vermilion `#E10600` accent, `Space Grotesk` / `Inter` / `JetBrains Mono` typography, continuous pill progress bars, rounded corners, and `prefers-reduced-motion` / `prefers-reduced-transparency` fallbacks) while preserving all M4 widgets, test assertions, and Member 1–3 logic unchanged.
 
+- **2026-12-08 - Red background contrast increased.** Expanded the vermilion
+  ambient glow and added a faint opposing glow in `.stApp` within `app.py`;
+  the dark canvas and foreground colors remain unchanged. Visual review with
+  `impeccable shot` at 1440×900 and 390×844 showed the stronger red atmosphere
+  while text stayed legible. No tests or live services were used.
+
+- **2026-12-08 - Streamlit top toolbar made glassy.** Styled the native header
+  in `app.py` with a translucent dark surface, blur, saturation, a fine lower
+  border, and a solid fallback for reduced-transparency preferences. Visual
+  review with `impeccable shot` at 1440×900 and 390×844 confirmed the treatment;
+  no tests or live services were used.
+
 - **2026-12-08 - Supplied F1 logo added to the app header.** Added
   `assets/f1-logo.png` using the F1 mark from the user's supplied reference,
   with its black background removed, and changed `app.py` to embed it inline

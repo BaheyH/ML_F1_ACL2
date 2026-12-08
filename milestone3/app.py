@@ -221,8 +221,18 @@ def _inject_pixel_css(manual_field_css: str = "") -> None:
     background-color: {DARK_PALETTE["bg"]};
     background-image:
       radial-gradient(ellipse 85% 42% at 50% -12%, rgba(255, 255, 255, 0.055), transparent 72%),
-      radial-gradient(ellipse 45% 30% at 88% 8%, rgba(225, 6, 0, 0.06), transparent 70%);
+      radial-gradient(ellipse 65% 48% at 94% 4%, rgba(225, 6, 0, 0.14), transparent 70%),
+      radial-gradient(ellipse 36% 24% at 5% 100%, rgba(225, 6, 0, 0.055), transparent 74%);
     color: {DARK_PALETTE["text"]};
+  }}
+  header[data-testid="stHeader"] {{
+    background: rgba(9, 10, 13, 0.52) !important;
+    backdrop-filter: blur(18px) saturate(155%);
+    -webkit-backdrop-filter: blur(18px) saturate(155%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  }}
+  header[data-testid="stHeader"] [data-testid="stToolbar"] {{
+    background: transparent !important;
   }}
   .px-font {{
     font-family: 'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif !important;
@@ -660,6 +670,11 @@ def _inject_pixel_css(manual_field_css: str = "") -> None:
   }}
   @media (prefers-reduced-transparency: reduce) {{
     .px-banner, .px-model-card, .px-turn-user, .px-starter-card, .px-cache-bar, .px-loader-card {{
+      background: #12141B !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }}
+    header[data-testid="stHeader"] {{
       background: #12141B !important;
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
