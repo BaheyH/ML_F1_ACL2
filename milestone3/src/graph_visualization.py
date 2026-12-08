@@ -1095,26 +1095,27 @@ def render_shap_chart_matplotlib(
     base_val = float(shap_payload.get("base_value", 0.0))
     raw_score = float(shap_payload.get("raw_score", 0.0))
     prob = float(shap_payload.get("model_probability", 0.0)) * 100.0
-    ax.set_title(
+    fig.text(
+        0.5,
+        0.975,
         "LOCAL SHAP CONTRIBUTIONS (LOG-ODDS)",
-        loc="left",
         fontsize=10.2,
         family="monospace",
         fontweight="bold",
         color=fg,
-        pad=22,
+        ha="center",
     )
-    ax.text(
-        0.0,
-        1.035,
+    fig.text(
+        0.5,
+        0.949,
         f"Model reliance (associative, not causal) · Base: {base_val:+.3f} -> Raw: {raw_score:+.3f} -> P: {prob:.1f}%",
-        transform=ax.transAxes,
         fontsize=7.8,
         family="monospace",
         color=muted,
+        ha="center",
     )
     ax.set_xlabel("SHAP contribution to podium log-odds (green raises, rose lowers)", fontsize=8.0, family="monospace", color=muted)
-    fig.tight_layout()
+    fig.tight_layout(rect=(0.02, 0.02, 0.98, 0.91))
     return fig
 
 

@@ -171,6 +171,36 @@ prediction view is part of Member 4 integration.
 
 ## Change log
 
+- **2026-12-08 - Aggregate retrieval trace display simplified (Member 4).** In
+  `app.py`, replaced the long graph-tab explanation for `driver_season_podiums`
+  with a concise description of the season total, and removed empty node/edge
+  tables and the redundant no-edge statement when aggregate traces have no
+  graph paths. Non-empty graph tables and relationship statements remain
+  visible. `py_compile` and `git diff --check` passed; no tests or live graph/API
+  requests were run. Next: no follow-up is required for this UI cleanup.
+
+- **2026-12-08 - Retrieval trace metadata overflow fixed (Member 4).** In
+  `app.py`, replaced the five narrow metadata columns with a three-card row
+  and a two-card row. Reduced the metric value size and constrained overflow
+  with wrapping so long intent, metric, template, and evidence values stay
+  inside their cards. `py_compile` and `git diff --check` passed; no tests or
+  live graph/API requests were run. Next: no follow-up is required for this UI
+  fix.
+
+- **2026-12-08 - Local SHAP chart header centered (Member 4).** Centered the
+  title and non-causal summary line across the full figure in
+  `src/graph_visualization.py`. Rendered and visually reviewed a representative
+  SHAP chart preview; `git diff --check` passed. No tests or live services were
+  used. Next: no follow-up is required for this chart edit.
+
+- **2026-12-08 - Local SHAP chart header aligned to figure left (Member 4).**
+  In `src/graph_visualization.py`, moved the chart title and non-causal summary
+  from axes coordinates to the figure's left edge and reserved a header band
+  above the plot. Rendered a representative SHAP payload to PNG and visually
+  confirmed the heading begins at the chart's outer left margin instead of
+  above the bars. `git diff --check` passed; no tests or live services were
+  used. Next: no follow-up is required for this chart edit.
+
 - **2026-12-08 - Starter prompts and sidebar simplified (Member 4).**
   In `app.py`, the empty chat view now shows three starter prompts with only
   their titles and questions; the remaining examples sit in a collapsed

@@ -506,6 +506,8 @@ def _inject_pixel_css(manual_field_css: str = "") -> None:
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
     padding: 12px 14px !important;
     height: 100% !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
   }}
   [data-testid="stMetricLabel"],
   [data-testid="stMetricLabel"] > div,
@@ -516,7 +518,7 @@ def _inject_pixel_css(manual_field_css: str = "") -> None:
     color: #9CA3AF !important;
     letter-spacing: 0.05em !important;
     white-space: normal !important;
-    overflow: visible !important;
+    overflow: hidden !important;
     text-overflow: clip !important;
     line-height: 1.3 !important;
   }}
@@ -524,12 +526,15 @@ def _inject_pixel_css(manual_field_css: str = "") -> None:
   [data-testid="stMetricValue"] > div {{
     font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif !important;
     font-variant-numeric: tabular-nums !important;
-    font-size: clamp(1.1rem, 1.55vw, 1.5rem) !important;
+    font-size: clamp(0.95rem, 1.15vw, 1.15rem) !important;
     white-space: normal !important;
-    overflow: visible !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
     text-overflow: clip !important;
-    line-height: 1.25 !important;
-    overflow-wrap: break-word !important;
+    line-height: 1.2 !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
   }}
   [data-testid="stExpander"] {{
     border: 1px solid rgba(255, 255, 255, 0.09) !important;
@@ -1145,12 +1150,17 @@ def _render_retrieval_trace_drawer(turn: Mapping[str, Any]) -> None:
     template_name = str(trace.get("template_name") or turn.get("template_name") or "template")
 
     with st.expander(f"Retrieval Trace · {template_name} ({row_count} row{'s' if row_count != 1 else ''})", expanded=False):
-        meta_cols = st.columns(5)
-        meta_cols[0].metric("Intent", str(trace.get("intent") or "-"))
-        meta_cols[1].metric("Metric", str(trace.get("metric") or "-"))
-        meta_cols[2].metric("Template", template_name)
-        meta_cols[3].metric("Policy", str(trace.get("policy_status") or "-"))
-        meta_cols[4].metric("Evidence", str(trace.get("evidence_status") or "-"))
+        metadata = [
+            ("Intent", str(trace.get("intent") or "-")),
+            ("Metric", str(trace.get("metric") or "-")),
+            ("Template", template_name),
+            ("Policy", str(trace.get("policy_status") or "-")),
+            ("Evidence", str(trace.get("evidence_status") or "-")),
+        ]
+        for start, count in ((0, 3), (3, 2)):
+            meta_cols = st.columns(count)
+            for col, (label, value) in zip(meta_cols, metadata[start : start + count]):
+                col.metric(label, value)
 
         tab_graph, tab_tables, tab_rows, tab_cypher = st.tabs(
             ["Graph", "Statements & Tables", "Raw Rows", "Cypher & Params"]
@@ -1189,36 +1199,41 @@ def _render_retrieval_trace_drawer(turn: Mapping[str, Any]) -> None:
                             key=f"dl_subgraph_{turn['turn_id']}",
                         )
             else:
-                st.info(
-                    f"Aggregate or tabular query (`{template_name}`): returned scalar/table values scoped to `{turn.get('scope') or 'registered KG template'}` without individual event-path edges."
-                )
+                if template_name == "driver_season_podiums":
+                    st.caption(
+                        "Season podium total: counts top-three finishes from canonical driver results. "
+                        "Race-by-race links aren’t shown."
+                    )
+                else:
+                    st.caption("Aggregate result. Individual graph paths aren’t included.")
 
         with tab_tables:
             statements = tables.get("statements") or tables.get("raw_statements") or []
+            node_rows = tables.get("node_rows") or []
+            edge_rows = tables.get("edge_rows") or []
             if statements:
                 st.markdown("**Directed Relationship Statements**")
                 for stmt in statements[:25]:
                     st.markdown(f"- `{stmt}`")
-            else:
-                st.caption("No edge relationship statements for this aggregate/scalar trace.")
 
-            tcol1, tcol2 = st.columns(2)
-            with tcol1:
-                st.markdown("**Node Table**")
-                st.dataframe(
-                    tables.get("node_rows") or [],
-                    width="stretch",
-                    hide_index=True,
-                    alt=f"Retrieved Neo4j evidence nodes for {template_name}",
-                )
-            with tcol2:
-                st.markdown("**Edge Table**")
-                st.dataframe(
-                    tables.get("edge_rows") or [],
-                    width="stretch",
-                    hide_index=True,
-                    alt=f"Retrieved Neo4j evidence edges for {template_name}",
-                )
+            available_tables = [
+                ("Node Table", node_rows, f"Retrieved Neo4j evidence nodes for {template_name}"),
+                ("Edge Table", edge_rows, f"Retrieved Neo4j evidence edges for {template_name}"),
+            ]
+            available_tables = [item for item in available_tables if item[1]]
+            if available_tables:
+                table_cols = st.columns(len(available_tables))
+                for col, (title, rows, alt_text) in zip(table_cols, available_tables):
+                    with col:
+                        st.markdown(f"**{title}**")
+                        st.dataframe(
+                            rows,
+                            width="stretch",
+                            hide_index=True,
+                            alt=alt_text,
+                        )
+            else:
+                st.caption("No graph paths for this aggregate result.")
 
         with tab_rows:
             rows = turn.get("rows") or []
