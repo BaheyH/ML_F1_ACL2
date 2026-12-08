@@ -278,8 +278,8 @@ def compute_graph_layout(
 
     active_bands = [b for b, grp in bands.items() if grp]
     coords = {}
-    margin_y = 64.0
-    usable_h = max(140.0, height - 2.0 * margin_y)
+    margin_y = min(64.0, height * 0.13)
+    usable_h = max(height * 0.25, height - 2.0 * margin_y)
 
     # Spread columns cleanly across active bands.
     x_positions: dict[int, float] = {}
@@ -300,11 +300,12 @@ def compute_graph_layout(
             coords[str(grp[0]["id"])] = (x, height / 2.0)
         else:
             step = usable_h / max(1, count - 1)
+            jitter_mag = min(18.0, width * 0.018)
             for idx, node in enumerate(grp):
                 # Subtle horizontal stagger on dense middle bands keeps edge labels legible.
                 x_jitter = 0.0
                 if count > 10 and band_idx == 1:
-                    x_jitter = -18.0 if idx % 2 == 0 else 18.0
+                    x_jitter = -jitter_mag if idx % 2 == 0 else jitter_mag
                 coords[str(node["id"])] = (x + x_jitter, margin_y + idx * step)
     return coords
 
@@ -904,15 +905,12 @@ def render_subgraph_matplotlib(
         b = _BAND_ORDER.get(primary, 1)
         band_counts[b] = band_counts.get(b, 0) + 1
     max_col = max(band_counts.values(), default=1)
-    canvas_h = base_h if max_col <= 8 else max(base_h, max_col * 6.5 + 14.0)
-    fig_h = figsize[1] if max_col <= 8 else max(figsize[1], min(11.5, max_col * 0.56 + 1.5))
+    canvas_h = base_h if max_col <= 6 else max(base_h, max_col * 8.0 + 14.0)
+    fig_h = figsize[1] if max_col <= 6 else max(figsize[1], min(11.5, max_col * 0.62 + 1.5))
 
     fig = Figure(figsize=(figsize[0], fig_h), dpi=150, facecolor=bg)
     ax = fig.add_subplot(111)
     ax.set_facecolor(bg)
-    ax.set_xlim(0, canvas_w)
-    ax.set_ylim(0, canvas_h)
-    ax.invert_yaxis()
     ax.axis("off")
 
     positions = compute_graph_layout(nodes, edges, width=canvas_w, height=canvas_h)
@@ -951,6 +949,8 @@ def render_subgraph_matplotlib(
             zorder=2,
         )
 
+    min_x, max_x = canvas_w, 0.0
+    min_y, max_y = canvas_h, 0.0
     present_labels: list[str] = []
     for node in nodes:
         node_id = str(node["id"])
@@ -962,8 +962,12 @@ def render_subgraph_matplotlib(
         label_text = f"{primary.upper()}\n{short_name[:22]}"
         if subtitle:
             label_text += f"\n{subtitle[:24]}"
-        box_w = min(23.0, max(12.5, max(len(short_name[:22]), len(subtitle[:24])) * 0.72 + 4.0))
+        box_w = min(19.5, max(12.0, max(len(short_name[:22]), len(subtitle[:24])) * 0.68 + 3.6))
         box_h = 5.4 if subtitle else 4.2
+        min_x = min(min_x, x - box_w / 2.0 - 1.0)
+        max_x = max(max_x, x + box_w / 2.0 + 1.0)
+        min_y = min(min_y, y - box_h / 2.0 - 1.0)
+        max_y = max(max_y, y + box_h / 2.0 + 1.0)
         patch = FancyBboxPatch(
             (x - box_w / 2.0, y - box_h / 2.0),
             box_w,
@@ -987,6 +991,10 @@ def render_subgraph_matplotlib(
             linespacing=1.22,
             zorder=4,
         )
+
+    ax.set_xlim(min(0.0, min_x), max(canvas_w, max_x))
+    ax.set_ylim(min(0.0, min_y), max(canvas_h, max_y))
+    ax.invert_yaxis()
 
     template_name = str(trace.get("template_name") or "Neo4j Evidence Subgraph")
     legend_text = "  |  ".join(present_labels)

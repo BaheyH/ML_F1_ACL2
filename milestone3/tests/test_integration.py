@@ -32,6 +32,7 @@ from milestone3.src.app_controller import (
 )
 from milestone3.src.graph_visualization import (
     build_trace_tables,
+    compute_graph_layout,
     constructor_livery_color,
     figure_to_png_bytes,
     format_non_causal_shap_summary,
@@ -373,6 +374,63 @@ class EndToEndIntegrationTests(TestCase):
         single_fig = render_subgraph_matplotlib(single_trace)
         self.assertIsNotNone(single_fig)
         self.assertTrue(figure_to_png_bytes(single_fig).startswith(b"\x89PNG"))
+
+        # Multi-row race_podium trace (11 nodes, 12 edges) must fit strictly inside Matplotlib bounds.
+        from matplotlib.patches import FancyBboxPatch
+
+        podium_nodes = [
+            {"id": "race1073", "labels": ["Race"], "properties": {"raceId": 1073, "year": 2021, "name": "Abu Dhabi Grand Prix", "date": "2021-12-12"}},
+            {"id": "res1", "labels": ["Result"], "properties": {"resultId": 1, "positionOrder": 1, "points": 26.0}},
+            {"id": "res2", "labels": ["Result"], "properties": {"resultId": 2, "positionOrder": 2, "points": 18.0}},
+            {"id": "res3", "labels": ["Result"], "properties": {"resultId": 3, "positionOrder": 3, "points": 15.0}},
+            {"id": "drv1", "labels": ["Driver"], "properties": {"driverId": 830, "forename": "Max", "surname": "Verstappen", "code": "VER"}},
+            {"id": "drv2", "labels": ["Driver"], "properties": {"driverId": 1, "forename": "Lewis", "surname": "Hamilton", "code": "HAM"}},
+            {"id": "drv3", "labels": ["Driver"], "properties": {"driverId": 832, "forename": "Carlos", "surname": "Sainz", "code": "SAI"}},
+            {"id": "con1", "labels": ["Constructor"], "properties": {"constructorId": 9, "name": "Red Bull"}},
+            {"id": "con2", "labels": ["Constructor"], "properties": {"constructorId": 131, "name": "Mercedes"}},
+            {"id": "con3", "labels": ["Constructor"], "properties": {"constructorId": 6, "name": "Ferrari"}},
+            {"id": "st1", "labels": ["Status"], "properties": {"statusId": 1, "status": "Finished"}},
+        ]
+        podium_edges = [
+            {"id": "e1", "source": "res1", "target": "race1073", "type": "FOR_RACE"},
+            {"id": "e2", "source": "res2", "target": "race1073", "type": "FOR_RACE"},
+            {"id": "e3", "source": "res3", "target": "race1073", "type": "FOR_RACE"},
+            {"id": "e4", "source": "drv1", "target": "res1", "type": "SCORED"},
+            {"id": "e5", "source": "drv2", "target": "res2", "type": "SCORED"},
+            {"id": "e6", "source": "drv3", "target": "res3", "type": "SCORED"},
+            {"id": "e7", "source": "res1", "target": "con1", "type": "FOR_TEAM"},
+            {"id": "e8", "source": "res2", "target": "con2", "type": "FOR_TEAM"},
+            {"id": "e9", "source": "res3", "target": "con3", "type": "FOR_TEAM"},
+            {"id": "e10", "source": "res1", "target": "st1", "type": "HAS_STATUS"},
+            {"id": "e11", "source": "res2", "target": "st1", "type": "HAS_STATUS"},
+            {"id": "e12", "source": "res3", "target": "st1", "type": "HAS_STATUS"},
+        ]
+        coords = compute_graph_layout(podium_nodes, podium_edges, width=100.0, height=56.0)
+        self.assertEqual(len(coords), 11)
+        for nid, (nx, ny) in coords.items():
+            self.assertGreater(nx, 0.0, f"Node {nid} x={nx} out of bounds")
+            self.assertLess(nx, 100.0, f"Node {nid} x={nx} out of bounds")
+            self.assertGreater(ny, 0.0, f"Node {nid} y={ny} out of bounds")
+            self.assertLess(ny, 56.0, f"Node {nid} y={ny} out of bounds")
+
+        podium_trace = {
+            "template_name": "race_podium",
+            "nodes": podium_nodes,
+            "edges": podium_edges,
+        }
+        podium_fig = render_subgraph_matplotlib(podium_trace)
+        self.assertIsNotNone(podium_fig)
+        ax = podium_fig.axes[0]
+        x_lo, x_hi = ax.get_xlim()
+        y_bottom, y_top = ax.get_ylim()
+        boxes = [p for p in ax.patches if isinstance(p, FancyBboxPatch)]
+        self.assertEqual(len(boxes), 11)
+        for box in boxes:
+            self.assertGreaterEqual(box.get_x(), x_lo)
+            self.assertLessEqual(box.get_x() + box.get_width(), x_hi)
+            self.assertGreaterEqual(box.get_y(), y_top)
+            self.assertLessEqual(box.get_y() + box.get_height(), y_bottom)
+        self.assertTrue(figure_to_png_bytes(podium_fig).startswith(b"\x89PNG"))
 
         # SHAP chart + probability gauge threshold check (0.29, never 0.5).
         hist = PredictionExperience(PodiumPredictionService()).predict_historical(
