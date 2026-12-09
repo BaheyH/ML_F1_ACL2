@@ -1,6 +1,6 @@
 # Milestone 3 shared agent handoff
 
-Last verified: **2026-12-08 (Africa/Cairo)**. Branch: **`MS3`**.
+Last verified: **2026-12-09 (Africa/Cairo)**. Branch: **`MS3`**.
 Overall state: **not submission-complete**; the app is integrated, while human
 ratings, final error/improvement analysis, and a full manual UI review remain.
 
@@ -26,10 +26,10 @@ and observed; it does not replace either source of requirements.
 
 | Area | Owner from PDF | Verified now | Next work |
 | --- | --- | --- | --- |
-| Intent and entities | Member 1 | The `member1/` package implements 12 labels, rule/embedding/hybrid classifiers, graph-scoped entity resolution from M1 raw CSVs, follow-ups, tests, and recorded evaluations. Its 21 tests and the 50-case Member 1-to-Member 2 offline route check pass. The older `src/intent_rules.py`, `src/intent_neural.py`, and `src/entities.py` remain scaffolds. | Review classifier errors and alias/follow-up limits; integrate the package into the app and add a full pipeline test. The real embedding model's recorded results were not rerun in this workspace. |
-| Graph retrieval and prediction | Member 2 | All 37 templates use team-approved counting policies and execute by default. The post-approval live run passed 47/47 cases against CSV gold; 50/50 rule-mode routes and 74 M3 tests pass. The saved LightGBM model, pre-race feature builder, SHAP and optional date-bounded graph context are available. | Connect the callable contracts to Members 3 and 4. See the [Member 2 guide](docs/member2_integration.md). |
-| LLM layer | Member 3 | The separate Groq comparison is complete: 50/50 QA routes, 47/47 live graph checks, 288/288 graph answer records (270 provider answers, 18 app-handled cases, zero API errors), and 30/30 prediction explanation answers over five local M1 cases. The 120-answer zero-shot sheet is ready with blank human ratings. The OpenRouter pilot stays separate. An end-to-end real Neo4j-to-Groq terminal check succeeded. See the [Groq baseline report](evaluation/results/groq_llm_baseline_report.md). | Obtain two independent ratings, score correctness/faithfulness and explanation fidelity, run one measured before/after improvement, and add conclusions to the report. See [the LLM contract](docs/llm_contract.md). |
-| State and integration | Member 4 | Implemented `src/session_state.py`, `src/tracing.py`, `src/graph_visualization.py`, `src/app_controller.py`, the two-view Streamlit UI in `app.py` (supporting both Groq and OpenRouter providers), and unit/integration/AppTest coverage in `tests/test_session_state.py` and `tests/test_integration.py`. The header and sidebar use the supplied F1 logo asset at `assets/f1-logo.png`. Starter prompts and secondary sidebar controls were simplified and visually reviewed on desktop and mobile. | Finish Member 3 2-rater human scoring, measured improvement, `docs/report.md`, and finalize the `Milestone3` branch. |
+| Intent and entities | Member 1 | The `member1/` package implements 12 labels, rule/embedding/hybrid classifiers, graph-scoped entity resolution from M1 raw CSVs, follow-ups, tests, and recorded evaluations. It is integrated into the app; the later singular-`win` regression passes with 22 Member 1 tests and 113 M3 tests. The older `src/intent_rules.py`, `src/intent_neural.py`, and `src/entities.py` remain scaffolds. | Review classifier errors and alias/follow-up limits on independent phrasings. The real embedding model's recorded results were not rerun in this workspace. |
+| Graph retrieval and prediction | Member 2 | All 37 templates use team-approved counting policies and execute by default. The post-approval live run passed 47/47 cases against CSV gold; 50/50 rule-mode routes. The saved LightGBM model, pre-race feature builder, SHAP, and optional date-bounded graph context are connected to the app. | Review a manual end-to-end prediction and graph-context run. See the [Member 2 guide](docs/member2_integration.md). |
+| LLM layer | Member 3 | The separate Groq comparison is complete: 50/50 QA routes, 47/47 live graph checks, 288/288 graph answer records (270 provider answers, 18 app-handled cases, zero API errors), and 30/30 prediction explanation answers over five local M1 cases. The 120-answer zero-shot CSV remains blank. The split review screen assigns 135 distinct graph answers to each rater; Rater 1 has completed 135/135 and Rater 2 has 0/135. The OpenRouter pilot stays separate. An end-to-end real Neo4j-to-Groq terminal check succeeded. See the [Groq baseline report](evaluation/results/groq_llm_baseline_report.md) and [draft final report](docs/report.md). | Rater 2 completes the remaining 135 assigned answers. Then summarize fluency/causal flags; separately finish correctness/faithfulness and explanation fidelity, the fixed-case before/after comparison, and address the PDF's two-rater overlap requirement. See [the evaluation guide](evaluation/README.md). |
+| State and integration | Member 4 | Implemented `src/session_state.py`, `src/tracing.py`, `src/graph_visualization.py`, `src/app_controller.py`, the two-view Streamlit UI in `app.py` (supporting both Groq and OpenRouter providers), and unit/integration/AppTest coverage in `tests/test_session_state.py` and `tests/test_integration.py`. The header and sidebar use the supplied F1 logo asset at `assets/f1-logo.png`. Starter prompts and secondary sidebar controls were simplified and visually reviewed on desktop and mobile. | Finish a manual UI walkthrough and fresh-clone setup check; coordinate report review and the `Milestone3` submission branch. |
 
 The PDF assigns the final report across the team. Every member must be able to
 explain the full question-to-answer pipeline. **Milestone 2** refers to the
@@ -96,7 +96,7 @@ cases plus empty and out-of-scope cases and saves per-model/shot records under
 `evaluation/results/`. The partial run is described in
 [`evaluation/results/llm_partial_report.md`](evaluation/results/llm_partial_report.md).
 
-The intended app flow, **not yet implemented end to end**, is:
+The integrated app flow is:
 
 ```text
 app.py -> Member 1 intent/entities -> Member 4 session and clarifications
@@ -147,29 +147,151 @@ prediction view is part of Member 4 integration.
   exist. The prediction comparison has 30/30 successful records; every answer
   contains the exact saved probability, threshold, and predicted label by an
   automated text check. These checks do not establish full explanation fidelity.
-  Correctness, faithfulness, and fluency ratings are pending. The integrated
-  UI check is also pending.
+  Correctness, faithfulness, and fluency ratings are pending. A full manual
+  UI walkthrough and fresh-setup check are also pending.
 
 ## Working-tree and setup notes
 
 - Earlier Part 3 work is committed in `7b4cf02`; Member 1's work is in `90376b1` and
   `a966a7d`; the Member 1 import fix is in `a8b86ef`; Member 2's implementation
-  is in `134a64b`. The Groq provider and evaluation edits are local and uncommitted.
-  The shared `milestone3/README.md` explains the approved query support,
-  current app shell, and component checks. Inspect `git status` before editing
+  is in `134a64b`. The shared `milestone3/README.md` explains the approved query support,
+  integrated app, and component checks. Inspect `git status` before editing
   or committing.
 - `.env`, `milestone3/logs/`, Python caches, and root `data/` are ignored by
   [`.gitignore`](../.gitignore). Recreate local credentials from
   [`.env.example`](../.env.example); never copy secrets into the repository.
 - Dependencies are listed in the **root** [`requirements.txt`](../requirements.txt).
-  The app command is `streamlit run milestone3/app.py`, but at present it shows
-  only the scaffold message. From a fresh clone, do not claim M3 is runnable
-  end to end until Member 4 integration and tests are complete.
+  The app command is `streamlit run milestone3/app.py`. The integrated app
+  has passed automated checks; a fresh-clone run is still pending.
 - Unit tests must mock paid APIs and the remote graph. The manual demo scripts
   make real API requests and should be run intentionally; they are not used by
   the normal Streamlit app.
 
 ## Change log
+
+- **2026-12-09 - Rater 1 completed the assigned review.** Checked the saved
+  rating file through `evaluation/full_qa_review.py`: Rater 1 has 135/135
+  valid fluency/causal entries, Rater 2 has 0/135. All 135 entries have no
+  free-text notes; zero causal flags are `yes`. No final two-rater score or
+  semantic correctness/faithfulness result is inferred. The versioned Rater 1
+  JSON and assignment CSV need to be included in the team handoff. Next:
+  Rater 2 pulls the same code and baseline records and reviews their distinct
+  135 answers. Of the PDF's selected 120 zero-shot answers, the disjoint split
+  assigned 57 to Rater 1 and 63 to Rater 2. Meeting the two-rater overlap
+  wording later would require Rater 1 to also score the other 63 and Rater 2
+  the other 57; the present screen does not assign that extra pass.
+
+- **2026-12-09 - Causal flag wording clarified for graph answers.** A scan of
+  the 270 saved graph answers for causal phrases found no clear claim that a
+  factor caused a race result; the few matches described calculations or
+  ordinary actions. Updated the review screen and evaluation guide to say
+  that data provenance/calculation is `no`, a claimed cause of a race result
+  is `yes`, and raters should not force a `yes`. Existing ratings were not
+  changed. This is a phrase-based scan with contextual inspection of hits,
+  not a completed semantic rating of all 270 answers.
+
+- **2026-12-09 - Test ratings cleared at the user's request.** Inspected the
+  local review state: Rater 1 had five saved test ratings for the Hamilton
+  2021 points question; Rater 2 had none. Removed only Rater 1's test-rating
+  JSON file. The read-only baseline answers and assignment CSV were not
+  changed. Verification: `python -m milestone3.evaluation.full_qa_review`
+  reports `0/135` for both raters. No human quality result exists yet.
+
+- **2026-12-09 - Review-screen duplicate-question labels clarified.** Rater 1
+  had 4/135 saved answers, all from the Hamilton 2021 points question; that
+  rater is assigned six model/prompt-style answers for the question, so the
+  first remaining picker item showed the same question again. The data and
+  131 remaining count were correct. Updated the UI to label each answer
+  version within its question, show the remaining count explicitly, and use
+  a stable assigned-answer position. Updated the evaluation guide. Preserved
+  the existing rater file and its scores. Streamlit AppTest shows `4 of 135`,
+  `131 answers remain`, and `Answer version 5 of 6` with no exceptions;
+  `git diff --check` passes.
+
+- **2026-12-09 - Rater split corrected to the user's exact request.** Removed
+  the earlier 120-answer overlap. All 270 model-generated graph answers are
+  now divided into 90 whole question/style groups of three models, 45 groups
+  and 135 distinct answers per rater. Regenerated the assignment CSV and
+  updated the UI, summary, tests, and evaluation/report wording. Verification:
+  five focused tests pass; Streamlit AppTest shows `0 of 135` for both raters
+  without exceptions. This user
+  choice does not meet the PDF's two-independent-ratings-per-answer wording
+  for the 40-question qualitative subset; no human ratings have been entered.
+  The earlier overlap plan below is superseded by this note.
+
+- **2026-12-09 - Human question assignments balanced.** The user asked to
+  divide questions between two raters. The 40-question qualitative sheet
+  still needs two independent ratings, so both raters retain its 120
+  zero-shot model answers. The remaining 150 answers are assigned as 50
+  complete question/style groups (three models each), 25 groups per rater.
+  Added deterministic assignment logic, a 90-row versioned assignment CSV,
+  UI progress for 195 assigned answers per rater, and summary coverage checks.
+  Updated tests, evaluation instructions, and report scope. Verification:
+  five focused review tests, a Streamlit AppTest render showing `0 of 195`
+  with no exceptions, and `git diff --check` passed. No human scores
+  have been entered; the final answer-quality review is still pending.
+
+- **2026-12-09 - Human review scope corrected.** The user pointed out that
+  the LLM comparison can be scored separately from the PDF's two-rater
+  qualitative sheet. Simplified `evaluation/review_full_qa_app.py` and
+  `evaluation/full_qa_review.py` so two human raters score only fluency (1-5)
+  and causal language across the team's chosen 270 graph answers; the screen
+  no longer requires correctness or faithfulness judgments from them. The
+  separate deterministic answer audit remains a screening step toward those
+  LLM quality metrics, not a final semantic score. Updated tests and
+  `evaluation/README.md`. Verification: eight focused evaluation/review tests
+  and a fresh Streamlit AppTest render passed; both human files are still
+  absent (0/270 each). Next: review answer-level correctness/faithfulness
+  separately, complete the two human fluency sheets, and finish the comparison.
+
+- **2026-12-09 - Saved LLM comparison audit added.** The user correctly
+  separated objective LLM comparison from the two-rater fluency sheet. Added
+  `evaluation/audit_saved_llm_answers.py`, three focused tests, a versioned
+  exact-fact report and per-answer flags. The deterministic check found
+  258/270 graph answers with every declared answer-bearing name and value
+  quoted literally, 19 numeric review hints, zero extra known full-name
+  hints, 6/6 app-handled out-of-scope
+  records, and 12/12 app-handled empty results. Prediction checks found
+  30/30 exact probability/threshold/label, 30/30 top-feature identity with
+  two checked human-readable aliases, and 26/30 exact top SHAP values.
+  Existing latency/token means are carried into the audit. These are narrow
+  objective checks, not full semantic correctness, faithfulness, or causal
+  fidelity scores. Verification: four focused tests passed and the audit
+  reproduced from saved records without credentials. Next: review flagged and
+  unflagged answers for unsupported claims, score full answer quality, and
+  compare zero/few-shot on the same 45 cases before a measured improvement.
+
+- **2026-12-09 - Full graph-answer review workflow added.** The user chose to
+  rate all 270 Groq model-generated graph answers. Added
+  `evaluation/full_qa_review.py` for exact answer-set validation, source-hash
+  checks, independent per-rater saves and progress, plus
+  `evaluation/review_full_qa_app.py` for one-answer-at-a-time rating. Added
+  focused tests, a paired-summary command, and run instructions in
+  `evaluation/README.md`. The 18
+  app-generated refusal/empty records and 30 prediction explanations are
+  outside this graph-answer review. Verified 270 unique real graph answers,
+  four focused tests, 117 M3 tests,
+  and a Streamlit AppTest render with no exceptions.
+  Neither rater has entered scores; quality metrics and the final report still
+  await two independent human reviews. Next: raters complete their separate
+  files; then summarize per-model/style quality and adjudicate disagreements.
+
+- **2026-12-08 - Final report draft and architecture updated.** Expanded
+  `docs/architecture.md` to show Milestone 2 graph preprocessing, the shared
+  knowledge graph, chat retrieval/LLMs/UI, and the separate saved-M1 prediction
+  path. Replaced the placeholder `docs/report.md` with the intent table,
+  frozen classifier accuracy and confusion-matrix links, real Groq call and
+  usage results, five prediction cases, staged error examples, and clearly
+  marked gaps. A targeted saved-record audit confirmed 28/30 prediction
+  explanations contain both exact top feature identifiers; one GPT-OSS 20B
+  zero-shot answer also rounds the saved probability and SHAP values despite
+  the exact-value prompt. No human scores or quality ranking were inferred.
+  Verification: saved JSONL/summary files and catalog checked; `git diff
+  --check` passes. The PDF requires answer-quality metrics on a declared,
+  comparable question set, not hand scoring every one of the 270 saved
+  provider answers. Next: team reviewers label answer correctness,
+  faithfulness, explanation fidelity, and the 120-sheet two-rater fields;
+  then Member 3 can measure the weakest metric before/after on fixed cases.
 
 - **2026-12-08 - Singular driver win phrasing fixed.** A user entered
   "how many races did lewis hamilton win" while the cache held Hamilton and

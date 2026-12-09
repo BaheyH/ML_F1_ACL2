@@ -1,0 +1,372 @@
+{
+  "scope": "Deterministic exact-fact coverage and numeric review hints; not semantic correctness or faithfulness scores.",
+  "answer_count": 270,
+  "all_required_facts_literal": 258,
+  "has_numeric_review_hint": 19,
+  "has_entity_name_review_hint": 0,
+  "by_model_style": [
+    {
+      "model_id": "openai/gpt-oss-120b",
+      "prompt_style": "zero_shot",
+      "answers": 45,
+      "all_required_facts_literal": 45,
+      "has_numeric_review_hint": 3,
+      "has_entity_name_review_hint": 0
+    },
+    {
+      "model_id": "openai/gpt-oss-20b",
+      "prompt_style": "zero_shot",
+      "answers": 45,
+      "all_required_facts_literal": 41,
+      "has_numeric_review_hint": 4,
+      "has_entity_name_review_hint": 0
+    },
+    {
+      "model_id": "qwen/qwen3.8-27b",
+      "prompt_style": "zero_shot",
+      "answers": 45,
+      "all_required_facts_literal": 45,
+      "has_numeric_review_hint": 1,
+      "has_entity_name_review_hint": 0
+    },
+    {
+      "model_id": "openai/gpt-oss-120b",
+      "prompt_style": "few_shot",
+      "answers": 45,
+      "all_required_facts_literal": 44,
+      "has_numeric_review_hint": 5,
+      "has_entity_name_review_hint": 0
+    },
+    {
+      "model_id": "openai/gpt-oss-20b",
+      "prompt_style": "few_shot",
+      "answers": 45,
+      "all_required_facts_literal": 38,
+      "has_numeric_review_hint": 6,
+      "has_entity_name_review_hint": 0
+    },
+    {
+      "model_id": "qwen/qwen3.8-27b",
+      "prompt_style": "few_shot",
+      "answers": 45,
+      "all_required_facts_literal": 45,
+      "has_numeric_review_hint": 0,
+      "has_entity_name_review_hint": 0
+    }
+  ],
+  "app_out_of_scope_refusal": {
+    "correct": 6,
+    "total": 6,
+    "measures": "application refusal; no model call"
+  },
+  "app_empty_result_handling": {
+    "correct": 12,
+    "total": 12,
+    "measures": "application fallback; no model call"
+  },
+  "latency_and_tokens": [
+    {
+      "model_id": "openai/gpt-oss-120b",
+      "prompt_style": "few_shot",
+      "total_cases": 48,
+      "successful_calls": 45,
+      "mean_latency_seconds": 1.1072323688875056,
+      "mean_input_tokens": 521.8,
+      "mean_output_tokens": 260.8888888888889
+    },
+    {
+      "model_id": "openai/gpt-oss-120b",
+      "prompt_style": "zero_shot",
+      "total_cases": 48,
+      "successful_calls": 45,
+      "mean_latency_seconds": 1.0178609155584126,
+      "mean_input_tokens": 425.8,
+      "mean_output_tokens": 240.88888888888889
+    },
+    {
+      "model_id": "openai/gpt-oss-20b",
+      "prompt_style": "few_shot",
+      "total_cases": 48,
+      "successful_calls": 45,
+      "mean_latency_seconds": 0.8095210555526945,
+      "mean_input_tokens": 521.8,
+      "mean_output_tokens": 277.6666666666667
+    },
+    {
+      "model_id": "openai/gpt-oss-20b",
+      "prompt_style": "zero_shot",
+      "total_cases": 48,
+      "successful_calls": 45,
+      "mean_latency_seconds": 0.8388139733372049,
+      "mean_input_tokens": 425.8,
+      "mean_output_tokens": 261.97777777777776
+    },
+    {
+      "model_id": "qwen/qwen3.8-27b",
+      "prompt_style": "few_shot",
+      "total_cases": 48,
+      "successful_calls": 45,
+      "mean_latency_seconds": 0.7059438755502925,
+      "mean_input_tokens": 502.4888888888889,
+      "mean_output_tokens": 94.44444444444444
+    },
+    {
+      "model_id": "qwen/qwen3.8-27b",
+      "prompt_style": "zero_shot",
+      "total_cases": 48,
+      "successful_calls": 45,
+      "mean_latency_seconds": 0.8870028711105179,
+      "mean_input_tokens": 400.4888888888889,
+      "mean_output_tokens": 116.28888888888889
+    }
+  ],
+  "prediction_explanations": {
+    "scope": "Literal/alias feature and value checks only; sign interpretation and causal claims require review.",
+    "answer_count": 30,
+    "exact_probability_threshold_label": 30,
+    "top_positive_and_negative_features_named": 30,
+    "top_shap_values_exact": 26,
+    "checks": [
+      {
+        "case_id": "prediction_642_833",
+        "model_id": "openai/gpt-oss-120b",
+        "prompt_style": "zero_shot",
+        "exact_probability_threshold_label": true,
+        "top_positive_and_negative_features_named": true,
+        "top_shap_values_exact": true
+      },
+      {
+        "case_id": "prediction_642_833",
+        "model_id": "openai/gpt-oss-20b",
+        "prompt_style": "zero_shot",
+        "exact_probability_threshold_label": true,
+        "top_positive_and_negative_features_named": true,
+        "top_shap_values_exact": true
+      },
+      {
+        "case_id": "prediction_642_833",
+        "model_id": "qwen/qwen3.8-27b",
+        "prompt_style": "zero_shot",
+        "exact_probability_threshold_label": true,
+        "top_positive_and_negative_features_named": true,
+        "top_shap_values_exact": false
+      },
+      {
+        "case_id": "prediction_642_833",
+        "model_id": "openai/gpt-oss-120b",
+        "prompt_style": "few_shot",
+        "exact_probability_threshold_label": true,
+        "top_positive_and_negative_features_named": true,
+        "top_shap_values_exact": true
+      },
+      {
+        "case_id": "prediction_642_833",
+        "model_id": "openai/gpt-oss-20b",
+        "prompt_style": "few_shot",
+        "exact_probability_threshold_label": true,
+        "top_positive_and_negative_features_named": true,
+        "top_shap_values_exact": false
+      },
+      {
+        "case_id": "prediction_642_833",
+        "model_id": "qwen/qwen3.8-27b",
+        "prompt_style": "few_shot",
+        "exact_probability_threshold_label": true,
+        "top_positive_and_negative_features_named": true,
+        "top_shap_values_exact": false
+      },
+      {
+        "case_id": "prediction_744_821",
+        "model_id": "openai/gpt-oss-120b",
+        "prompt_style": "zero_shot",
+        "exact_probability_threshold_label": true,
+        "top_positive_and_negative_features_named": true,
+        "top_shap_values_exact": true
+      },
+      {
+        "case_id": "prediction_744_821",
+        "model_id": "openai/gpt-oss-20b",
+        "prompt_style": "zero_shot",
+        "exact_probability_threshold_label": true,
+        "top_positive_and_negative_features_named": true,
+        "top_shap_values_exact": true
+      },
+      {
+        "case_id": "prediction_744_821",
+        "model_id": "qwen/qwen3.8-27b",
+        "prompt_style": "zero_shot",
+        "exact_probability_threshold_label": true,
+        "top_positive_and_negative_features_named": true,
+        "top_shap_values_exact": true
+      },
+      {
+        "case_id": "prediction_744_821",
+        "model_id": "openai/gpt-oss-120b",
+        "prompt_style": "few_shot",
+        "exact_probability_threshold_label": true,
+        "top_positive_and_negative_features_named": true,
+        "top_shap_values_exact": true
+      },
+      {
+        "case_id": "prediction_744_821",
+        "model_id": "openai/gpt-oss-20b",
+        "prompt_style": "few_shot",
+        "exact_probability_threshold_label": true,
+        "top_positive_and_negative_features_named": true,
+        "top_shap_values_exact": true
+      },
+      {
+        "case_id": "prediction_744_821",
+        "model_id": "qwen/qwen3.8-27b",
+        "prompt_style": "few_shot",
+        "exact_probability_threshold_label": true,
+        "top_positive_and_negative_features_named": true,
+        "top_shap_values_exact": true
+      },
+      {
+        "case_id": "prediction_625_812",
+        "model_id": "openai/gpt-oss-120b",
+        "prompt_style": "zero_shot",
+        "exact_probability_threshold_label": true,
+        "top_positive_and_negative_features_named": true,
+        "top_shap_values_exact": true
+      },
+      {
+        "case_id": "prediction_625_812",
+        "model_id": "openai/gpt-oss-20b",
+        "prompt_style": "zero_shot",
+        "exact_probability_threshold_label": true,
+        "top_positive_and_negative_features_named": true,
+        "top_shap_values_exact": true
+      },
+      {
+        "case_id": "prediction_625_812",
+        "model_id": "qwen/qwen3.8-27b",
+        "prompt_style": "zero_shot",
+        "exact_probability_threshold_label": true,
+        "top_positive_and_negative_features_named": true,
+        "top_shap_values_exact": true
+      },
+      {
+        "case_id": "prediction_625_812",
+        "model_id": "openai/gpt-oss-120b",
+        "prompt_style": "few_shot",
+        "exact_probability_threshold_label": true,
+        "top_positive_and_negative_features_named": true,
+        "top_shap_values_exact": true
+      },
+      {
+        "case_id": "prediction_625_812",
+        "model_id": "openai/gpt-oss-20b",
+        "prompt_style": "few_shot",
+        "exact_probability_threshold_label": true,
+        "top_positive_and_negative_features_named": true,
+        "top_shap_values_exact": true
+      },
+      {
+        "case_id": "prediction_625_812",
+        "model_id": "qwen/qwen3.8-27b",
+        "prompt_style": "few_shot",
+        "exact_probability_threshold_label": true,
+        "top_positive_and_negative_features_named": true,
+        "top_shap_values_exact": true
+      },
+      {
+        "case_id": "prediction_579_803",
+        "model_id": "openai/gpt-oss-120b",
+        "prompt_style": "zero_shot",
+        "exact_probability_threshold_label": true,
+        "top_positive_and_negative_features_named": true,
+        "top_shap_values_exact": true
+      },
+      {
+        "case_id": "prediction_579_803",
+        "model_id": "openai/gpt-oss-20b",
+        "prompt_style": "zero_shot",
+        "exact_probability_threshold_label": true,
+        "top_positive_and_negative_features_named": true,
+        "top_shap_values_exact": false
+      },
+      {
+        "case_id": "prediction_579_803",
+        "model_id": "qwen/qwen3.8-27b",
+        "prompt_style": "zero_shot",
+        "exact_probability_threshold_label": true,
+        "top_positive_and_negative_features_named": true,
+        "top_shap_values_exact": true
+      },
+      {
+        "case_id": "prediction_579_803",
+        "model_id": "openai/gpt-oss-120b",
+        "prompt_style": "few_shot",
+        "exact_probability_threshold_label": true,
+        "top_positive_and_negative_features_named": true,
+        "top_shap_values_exact": true
+      },
+      {
+        "case_id": "prediction_579_803",
+        "model_id": "openai/gpt-oss-20b",
+        "prompt_style": "few_shot",
+        "exact_probability_threshold_label": true,
+        "top_positive_and_negative_features_named": true,
+        "top_shap_values_exact": true
+      },
+      {
+        "case_id": "prediction_579_803",
+        "model_id": "qwen/qwen3.8-27b",
+        "prompt_style": "few_shot",
+        "exact_probability_threshold_label": true,
+        "top_positive_and_negative_features_named": true,
+        "top_shap_values_exact": true
+      },
+      {
+        "case_id": "prediction_304_683",
+        "model_id": "openai/gpt-oss-120b",
+        "prompt_style": "zero_shot",
+        "exact_probability_threshold_label": true,
+        "top_positive_and_negative_features_named": true,
+        "top_shap_values_exact": true
+      },
+      {
+        "case_id": "prediction_304_683",
+        "model_id": "openai/gpt-oss-20b",
+        "prompt_style": "zero_shot",
+        "exact_probability_threshold_label": true,
+        "top_positive_and_negative_features_named": true,
+        "top_shap_values_exact": true
+      },
+      {
+        "case_id": "prediction_304_683",
+        "model_id": "qwen/qwen3.8-27b",
+        "prompt_style": "zero_shot",
+        "exact_probability_threshold_label": true,
+        "top_positive_and_negative_features_named": true,
+        "top_shap_values_exact": true
+      },
+      {
+        "case_id": "prediction_304_683",
+        "model_id": "openai/gpt-oss-120b",
+        "prompt_style": "few_shot",
+        "exact_probability_threshold_label": true,
+        "top_positive_and_negative_features_named": true,
+        "top_shap_values_exact": true
+      },
+      {
+        "case_id": "prediction_304_683",
+        "model_id": "openai/gpt-oss-20b",
+        "prompt_style": "few_shot",
+        "exact_probability_threshold_label": true,
+        "top_positive_and_negative_features_named": true,
+        "top_shap_values_exact": true
+      },
+      {
+        "case_id": "prediction_304_683",
+        "model_id": "qwen/qwen3.8-27b",
+        "prompt_style": "few_shot",
+        "exact_probability_threshold_label": true,
+        "top_positive_and_negative_features_named": true,
+        "top_shap_values_exact": true
+      }
+    ]
+  }
+}

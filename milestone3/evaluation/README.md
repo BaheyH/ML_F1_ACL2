@@ -7,7 +7,83 @@ runner freezes those **actual graph rows** for every model and prompt style.
 The five local prediction explanation cases are in
 [`results/prediction_local_cases.json`](results/prediction_local_cases.json).
 
+The objective parts of the saved LLM comparison can be reproduced without
+API access:
+
+```powershell
+python -m milestone3.evaluation.audit_saved_llm_answers
+```
+
+This writes `results/groq_llm_exact_fact_audit.json` and a per-answer flag CSV.
+It checks exact answer-bearing names/numbers and top prediction features,
+alongside existing app refusal, latency, and token measurements. It does not
+claim complete semantic correctness, faithfulness, or explanation fidelity;
+the flagged outputs and unsupported factual claims still need review.
+
 ## Where the rating sheet is
+
+### Full 270-answer graph review
+
+The team chose to review **all 270 genuine Groq graph answers**, not only the
+120-answer qualitative subset. Run this local review screen from the repository
+root after installing `requirements.txt`:
+
+```powershell
+python -m streamlit run milestone3/evaluation/review_full_qa_app.py
+```
+
+Assign one person **Rater 1** and a different person **Rater 2**. The 270
+answers are divided into 90 question/style groups of three model answers.
+Each rater gets 45 groups, or **135 distinct answers**, with no overlap.
+The exact assignments are in
+[`results/groq_qa_rater_assignments.csv`](results/groq_qa_rater_assignments.csv).
+Each person selects only their assigned number in the screen. The
+screen shows the question, actual retrieved graph rows, data scope, and one
+answer at a time; model and prompt-style labels are hidden during rating.
+The same question can appear three or six times for one rater because each
+model/prompt-style answer is a separate item. The picker shows the answer
+version within that question and the count of answers still remaining.
+The human fields are fluency (1–5) and causal language, with optional notes.
+For graph answers, select causal **yes** only when the answer claims a factor
+caused a real race result. A statement about where a number came from or how
+it was calculated is **no**. It is valid if nearly all factual answers are
+marked **no**; do not invent a causal claim to vary the ratings.
+The separate objective LLM audit above checks names, values, and prediction
+features; full correctness and faithfulness still need answer-level review.
+`Save and continue` writes progress
+immediately to separate versionable files under `results/`:
+`groq_full_qa_rater_1.json` and `groq_full_qa_rater_2.json`. Use the
+**Show completed answers for correction** option to revise a score. Do not
+share one rater's scores with the other until both are finished.
+
+Check progress without starting the UI:
+
+```powershell
+python -m milestone3.evaluation.full_qa_review
+```
+
+After both raters finish, write a paired fluency/causal summary with
+`python -m milestone3.evaluation.full_qa_review --write-summary`. It reports
+each rater's assigned model/style scores. The split has no overlapping answers,
+so it cannot report between-rater agreement. It does not
+claim correctness or faithfulness from fluency ratings.
+
+The review set contains 45 answerable graph questions × 3 models × 2 prompt
+styles. It excludes the 18 app-generated empty-result/refusal records and all
+30 prediction explanations. The existing 120-row CSV below contains the
+original 40-question subset. The two JSON review files support fluency comparisons
+for zero-shot and few-shot prompts; correctness and faithfulness are evaluated
+separately. **This split does not fulfill the pictured two-rater requirement
+for every model answer to those 40 questions**, because each answer is rated
+by only one person. No human score is claimed while the files are incomplete.
+
+### Earlier 120-row CSV workflow
+
+The CSV and its summarizer predate the expanded, divided review screen. The
+summarizer requires correctness and faithfulness labels in addition to the
+two raters' fluency and causal fields, so completing the new review screen
+alone does **not** make that command ready to run. Keep this distinction when
+assembling the final report.
 
 - [`results/llm_human_ratings_partial.csv`](results/llm_human_ratings_partial.csv)
   has **25 genuine zero-shot OpenRouter answers** from the earlier pilot. It is

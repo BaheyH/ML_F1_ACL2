@@ -1,0 +1,91 @@
+case_id,intent,question,prompt_style,model_answers,assigned_rater
+driver_season_points,driver_season_performance,How many points did Lewis Hamilton score in 2021?,zero_shot,3,1
+driver_season_points,driver_season_performance,How many points did Lewis Hamilton score in 2021?,few_shot,3,1
+driver_season_wins,driver_season_performance,How many wins did Lewis Hamilton get in 2021?,zero_shot,3,2
+driver_season_wins,driver_season_performance,How many wins did Lewis Hamilton get in 2021?,few_shot,3,2
+driver_season_podiums,driver_season_performance,How many podiums did Lewis Hamilton get in 2021?,zero_shot,3,2
+driver_season_podiums,driver_season_performance,How many podiums did Lewis Hamilton get in 2021?,few_shot,3,2
+driver_season_average_finish,driver_season_performance,What was Lewis Hamilton average finishing position in 2021?,zero_shot,3,1
+driver_season_average_finish,driver_season_performance,What was Lewis Hamilton average finishing position in 2021?,few_shot,3,1
+driver_circuit_wins,driver_circuit_performance,How many wins did Lewis Hamilton have at Monza?,zero_shot,3,2
+driver_circuit_wins,driver_circuit_performance,How many wins did Lewis Hamilton have at Monza?,few_shot,3,2
+driver_circuit_podiums,driver_circuit_performance,How many podiums did Lewis Hamilton have at Monza?,zero_shot,3,2
+driver_circuit_podiums,driver_circuit_performance,How many podiums did Lewis Hamilton have at Monza?,few_shot,3,2
+driver_circuit_average_finish,driver_circuit_performance,What was Lewis Hamilton average finishing position at Monza?,zero_shot,3,1
+driver_circuit_average_finish,driver_circuit_performance,What was Lewis Hamilton average finishing position at Monza?,few_shot,3,1
+driver_circuit_starts,driver_circuit_performance,How many starts did Lewis Hamilton make at Monza?,zero_shot,3,1
+driver_circuit_starts,driver_circuit_performance,How many starts did Lewis Hamilton make at Monza?,few_shot,3,1
+constructor_points,constructor_performance,How many points did Ferrari score in 2021?,zero_shot,3,2
+constructor_points,constructor_performance,How many points did Ferrari score in 2021?,few_shot,3,2
+constructor_wins,constructor_performance,How many wins did Ferrari have in 2021?,zero_shot,3,2
+constructor_wins,constructor_performance,How many wins did Ferrari have in 2021?,few_shot,3,2
+constructor_podiums,constructor_performance,How many podiums did Ferrari have in 2021?,zero_shot,3,1
+constructor_podiums,constructor_performance,How many podiums did Ferrari have in 2021?,few_shot,3,1
+constructor_reliability,constructor_performance,What was Ferrari reliability in 2021?,zero_shot,3,1
+constructor_reliability,constructor_performance,What was Ferrari reliability in 2021?,few_shot,3,1
+head_to_head_race_finishes,head_to_head,Compare Lewis Hamilton versus Valtteri Bottas in 2021.,zero_shot,3,2
+head_to_head_race_finishes,head_to_head,Compare Lewis Hamilton versus Valtteri Bottas in 2021.,few_shot,3,1
+head_to_head_qualifying,head_to_head,Compare Lewis Hamilton versus Valtteri Bottas in qualifying in 2021.,zero_shot,3,1
+head_to_head_qualifying,head_to_head,Compare Lewis Hamilton versus Valtteri Bottas in qualifying in 2021.,few_shot,3,2
+race_winner,race_results,Who won the 2019 German Grand Prix?,zero_shot,3,2
+race_winner,race_results,Who won the 2019 German Grand Prix?,few_shot,3,2
+race_podium,race_results,List the podium finishers in the 2019 German Grand Prix.,zero_shot,3,2
+race_podium,race_results,List the podium finishers in the 2019 German Grand Prix.,few_shot,3,2
+race_top_10,race_results,Show the top ten final race results for the 2019 German Grand Prix.,zero_shot,3,1
+race_top_10,race_results,Show the top ten final race results for the 2019 German Grand Prix.,few_shot,3,1
+race_classification,race_results,What was the final classification of the German Grand Prix in 2019?,zero_shot,3,1
+race_classification,race_results,What was the final classification of the German Grand Prix in 2019?,few_shot,3,1
+circuit_location,circuit_facts,Where is the 2019 German Grand Prix circuit located?,zero_shot,3,1
+circuit_location,circuit_facts,Where is the 2019 German Grand Prix circuit located?,few_shot,3,1
+circuit_altitude,circuit_facts,How high is the racing venue in Spa?,zero_shot,3,1
+circuit_altitude,circuit_facts,How high is the racing venue in Spa?,few_shot,3,1
+circuit_race_count,circuit_facts,How many races were hosted at Silverstone in 2019?,zero_shot,3,2
+circuit_race_count,circuit_facts,How many races were hosted at Silverstone in 2019?,few_shot,3,2
+circuit_country,circuit_facts,Which country hosts the Suzuka track?,zero_shot,3,2
+circuit_country,circuit_facts,Which country hosts the Suzuka track?,few_shot,3,2
+qualifying_pole,qualifying_performance,Who qualified first at the 2019 German Grand Prix?,zero_shot,3,1
+qualifying_pole,qualifying_performance,Who qualified first at the 2019 German Grand Prix?,few_shot,3,2
+qualifying_positions,qualifying_performance,Show qualifying positions from the 2019 German Grand Prix.,zero_shot,3,2
+qualifying_positions,qualifying_performance,Show qualifying positions from the 2019 German Grand Prix.,few_shot,3,1
+qualifying_q3_appearances,qualifying_performance,How many Q3 sessions did Lewis Hamilton reach in 2021?,zero_shot,3,1
+qualifying_q3_appearances,qualifying_performance,How many Q3 sessions did Lewis Hamilton reach in 2021?,few_shot,3,2
+qualifying_q_times,qualifying_performance,What were the Q1 times at the 2019 German Grand Prix?,zero_shot,3,2
+qualifying_q_times,qualifying_performance,What were the Q1 times at the 2019 German Grand Prix?,few_shot,3,1
+grid_largest_gain,grid_position_gains,Which driver improved the most positions at the 2019 German Grand Prix?,zero_shot,3,2
+grid_largest_gain,grid_position_gains,Which driver improved the most positions at the 2019 German Grand Prix?,few_shot,3,2
+grid_driver_gain,grid_position_gains,How many positions did Lewis Hamilton gain from the grid at the 2019 German Grand Prix?,zero_shot,3,1
+grid_driver_gain,grid_position_gains,How many positions did Lewis Hamilton gain from the grid at the 2019 German Grand Prix?,few_shot,3,1
+grid_largest_loss,grid_position_gains,Which driver lost the most positions at the 2019 German Grand Prix?,zero_shot,3,1
+grid_largest_loss,grid_position_gains,Which driver lost the most positions at the 2019 German Grand Prix?,few_shot,3,1
+pit_fastest,pit_stops_strategy,What was the quickest pit stop during the 2019 German Grand Prix?,zero_shot,3,1
+pit_fastest,pit_stops_strategy,What was the quickest pit stop during the 2019 German Grand Prix?,few_shot,3,2
+pit_driver_count,pit_stops_strategy,How many pit stops did Lewis Hamilton make at the 2019 German Grand Prix?,zero_shot,3,1
+pit_driver_count,pit_stops_strategy,How many pit stops did Lewis Hamilton make at the 2019 German Grand Prix?,few_shot,3,2
+pit_average_count,pit_stops_strategy,What was the average number of pit stops at the 2019 German Grand Prix?,zero_shot,3,2
+pit_average_count,pit_stops_strategy,What was the average number of pit stops at the 2019 German Grand Prix?,few_shot,3,1
+pit_driver_stops,pit_stops_strategy,Show pit stop details for Lewis Hamilton at the 2019 German Grand Prix.,zero_shot,3,2
+pit_driver_stops,pit_stops_strategy,Show pit stop details for Lewis Hamilton at the 2019 German Grand Prix.,few_shot,3,1
+season_driver_count,season_and_history,How many drivers raced in the 2021 season?,zero_shot,3,1
+season_driver_count,season_and_history,How many drivers raced in the 2021 season?,few_shot,3,1
+season_team_count,season_and_history,How many teams competed in the 2021 season?,zero_shot,3,2
+season_team_count,season_and_history,How many teams competed in the 2021 season?,few_shot,3,2
+season_points_leader,season_and_history,Who led the points table in 2021?,zero_shot,3,2
+season_points_leader,season_and_history,Who led the points table in 2021?,few_shot,3,2
+season_team_changes,season_and_history,Which drivers switched teams between 2020 and 2021?,zero_shot,3,1
+season_team_changes,season_and_history,Which drivers switched teams between 2020 and 2021?,few_shot,3,1
+follow_up_season,driver_season_performance,And in 2020?,zero_shot,3,1
+follow_up_season,driver_season_performance,And in 2020?,few_shot,3,1
+h2h_different_teams,head_to_head,Compare Max Verstappen versus Charles Leclerc in 2022.,zero_shot,3,2
+h2h_different_teams,head_to_head,Compare Max Verstappen versus Charles Leclerc in 2022.,few_shot,3,1
+h2h_shared_drives,head_to_head,Compare Stirling Moss versus Nino Farina in 1955.,zero_shot,3,2
+h2h_shared_drives,head_to_head,Compare Stirling Moss versus Nino Farina in 1955.,few_shot,3,1
+h2h_qualifying_mclaren,head_to_head,Compare Lando Norris versus Carlos Sainz in qualifying in 2020.,zero_shot,3,1
+h2h_qualifying_mclaren,head_to_head,Compare Lando Norris versus Carlos Sainz in qualifying in 2020.,few_shot,3,2
+grid_shared_drive,grid_position_gains,How many positions did Nino Farina gain from the grid at the 1955 Argentine Grand Prix?,zero_shot,3,2
+grid_shared_drive,grid_position_gains,How many positions did Nino Farina gain from the grid at the 1955 Argentine Grand Prix?,few_shot,3,2
+q3_known_zero,qualifying_performance,How many Q3 sessions did Nikita Mazepin reach in 2021?,zero_shot,3,2
+q3_known_zero,qualifying_performance,How many Q3 sessions did Nikita Mazepin reach in 2021?,few_shot,3,1
+points_shared_drive,driver_season_performance,How many points did Stirling Moss score in 1955?,zero_shot,3,2
+points_shared_drive,driver_season_performance,How many points did Stirling Moss score in 1955?,few_shot,3,2
+pit_known_zero,pit_stops_strategy,How many pit stops did Sergio Perez make at the 2019 German Grand Prix?,zero_shot,3,2
+pit_known_zero,pit_stops_strategy,How many pit stops did Sergio Perez make at the 2019 German Grand Prix?,few_shot,3,1
