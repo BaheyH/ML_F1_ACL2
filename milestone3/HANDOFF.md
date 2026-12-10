@@ -1,6 +1,6 @@
 # Milestone 3 shared agent handoff
 
-Last verified: **2026-12-09 (Africa/Cairo)**. Branch: **`MS3`**.
+Last verified: **2026-12-10 (Africa/Cairo)**. Branch: **`MS3`**.
 Overall state: **not submission-complete**; the app is integrated, while human
 ratings, final error/improvement analysis, and a full manual UI review remain.
 
@@ -28,7 +28,7 @@ and observed; it does not replace either source of requirements.
 | --- | --- | --- | --- |
 | Intent and entities | Member 1 | The `member1/` package implements 12 labels, rule/embedding/hybrid classifiers, graph-scoped entity resolution from M1 raw CSVs, follow-ups, tests, and recorded evaluations. It is integrated into the app; the later singular-`win` regression passes with 22 Member 1 tests and 113 M3 tests. The older `src/intent_rules.py`, `src/intent_neural.py`, and `src/entities.py` remain scaffolds. | Review classifier errors and alias/follow-up limits on independent phrasings. The real embedding model's recorded results were not rerun in this workspace. |
 | Graph retrieval and prediction | Member 2 | All 37 templates use team-approved counting policies and execute by default. The post-approval live run passed 47/47 cases against CSV gold; 50/50 rule-mode routes. The saved LightGBM model, pre-race feature builder, SHAP, and optional date-bounded graph context are connected to the app. | Review a manual end-to-end prediction and graph-context run. See the [Member 2 guide](docs/member2_integration.md). |
-| LLM layer | Member 3 | The separate Groq comparison is complete: 50/50 QA routes, 47/47 live graph checks, 288/288 graph answer records (270 provider answers, 18 app-handled cases, zero API errors), and 30/30 prediction explanation answers over five local M1 cases. The 120-answer zero-shot CSV remains blank. The split review screen assigns 135 distinct graph answers to each rater; Rater 1 has completed 135/135 and Rater 2 has 0/135. The OpenRouter pilot stays separate. An end-to-end real Neo4j-to-Groq terminal check succeeded. See the [Groq baseline report](evaluation/results/groq_llm_baseline_report.md) and [draft final report](docs/report.md). | Rater 2 completes the remaining 135 assigned answers. Then summarize fluency/causal flags; separately finish correctness/faithfulness and explanation fidelity, the fixed-case before/after comparison, and address the PDF's two-rater overlap requirement. See [the evaluation guide](evaluation/README.md). |
+| LLM layer | Member 3 | The separate Groq comparison is complete: 50/50 QA routes, 47/47 live graph checks, 288/288 graph answer records (270 provider answers, 18 app-handled cases, zero API errors), and 30/30 prediction explanation answers over five local M1 cases. The 120-answer zero-shot CSV remains blank. The split review screen assigns 135 distinct graph answers to each rater; both Rater 1 (135/135) and Rater 2 (135/135) are complete and evaluation/results/groq_full_qa_human_summary.json is written (0/270 causal flags; combined fluency means 3.84–4.22). The OpenRouter pilot stays separate. An end-to-end real Neo4j-to-Groq terminal check succeeded. See the [Groq baseline report](evaluation/results/groq_llm_baseline_report.md) and [draft final report](docs/report.md). | Separately finish correctness/faithfulness and explanation fidelity, the fixed-case before/after comparison, and address the PDF's two-rater overlap requirement. See [the evaluation guide](evaluation/README.md). |
 | State and integration | Member 4 | Implemented `src/session_state.py`, `src/tracing.py`, `src/graph_visualization.py`, `src/app_controller.py`, the two-view Streamlit UI in `app.py` (supporting both Groq and OpenRouter providers), and unit/integration/AppTest coverage in `tests/test_session_state.py` and `tests/test_integration.py`. The header and sidebar use the supplied F1 logo asset at `assets/f1-logo.png`. Starter prompts and secondary sidebar controls were simplified and visually reviewed on desktop and mobile. | Finish a manual UI walkthrough and fresh-clone setup check; coordinate report review and the `Milestone3` submission branch. |
 
 The PDF assigns the final report across the team. Every member must be able to
@@ -168,6 +168,19 @@ prediction view is part of Member 4 integration.
   the normal Streamlit app.
 
 ## Change log
+
+- **2026-12-10 - Rater 2 completed the assigned review and paired summary generated.**
+  Rater 2 completed all `135/135` assigned fluency/causal reviews in
+  `evaluation/results/groq_full_qa_rater_2.json` (mean fluency `3.92`,
+  histogram `{3: 11, 4: 124}`, `0/135` causal flags). Updated
+  `evaluation/review_full_qa_app.py` so clicking **Save and continue** advances
+  cleanly to the next answer, scrolls back to the top, and keeps retrieved
+  rows in a compact scrollable container. Generated the paired 270-answer
+  summary in `evaluation/results/groq_full_qa_human_summary.json` (combined
+  fluency means `3.84`–`4.22`, `0/270` causal flags) and updated
+  `docs/report.md` with the combined results table (keeping the disjoint
+  non-overlapping scope explicit). Verification: `py_compile`, `22/22`
+  Member 1 tests, and `122/122` M3 tests pass.
 
 - **2026-12-09 - Rater 1 completed the assigned review.** Checked the saved
   rating file through `evaluation/full_qa_review.py`: Rater 1 has 135/135

@@ -1,0 +1,815 @@
+{
+  "version": 1,
+  "ratings": {
+    "driver_season_wins|openai/gpt-oss-120b|zero_shot": {
+      "source_hash": "f11b5f6aaeda6ac79490c05a5f586fe3fdea3fb5e48b41979b208194571bb099",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "driver_season_wins|openai/gpt-oss-20b|zero_shot": {
+      "source_hash": "fb96d5d7b38bfa92198b71b860f7e26aeaa4035b689fbcb79bb7ebc94c01166a",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "driver_season_wins|openai/gpt-oss-20b|few_shot": {
+      "source_hash": "3ce06e6cb7b5827d997b4546c92053a1c03533c72348973f7e5db7611e54e0e5",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "driver_season_wins|qwen/qwen3.8-27b|zero_shot": {
+      "source_hash": "08d54e298a46169320ab5ada4e7181c44ea8afe35cc037acf0c504120f0629ca",
+      "fluency": 3,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "driver_season_wins|qwen/qwen3.8-27b|few_shot": {
+      "source_hash": "46936ea40c1b73162fd19e76952dba3c83bac4520852e80586a43375986f56ba",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "driver_season_wins|openai/gpt-oss-120b|few_shot": {
+      "source_hash": "c876b82a79da790f3d094854140ae6921cbe75457ce1a5bb637651c2ed21ec3e",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "driver_season_podiums|openai/gpt-oss-20b|few_shot": {
+      "source_hash": "c16d667f1de97cf93bfcaea1809f290062c93c6d281f7535490fe0f25d6c2108",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "driver_season_podiums|qwen/qwen3.8-27b|few_shot": {
+      "source_hash": "fe784a9284fdde2e351b7b609bbf4f2b871aac5681010c77f8617f2e63af23ac",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "driver_season_podiums|qwen/qwen3.8-27b|zero_shot": {
+      "source_hash": "bd9171b5c031cd52e2255d4e7e2871ca2a5c68d6f1bd2e71f7b75231aea039cf",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "driver_season_podiums|openai/gpt-oss-120b|zero_shot": {
+      "source_hash": "2921713de35f8e9683dd47416e31942cd9c1808607c68a950572e0a9e40a7395",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "driver_season_podiums|openai/gpt-oss-120b|few_shot": {
+      "source_hash": "b52245cd0e85c0cd66c7ad370f40c07a165b624dfaab4f64d40d1274e9369caa",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "driver_season_podiums|openai/gpt-oss-20b|zero_shot": {
+      "source_hash": "93a128f028bc468be862984791978fd2241f09013f68f9dd4bc322fe7b6857ed",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "driver_circuit_wins|openai/gpt-oss-120b|few_shot": {
+      "source_hash": "276e473a77ee407307126fe962b68a99aab1a9be756937de2f774aaa8e850bc7",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "driver_circuit_wins|qwen/qwen3.8-27b|zero_shot": {
+      "source_hash": "e90726e5c314e8697bb71005ebd716070c7f4d13e74034043d5f115e657d063f",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "driver_circuit_wins|openai/gpt-oss-120b|zero_shot": {
+      "source_hash": "5f93b84090c2ad441cb000ada4a84e279d36a065eccf0954e9b8865be735d3b5",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "driver_circuit_wins|openai/gpt-oss-20b|few_shot": {
+      "source_hash": "424b4ea3a7c1a08ea1c85c8b5c99f04b2be88b41a39b0cda0729074ff673a1d3",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "driver_circuit_wins|openai/gpt-oss-20b|zero_shot": {
+      "source_hash": "7283ef25623a5e9125245402994abe3faeeebbf733c55482dae6a9b4bf39503b",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "driver_circuit_wins|qwen/qwen3.8-27b|few_shot": {
+      "source_hash": "9aac2731349e2fdbe9fea105ff84dbfd57cbc97a43c824f18224db6d31b8b18a",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "driver_circuit_podiums|openai/gpt-oss-20b|few_shot": {
+      "source_hash": "8dbde793e33d0e903692ce093538c5321a2eaf9ed23721d93debbd13a57e457b",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "driver_circuit_podiums|openai/gpt-oss-120b|few_shot": {
+      "source_hash": "c57d160dee3cf4b6b9ee12bc3243d2e818c1891212f39fc7bb164d9ec240f85a",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "driver_circuit_podiums|qwen/qwen3.8-27b|zero_shot": {
+      "source_hash": "0c69309da944b187da5e285fbb759b222dfa3810b1f529f37c9ab147c1ec6299",
+      "fluency": 3,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "driver_circuit_podiums|openai/gpt-oss-120b|zero_shot": {
+      "source_hash": "112422d69061decd6d2a0beb373cbfa66ccec240fee94bb229228c0e2517fb59",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "driver_circuit_podiums|qwen/qwen3.8-27b|few_shot": {
+      "source_hash": "9c19c0b9adb621346351cc84be82194fe224b75ae252b4f25c9743f7af4bd4c5",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "driver_circuit_podiums|openai/gpt-oss-20b|zero_shot": {
+      "source_hash": "6363e6cd3c9c0fe0341d8bd1164188dc91c3afe6bfe572ee1d86d057ba4916bf",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "constructor_points|qwen/qwen3.8-27b|few_shot": {
+      "source_hash": "63421e589fd0e26f1917a0f80275e22868bff791077c75e2dd3386c88de870e2",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "constructor_points|qwen/qwen3.8-27b|zero_shot": {
+      "source_hash": "d3e224dbb8e0e9ede6770f6575176ee3eddcd0bdea62e80f8fceb9047ebe6004",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "constructor_points|openai/gpt-oss-20b|zero_shot": {
+      "source_hash": "8b66e8f069d58d1de00b476da5566fb1b55e5d7627afbd11fb857e668108c09a",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "constructor_points|openai/gpt-oss-120b|zero_shot": {
+      "source_hash": "87241c717ffbfc016d5a5e55521643ee5c72a2a7d001b8ff1991387278cb2e20",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "constructor_points|openai/gpt-oss-120b|few_shot": {
+      "source_hash": "0596d857630aa7c2d1f162cb30be56c8004014c28d78033a6a17bc53b4751bfa",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "constructor_points|openai/gpt-oss-20b|few_shot": {
+      "source_hash": "a6091aa5bb2db987e389d1aa973ca440444169ae940b397fc833c3fe5d8ca7b9",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "constructor_wins|openai/gpt-oss-120b|few_shot": {
+      "source_hash": "3091fd435b2baf31cc14b6f0d004419aec970586125955e1b1598a033057ad18",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "constructor_wins|qwen/qwen3.8-27b|zero_shot": {
+      "source_hash": "0ffa4f98f3c5a69492eac79b59ce5de9669c6570ca718584728732f63c0b3c48",
+      "fluency": 3,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "constructor_wins|qwen/qwen3.8-27b|few_shot": {
+      "source_hash": "64632418cba2b85b186510b8bf1cb553e221a235fc165b7f0efc3d3c370e0fc4",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "constructor_wins|openai/gpt-oss-20b|few_shot": {
+      "source_hash": "cac1137504638f95e7700a3b8a8f0f3fd3a09cd1ede1686365a9f1372aecf8d5",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "constructor_wins|openai/gpt-oss-20b|zero_shot": {
+      "source_hash": "67ad1d8aac8275b7fefac57636b1f2271acc6488c3963f1a01eae893941b9af3",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "constructor_wins|openai/gpt-oss-120b|zero_shot": {
+      "source_hash": "ca5693bb015f4a2e1789256f3de7c3c1624fef25304f993d7311a454fc6635f3",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "head_to_head_race_finishes|openai/gpt-oss-20b|zero_shot": {
+      "source_hash": "c3337778dde44f7e5727be3bc5ea43cd8cc937736cc4ba3fcffcdac81e04799c",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "head_to_head_race_finishes|qwen/qwen3.8-27b|zero_shot": {
+      "source_hash": "d19034d8d35fab0507940827d0e29061dd9b81f02c15ccb3ee7c40b9e16e66c3",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "head_to_head_race_finishes|openai/gpt-oss-120b|zero_shot": {
+      "source_hash": "53e566102c9b9a26f427cdf7158f426b69d2fc1bf6f2b035089a70c45f12cf91",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "head_to_head_qualifying|qwen/qwen3.8-27b|few_shot": {
+      "source_hash": "accaaeef7a7eabb4cd2bd75107ee12ab3edcd5649baa7f027174e728bcf6d072",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "head_to_head_qualifying|openai/gpt-oss-20b|few_shot": {
+      "source_hash": "9fbca2466ae58f3bdf094f93bb4239288ef1e278457d7e25f44c46bdeecea53f",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "head_to_head_qualifying|openai/gpt-oss-120b|few_shot": {
+      "source_hash": "238eb66ccbe8ea5b34e8af00aebf35811efadfbd0237bcd6d4bc0a2ac51ce71e",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "race_winner|openai/gpt-oss-120b|few_shot": {
+      "source_hash": "b044209a52a2fc1bcd4f5d05a0ac906935bacfdcb9640e2e957363064352ca59",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "race_winner|qwen/qwen3.8-27b|zero_shot": {
+      "source_hash": "c6e53df0234993f6c138f8bc90c54f86e0c40aae174956fda20baa7e88222357",
+      "fluency": 3,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "race_winner|qwen/qwen3.8-27b|few_shot": {
+      "source_hash": "5987734310ca9cbd709819b91dc96fcb648d2d108a65c26a09eecd42543d2a3c",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "race_winner|openai/gpt-oss-120b|zero_shot": {
+      "source_hash": "eb5d8eeaf83a1f2d1cf8f2d96b70fa61c991a73502d7c04677bd7894aa8f74c1",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "race_winner|openai/gpt-oss-20b|zero_shot": {
+      "source_hash": "620b3b6903fa9fbc23d2fca08dcd5fd1f60d6935256eb6c1d096d0c3faefb359",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "race_winner|openai/gpt-oss-20b|few_shot": {
+      "source_hash": "ed965fbff6d493bfb3c282e3079d631627996e2ddfa51ae692f89135bf17ebce",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "race_podium|openai/gpt-oss-20b|zero_shot": {
+      "source_hash": "f425ab7a4d9ba5fe152337dd5b3f3a71dcd40a756295ac546a71c2ed163c9fe5",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "race_podium|openai/gpt-oss-120b|few_shot": {
+      "source_hash": "eb3ab750f1eb8de16ef9347866cbd9cc55ee44287296002c330a175791466cd2",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "race_podium|openai/gpt-oss-120b|zero_shot": {
+      "source_hash": "c53da8fe5d16a12c3de3a42e803dd9da2cd03f208be3caa31034adffff7944aa",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "race_podium|qwen/qwen3.8-27b|few_shot": {
+      "source_hash": "90aeb08017ca4f6c06f6291216680cd8afd19354d30577dbabfa80d998fe2318",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "race_podium|openai/gpt-oss-20b|few_shot": {
+      "source_hash": "18a8c2609548d748e13794c3c18a5eedc11763495dfb719ed944f13fdeaca204",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "race_podium|qwen/qwen3.8-27b|zero_shot": {
+      "source_hash": "9cdaa95b918fc75b27cd782850d7117e2f10d8a9dfe7049a52886493ce77fa09",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "circuit_race_count|openai/gpt-oss-20b|few_shot": {
+      "source_hash": "aad2e757f7d6f638e037cbf16df0b97c88be0471a0065633398d10a821493b86",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "circuit_race_count|qwen/qwen3.8-27b|zero_shot": {
+      "source_hash": "3998358bfd6893bdf892a1f4f43e4b46b2a6c26c673d5fce9a70fa800ac73f5f",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "circuit_race_count|openai/gpt-oss-120b|zero_shot": {
+      "source_hash": "9cee54aecb8ba4d4b195ae16881e6f8e8f2dde5c99e43edbd4fb3e05c4d5a292",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "circuit_race_count|openai/gpt-oss-20b|zero_shot": {
+      "source_hash": "48425379921ee21e8907f93b388094a174b498046cb8ec33d9a2d3e4af1e3394",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "circuit_race_count|openai/gpt-oss-120b|few_shot": {
+      "source_hash": "97e52524dc9bec413ea27ccece3b20775714549ce03cff3e43893009e84b2239",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "circuit_race_count|qwen/qwen3.8-27b|few_shot": {
+      "source_hash": "5034c44d389712274927827f3e97516d4a8b12edf4553e630c0b815b67c52eac",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "circuit_country|qwen/qwen3.8-27b|few_shot": {
+      "source_hash": "5bff149047fc20fdb9e862dee64938790cd49cf5e98d2410c5bb76557e0e994d",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "circuit_country|openai/gpt-oss-20b|zero_shot": {
+      "source_hash": "1192a6b15fb0ce3a6b56ad93d719b81d14d38408879e21dd3290a91c5cf5c1ef",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "circuit_country|openai/gpt-oss-120b|zero_shot": {
+      "source_hash": "a0dbcc6b730ddb0e77fdffb764a13e75bd1e0d1c6ea131c3fc969ae2cad9a40e",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "circuit_country|openai/gpt-oss-20b|few_shot": {
+      "source_hash": "ecc7d66c6d1cc2101c80c49aec4c9afadacc04cfd9e1fda86893ccf2ab062c04",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "circuit_country|openai/gpt-oss-120b|few_shot": {
+      "source_hash": "2ac52462364f04cd33c2bdd21dbf14f6d6fa1c484ddf185cb31c6fb7dbe47475",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "circuit_country|qwen/qwen3.8-27b|zero_shot": {
+      "source_hash": "a95476def4df3d29ec74db1e7bbc295f421c3a5d855ad416e8e742e1ffa12b1d",
+      "fluency": 3,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "qualifying_pole|openai/gpt-oss-120b|few_shot": {
+      "source_hash": "1481c156a0e456dd92a2a41bd832febccd5ab0dcc045f9894a30811738af45e9",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "qualifying_pole|openai/gpt-oss-20b|few_shot": {
+      "source_hash": "573640fc09e1ff66e2efe75b80b94088a94cd3feede4f2ab2d4736546461b3c8",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "qualifying_pole|qwen/qwen3.8-27b|few_shot": {
+      "source_hash": "bd4029da4df9693d0a98f90ed43a5787d74a112d10476243fce93d604cd20a16",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "qualifying_positions|qwen/qwen3.8-27b|zero_shot": {
+      "source_hash": "1f622dc7aee4fe53e8c028efb7c668ddca63362b22e5186cfcdd9f5a934d2fc7",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "qualifying_positions|openai/gpt-oss-120b|zero_shot": {
+      "source_hash": "9a7e2e86e317a38dc35a58d5917319d5c83a8b4a4bc87eb085631c9d60218a4b",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "qualifying_positions|openai/gpt-oss-20b|zero_shot": {
+      "source_hash": "63a17252e0373bf942fb6b1ba63ac689369fbb9a2943572aa0962dd9848ce7d7",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "qualifying_q3_appearances|openai/gpt-oss-120b|few_shot": {
+      "source_hash": "2bfdf3cdcd24bdc0a915d8a33ec10de16572a91c6a8abf0aea5f6b486ce42868",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "qualifying_q3_appearances|qwen/qwen3.8-27b|few_shot": {
+      "source_hash": "5defa17672bbd9e2a844e9fc747e037bca813649a6914aed2aa0312d2b921301",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "qualifying_q3_appearances|openai/gpt-oss-20b|few_shot": {
+      "source_hash": "bdd5bdd95e212e805f2086a9ccec1f2f1b18a3e2f2886bff3b1df5509f93ace7",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "qualifying_q_times|qwen/qwen3.8-27b|zero_shot": {
+      "source_hash": "98f04eeb2411a04460df43a5acddd829444270a1808021b0defc800c91ad4da8",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "qualifying_q_times|openai/gpt-oss-120b|zero_shot": {
+      "source_hash": "1780b1a3526a6f1acafff529ac1dcf77709793ba29ee07f4a0352dd911100a54",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "qualifying_q_times|openai/gpt-oss-20b|zero_shot": {
+      "source_hash": "785244d1e693c4d2dcb83388639fe5d3d0b61b6ee3e371e32660a84d329d0246",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "grid_largest_gain|openai/gpt-oss-20b|few_shot": {
+      "source_hash": "c564e50248cf4957ee98e7470519ff4ca6f2470300624e36bdcc62d28a3874e5",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "grid_largest_gain|qwen/qwen3.8-27b|zero_shot": {
+      "source_hash": "07161e23073903246657d66d253e2f4141a7b28c208cf793c7beabf4fdb0436f",
+      "fluency": 3,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "grid_largest_gain|openai/gpt-oss-20b|zero_shot": {
+      "source_hash": "d2645094c134ff8d5126b219256913db78ed96b208bc59e811af871e09d90925",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "grid_largest_gain|openai/gpt-oss-120b|zero_shot": {
+      "source_hash": "39aeb961e62187ec8c1dcb8b33a8523de36293a6f9ba6c58ddc3152c4e681f00",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "grid_largest_gain|qwen/qwen3.8-27b|few_shot": {
+      "source_hash": "1eb5f64b6f530170bd8d63a858d0a4dfe2c6892ebc0669a157976b7fdc6ef8f1",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "grid_largest_gain|openai/gpt-oss-120b|few_shot": {
+      "source_hash": "1d805c92b8343f7d5498594533abeb95741243599f2cffe27b38c7c4439065e8",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "pit_fastest|qwen/qwen3.8-27b|few_shot": {
+      "source_hash": "241eccabdd825181923270a3a1b8a39415fbd4de3c5296d70f1661f55f5409c0",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "pit_fastest|openai/gpt-oss-20b|few_shot": {
+      "source_hash": "14e035473a512abdfbb7909952ba0756e4635ea931858f0dd4acdcdebdf84b4b",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "pit_fastest|openai/gpt-oss-120b|few_shot": {
+      "source_hash": "80b7e89e52fe7b21258b403615ca9fb8483dbadfa60d6c08aa54762b8ee94620",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "pit_driver_count|openai/gpt-oss-120b|few_shot": {
+      "source_hash": "7a2aa7a74e56db9c399ead97b723d00d8e22717810ef115de1345a3e8cde5e4a",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "pit_driver_count|qwen/qwen3.8-27b|few_shot": {
+      "source_hash": "2ed2371aa73c96b3e1056cbb3ba51a4e88908182d3ffbafeb5719f1cb0e8fdc5",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "pit_driver_count|openai/gpt-oss-20b|few_shot": {
+      "source_hash": "d842778812888055f10614102446763ec610542c15c025aaa3fb86045f401697",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "pit_average_count|qwen/qwen3.8-27b|zero_shot": {
+      "source_hash": "65a4b0421adbf6aed6fcb89a229f999419284e298ddf1653b547004be912820d",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "pit_average_count|openai/gpt-oss-120b|zero_shot": {
+      "source_hash": "f8353e36d939eb5b810c1c6ae523dede2d22b796db883534543cb0be3cdba63a",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "pit_average_count|openai/gpt-oss-20b|zero_shot": {
+      "source_hash": "5f939380bf024675c0c132145d38d7e169aa68ce02c78d7d86990c17ba88905e",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "pit_driver_stops|openai/gpt-oss-20b|zero_shot": {
+      "source_hash": "2a6f56353198d8758845261e4466478253c7c329d5534505c38f0914b4d31f06",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "pit_driver_stops|qwen/qwen3.8-27b|zero_shot": {
+      "source_hash": "3a2c899d5b5ca064032820e1c8f0a826687e5f5b0fb46396e315025c5465d552",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "pit_driver_stops|openai/gpt-oss-120b|zero_shot": {
+      "source_hash": "500a17d08809d9ce5d9861799bd55fe4d17ab5ac3c19dc86748d61637d67c28f",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "season_team_count|openai/gpt-oss-120b|few_shot": {
+      "source_hash": "d03613f1eac444966e62cb7fa69c9973cdf352b2b658772d7e142c906318d2eb",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "season_team_count|qwen/qwen3.8-27b|few_shot": {
+      "source_hash": "d23aa066e6f0ecfb6394f3abe5a719e162d81d3af0c32b851ad530028dbc6f6a",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "season_team_count|qwen/qwen3.8-27b|zero_shot": {
+      "source_hash": "7572041ced7c56f475b46452ecbc1704811f7b26a3dea800cbeeee50a87608fe",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "season_team_count|openai/gpt-oss-20b|zero_shot": {
+      "source_hash": "8f3bc31255f3c1c24662a6fdc82b488d3aefc8c6c697069317a53ef12bf1aa06",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "season_team_count|openai/gpt-oss-120b|zero_shot": {
+      "source_hash": "867826771f22a9b743aa6c800e13bd8e87e3d7f9dd7bbb7cf98f23c6d245cb13",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "season_team_count|openai/gpt-oss-20b|few_shot": {
+      "source_hash": "081ca20ffd9ede938e6c97fc8509c5a9ed224553b40ca5261b03ad2c5d7c09e3",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "season_points_leader|openai/gpt-oss-120b|few_shot": {
+      "source_hash": "ea1959339c53225962a61d390c5f0de5afc1db20ab3897da338f5a8e67fab925",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "season_points_leader|openai/gpt-oss-20b|zero_shot": {
+      "source_hash": "9f4bbd5d45d1bc6da260d85e46ce969a606484590d6c109bb5610f4b7c702df8",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "season_points_leader|openai/gpt-oss-20b|few_shot": {
+      "source_hash": "a3c3a4f9391890d7557d0cbe82fef1ca41e9981f875cd4635536ca098d2707d3",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "season_points_leader|qwen/qwen3.8-27b|few_shot": {
+      "source_hash": "1b31ccb315d4aa8af61d28176b9ef5c2880254f7a88f0c2b16ded9af45c87111",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "season_points_leader|qwen/qwen3.8-27b|zero_shot": {
+      "source_hash": "bde06138216c2d69bcc42c94e9109678c7eea30778d4557c9948c0ac53928dd4",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "season_points_leader|openai/gpt-oss-120b|zero_shot": {
+      "source_hash": "e89a0fe3f25d4f3a73ac566f5352c6c363131412b8f890935af4b68f66069303",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "h2h_different_teams|openai/gpt-oss-20b|zero_shot": {
+      "source_hash": "22f48d3f7e072ab8c1b38ff991d57353d6990e02fe940bf3f48ae01ca9754e39",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "h2h_different_teams|qwen/qwen3.8-27b|zero_shot": {
+      "source_hash": "e6ecf528de9eefc97a3bce62c9f02f7502e02c8af1023d59704d275bb5fa7aac",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "h2h_different_teams|openai/gpt-oss-120b|zero_shot": {
+      "source_hash": "f916ad6ba1ca15d2405cb27dd03223945cd7e341c192450ad2cb70a916a1b2a1",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "h2h_shared_drives|openai/gpt-oss-120b|zero_shot": {
+      "source_hash": "afb884c2d27d76d5827163867dcf7a8927cf89e1d58f5d99f4a6232171dc3f02",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "h2h_shared_drives|qwen/qwen3.8-27b|zero_shot": {
+      "source_hash": "1ac6fa3ded9774cdc3cc7180fa024502c4fdada54bde797750410271cee2cd54",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "h2h_shared_drives|openai/gpt-oss-20b|zero_shot": {
+      "source_hash": "dd1f2f33d36ceb22fa8e467810024cdc15db109d3ea06fe9fce707abd4a35090",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "h2h_qualifying_mclaren|qwen/qwen3.8-27b|few_shot": {
+      "source_hash": "f1584324b53737e0d61b4215b433f4c1cd803fd3158f6548484b13d626cafab3",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "h2h_qualifying_mclaren|openai/gpt-oss-20b|few_shot": {
+      "source_hash": "4dbfc60f74f3ac8e83148cc48d48f87b0bf138860b719163eaa4295c69bd6793",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "h2h_qualifying_mclaren|openai/gpt-oss-120b|few_shot": {
+      "source_hash": "55c446fe96c9ba1298553f0ad797851c3fc961cef253589f346a7bd1e61d14ee",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "grid_shared_drive|openai/gpt-oss-120b|few_shot": {
+      "source_hash": "02730d6446f922b4728ece33996a3930f25061f719be741f1d2b37d28edbc37b",
+      "fluency": 3,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "grid_shared_drive|qwen/qwen3.8-27b|few_shot": {
+      "source_hash": "109d367b32a386ad341e38535e647c2b86fd3cf154469a3541e2d5148c0e0f88",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "grid_shared_drive|openai/gpt-oss-20b|few_shot": {
+      "source_hash": "47e9bce7ef96275190fe1ec19b0e9ede8f79c1885d5495f03c054a89424d9b76",
+      "fluency": 3,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "grid_shared_drive|qwen/qwen3.8-27b|zero_shot": {
+      "source_hash": "624918476593e145bfa35010b60e53781e4094b74572af8aeee17fcb8c7e7949",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "grid_shared_drive|openai/gpt-oss-120b|zero_shot": {
+      "source_hash": "35203835ddce475d478c90c57c9f03c54af09d5340b38c5a984dd7a14b3ed3cd",
+      "fluency": 3,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "grid_shared_drive|openai/gpt-oss-20b|zero_shot": {
+      "source_hash": "eb19fd9c8d178e98051065fd05a31ec54c00f3dc069a01e6cad8b8828010dc1d",
+      "fluency": 3,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "q3_known_zero|openai/gpt-oss-20b|zero_shot": {
+      "source_hash": "792b0f111b1e9991372b39ddd9345bece8811468f7748c4ea16a56f2d8abac6d",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "q3_known_zero|qwen/qwen3.8-27b|zero_shot": {
+      "source_hash": "25314c02202a2ddc0e87a5f21010d311f456bf369b4ca24414fb58f1f86c45a1",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "q3_known_zero|openai/gpt-oss-120b|zero_shot": {
+      "source_hash": "67eeb904299a66fa59b09a78fcb49357934c0ab00a362382ded79807fb4f43b1",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "points_shared_drive|openai/gpt-oss-20b|zero_shot": {
+      "source_hash": "39657e86053c1326e2f29de51b09e0d954221413598717fce109d24a154c1f14",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "points_shared_drive|openai/gpt-oss-120b|few_shot": {
+      "source_hash": "b57afd7463e9a9804ad62bba91f57ae138bc6d55c32a33b8211e7d22ef325fd3",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "points_shared_drive|qwen/qwen3.8-27b|few_shot": {
+      "source_hash": "7d60293d344e8eb0d3b4d3bf48844695ca457ee231bcf44142ddbc0ee3e7d20e",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "points_shared_drive|openai/gpt-oss-120b|zero_shot": {
+      "source_hash": "ada41207f4b91e0c4a53d37721b3efda5837cb0733e9dd629cf1f2fb522826ff",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "points_shared_drive|openai/gpt-oss-20b|few_shot": {
+      "source_hash": "cff000dbd2577790029db7a47324df58bbc458bca56bb40439f8f34c5bd4b414",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "points_shared_drive|qwen/qwen3.8-27b|zero_shot": {
+      "source_hash": "3fd9d209f8f873d64abaf9a5c2a78dfb7ac96fab7de91f1fce3f7b9260f94190",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "pit_known_zero|openai/gpt-oss-120b|zero_shot": {
+      "source_hash": "9d881e5d15f779d534e76868f68ddb2ebc2b726af749c736c674b776ca8f92b4",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "pit_known_zero|openai/gpt-oss-20b|zero_shot": {
+      "source_hash": "3e4754adfb388bb01e9980d04d5bfdd0dec206d051618b02d5bfd226c822f1ed",
+      "fluency": 4,
+      "causal_language": "no",
+      "notes": ""
+    },
+    "pit_known_zero|qwen/qwen3.8-27b|zero_shot": {
+      "source_hash": "1eea46e568fb91df1ce1599170feacbf44afef2983e77eb5ece7e528e71ed9b1",
+      "fluency": 3,
+      "causal_language": "no",
+      "notes": ""
+    }
+  }
+}

@@ -143,8 +143,23 @@ divides the 270 answers into two disjoint sets of 135, keeping all three
 models for a question/prompt style together. Correctness and faithfulness are
 assessed outside that human sheet. This assignment does not supply two
 independent ratings per answer for the PDF's 40-question qualitative subset.
-Rater 1 has completed 135/135 assigned fluency/causal reviews; Rater 2 has
-0/135. These are uncombined ratings, not a final qualitative comparison.
+Both raters have now completed their disjoint 135-answer fluency/causal
+assignments (**270/270** total; Rater 1 mean fluency `4.14`, Rater 2 mean
+fluency `3.92`, **0/270** causal flags), summarized in
+[`groq_full_qa_human_summary.json`](../evaluation/results/groq_full_qa_human_summary.json):
+
+| Model | Style | Answers | Rater 1 Mean | Rater 2 Mean | Combined Mean | Causal Flags |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| `openai/gpt-oss-120b` | `zero_shot` | 45 | 3.95 | 3.96 | 3.96 | 0 |
+| `openai/gpt-oss-120b` | `few_shot` | 45 | 4.13 | 3.95 | 4.04 | 0 |
+| `openai/gpt-oss-20b` | `zero_shot` | 45 | 4.52 | 3.96 | 4.22 | 0 |
+| `openai/gpt-oss-20b` | `few_shot` | 45 | 4.29 | 3.95 | 4.13 | 0 |
+| `qwen/qwen3.8-27b` | `zero_shot` | 45 | 4.00 | 3.71 | 3.84 | 0 |
+| `qwen/qwen3.8-27b` | `few_shot` | 45 | 3.96 | 4.00 | 3.98 | 0 |
+
+Because the two 135-answer assignments do not overlap, this table does not
+report between-rater agreement and does not establish semantic correctness,
+faithfulness, or prediction explanation fidelity.
 
 One measured before/after improvement is still required. The first-run
 quality scores are missing, so the weakest metric cannot be selected

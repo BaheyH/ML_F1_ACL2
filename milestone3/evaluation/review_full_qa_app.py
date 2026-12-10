@@ -11,6 +11,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 import streamlit as st
+import streamlit.components.v1 as components
 
 from milestone3.evaluation.full_qa_review import (
     assigned_items, item_key, load_groq_items, load_ratings, rating_path, save_rating,
@@ -59,22 +60,46 @@ def main() -> None:
         for position, key in enumerate(keys, 1)
     }
     show_completed = st.checkbox("Show completed answers for correction", value=False)
+    save_seq = int(st.session_state.get("review_save_seq", 0))
+    pending_key = st.session_state.pop(f"review_next_key_{rater}_{show_completed}", None)
+    just_saved = bool(st.session_state.pop("review_just_saved", False))
+
     available = [item for item in ordered if show_completed or item_key(item) not in ratings]
     if not available:
+        if just_saved:
+            st.toast(f"Saved ({len(ratings)}/{len(items)}) — review complete!")
         st.success("All 135 assigned answers have been rated by this rater.")
         if path.exists():
             st.download_button("Download my ratings", path.read_bytes(),
                                file_name=path.name, mime="application/json")
         return
 
+    if just_saved:
+        st.toast(f"Saved ({len(ratings)}/{len(items)}) — loaded next answer.")
+        components.html(
+            """<script>
+            (function() {
+              try {
+                var doc = window.parent.document;
+                var containers = doc.querySelectorAll('[data-testid="stAppViewContainer"], section.main');
+                containers.forEach(function(el) { el.scrollTo({top: 0, behavior: 'auto'}); });
+                window.parent.scrollTo(0, 0);
+              } catch (e) {}
+            })();
+            </script>""",
+            height=0,
+        )
+
     by_key = {item_key(item): item for item in available}
     keys = list(by_key)
+    default_idx = keys.index(pending_key) if pending_key in keys else 0
     selected = st.selectbox(
         "Answer to review", keys,
+        index=default_idx,
         format_func=lambda key: f"Remaining {keys.index(key) + 1}/{len(keys)} · "
                                 f"{by_key[key]['question'][:60]} "
                                 f"(answer {variant_position[key][0]}/{variant_position[key][1]})",
-        key=f"review_picker_{rater}_{len(ratings)}_{show_completed}",
+        key=f"review_picker_{rater}_{save_seq}_{show_completed}",
     )
     item = by_key[selected]
     previous = ratings.get(selected, {})
@@ -86,7 +111,8 @@ def main() -> None:
     left, right = st.columns(2)
     with left:
         st.markdown("**Retrieved graph rows**")
-        st.json(item["retrieved_rows"], expanded=True)
+        with st.container(height=280):
+            st.json(item["retrieved_rows"], expanded=True)
         st.markdown("**Data scope**")
         st.write(item["scope"])
     with right:
@@ -120,6 +146,19 @@ def main() -> None:
         except (OSError, ValueError) as exc:
             st.error(str(exc))
         else:
+            curr_idx = keys.index(selected)
+            if show_completed:
+                next_key = keys[(curr_idx + 1) % len(keys)] if len(keys) > 1 else selected
+            else:
+                remaining_after = [k for k in keys if k != selected]
+                next_key = (
+                    keys[curr_idx + 1]
+                    if curr_idx + 1 < len(keys)
+                    else (remaining_after[0] if remaining_after else None)
+                )
+            st.session_state[f"review_next_key_{rater}_{show_completed}"] = next_key
+            st.session_state["review_save_seq"] = save_seq + 1
+            st.session_state["review_just_saved"] = True
             st.rerun()
 
 

@@ -1,0 +1,76 @@
+{
+  "unique_answers": 270,
+  "rater_1_expected": 135,
+  "rater_2_expected": 135,
+  "rater_1_complete": 135,
+  "rater_2_complete": 135,
+  "complete": true,
+  "model_style_metrics": [
+    {
+      "model_id": "openai/gpt-oss-120b",
+      "prompt_style": "zero_shot",
+      "answers": 45,
+      "rater_1_answers": 21,
+      "rater_2_answers": 24,
+      "mean_fluency_rater_1": 3.9523809523809526,
+      "mean_fluency_rater_2": 3.9583333333333335,
+      "mean_fluency_all_ratings": 3.9555555555555557,
+      "causal_flag_count": 0
+    },
+    {
+      "model_id": "openai/gpt-oss-120b",
+      "prompt_style": "few_shot",
+      "answers": 45,
+      "rater_1_answers": 24,
+      "rater_2_answers": 21,
+      "mean_fluency_rater_1": 4.125,
+      "mean_fluency_rater_2": 3.9523809523809526,
+      "mean_fluency_all_ratings": 4.044444444444444,
+      "causal_flag_count": 0
+    },
+    {
+      "model_id": "openai/gpt-oss-20b",
+      "prompt_style": "zero_shot",
+      "answers": 45,
+      "rater_1_answers": 21,
+      "rater_2_answers": 24,
+      "mean_fluency_rater_1": 4.523809523809524,
+      "mean_fluency_rater_2": 3.9583333333333335,
+      "mean_fluency_all_ratings": 4.222222222222222,
+      "causal_flag_count": 0
+    },
+    {
+      "model_id": "openai/gpt-oss-20b",
+      "prompt_style": "few_shot",
+      "answers": 45,
+      "rater_1_answers": 24,
+      "rater_2_answers": 21,
+      "mean_fluency_rater_1": 4.291666666666667,
+      "mean_fluency_rater_2": 3.9523809523809526,
+      "mean_fluency_all_ratings": 4.133333333333334,
+      "causal_flag_count": 0
+    },
+    {
+      "model_id": "qwen/qwen3.8-27b",
+      "prompt_style": "zero_shot",
+      "answers": 45,
+      "rater_1_answers": 21,
+      "rater_2_answers": 24,
+      "mean_fluency_rater_1": 4,
+      "mean_fluency_rater_2": 3.7083333333333335,
+      "mean_fluency_all_ratings": 3.8444444444444446,
+      "causal_flag_count": 0
+    },
+    {
+      "model_id": "qwen/qwen3.8-27b",
+      "prompt_style": "few_shot",
+      "answers": 45,
+      "rater_1_answers": 24,
+      "rater_2_answers": 21,
+      "mean_fluency_rater_1": 3.9583333333333335,
+      "mean_fluency_rater_2": 4,
+      "mean_fluency_all_ratings": 3.977777777777778,
+      "causal_flag_count": 0
+    }
+  ]
+}
