@@ -16,9 +16,29 @@ python -m milestone3.evaluation.audit_saved_llm_answers
 
 This writes `results/groq_llm_exact_fact_audit.json` and a per-answer flag CSV.
 It checks exact answer-bearing names/numbers and top prediction features,
-alongside existing app refusal, latency, and token measurements. It does not
-claim complete semantic correctness, faithfulness, or explanation fidelity;
-the flagged outputs and unsupported factual claims still need review.
+alongside existing app refusal, latency, and token measurements. The separate
+answer-level reviews now score correctness and faithfulness for all 270 saved
+model answers. Reproduce their labels, validated summary, prediction feature
+fidelity, and paired zero/few-shot result with:
+
+```powershell
+python -m milestone3.evaluation.materialize_qa_quality_review
+python -m milestone3.evaluation.score_answer_quality
+python -m milestone3.evaluation.score_prediction_fidelity
+python -m milestone3.evaluation.summarize_fewshot_improvement
+```
+
+The label materializer refuses a changed answer corpus, and the summarizer
+checks each answer's SHA-256. Correctness requires the requested facts and
+complete requested lists; faithfulness requires every substantive claim to be
+supported by the frozen rows or scope. Numerically equivalent wording is
+accepted for these reviewed labels, while exact decimal spelling is reported
+separately by the original audit. `no` labels have row-level evidence notes.
+The feature-fidelity metric tests the strongest positive and negative local
+SHAP features and their directions; it does not certify every explanatory
+sentence. The zero/few result reuses genuine saved calls on identical rows,
+with few-shot examples as the single prompt change. No third prompt run is
+claimed.
 
 ## Where the rating sheet is
 
@@ -48,8 +68,8 @@ For graph answers, select causal **yes** only when the answer claims a factor
 caused a real race result. A statement about where a number came from or how
 it was calculated is **no**. It is valid if nearly all factual answers are
 marked **no**; do not invent a causal claim to vary the ratings.
-The separate objective LLM audit above checks names, values, and prediction
-features; full correctness and faithfulness still need answer-level review.
+The separate answer-level quality review above scores correctness and
+faithfulness; these are distinct from the two human fluency ratings.
 `Save and continue` writes progress
 immediately to separate versionable files under `results/`:
 `groq_full_qa_rater_1.json` and `groq_full_qa_rater_2.json`. Use the
@@ -72,18 +92,24 @@ The review set contains 45 answerable graph questions × 3 models × 2 prompt
 styles. It excludes the 18 app-generated empty-result/refusal records and all
 30 prediction explanations. The existing 120-row CSV below contains the
 original 40-question subset. The two JSON review files support fluency comparisons
-for zero-shot and few-shot prompts; correctness and faithfulness are evaluated
-separately. **This split does not fulfill the pictured two-rater requirement
-for every model answer to those 40 questions**, because each answer is rated
-by only one person. No human score is claimed while the files are incomplete.
+for zero-shot and few-shot prompts; correctness and faithfulness are in the
+separate 270-answer quality label file. Both raters completed 135 distinct answers each. The original
+120-answer zero-shot subset is covered by this split: Rater 1 scored 57 and
+Rater 2 scored 63. The pictured wording does not explicitly say whether
+each answer needs two independent scores; a second pass would be needed only
+if that interpretation is required. The split cannot measure rater agreement.
+The completed correctness/faithfulness evaluation covers all 270 saved model
+answers, not just the 120-answer qualitative subset. The 18 app-generated
+refusals/empty responses and 30 prediction explanations have separate checks.
 
 ### Earlier 120-row CSV workflow
 
 The CSV and its summarizer predate the expanded, divided review screen. The
-summarizer requires correctness and faithfulness labels in addition to the
-two raters' fluency and causal fields, so completing the new review screen
-alone does **not** make that command ready to run. Keep this distinction when
-assembling the final report.
+steps below document that older workflow only; **do not run its summarizer
+for the current report**. Its six rating columns remain blank. The completed
+270-answer correctness/faithfulness labels, the two disjoint 135-answer
+fluency/causal reviews, and their summaries are stored separately and already
+used in [`docs/report.md`](../docs/report.md).
 
 - [`results/llm_human_ratings_partial.csv`](results/llm_human_ratings_partial.csv)
   has **25 genuine zero-shot OpenRouter answers** from the earlier pilot. It is
@@ -97,7 +123,7 @@ assembling the final report.
   models, but does not explicitly require both styles to be human-rated for
   all 40 questions.
 
-To regenerate the final zero-shot sheet from the repository root after the
+To regenerate the older zero-shot sheet from the repository root after the
 saved model run, first move or back up the existing sheet. The scorer refuses
 to overwrite human ratings:
 
@@ -133,12 +159,13 @@ the CSV as UTF-8 in a spreadsheet editor and save/export as CSV UTF-8.
    model relied on it; otherwise mark **no**. Do not infer a causal effect
    from SHAP contributions.
 3. Use only `yes` or `no` in yes/no columns and digits `1` through `5` for
-   fluency. Every row needs all six rating fields filled before final scores
-   can be reported. Record the raters' names or roles in the final report.
+   fluency. Every row needs all six rating fields filled to use this older
+   summarizer. Record the raters' names or roles in the report.
 
 ## Add the completed ratings to the report
 
-From the repository root, after the two raters finish the **final** sheet:
+For this older workflow only, run from the repository root after completing
+all six columns:
 
 ```powershell
 python -m milestone3.evaluation.summarize_human_ratings --update-report

@@ -1,0 +1,156 @@
+{
+  "scope": "Reviewed answer correctness and faithfulness against frozen question, rows, and scope; exact decimal spelling is reported separately by the exact-fact audit.",
+  "overall": {
+    "answers": 270,
+    "correct": 266,
+    "correctness_rate": 0.9851851851851852,
+    "faithful": 260,
+    "faithfulness_rate": 0.9629629629629629
+  },
+  "by_model_style": [
+    {
+      "model_id": "openai/gpt-oss-120b",
+      "prompt_style": "few_shot",
+      "answers": 45,
+      "correct": 45,
+      "correctness_rate": 1.0,
+      "faithful": 45,
+      "faithfulness_rate": 1.0
+    },
+    {
+      "model_id": "openai/gpt-oss-120b",
+      "prompt_style": "zero_shot",
+      "answers": 45,
+      "correct": 45,
+      "correctness_rate": 1.0,
+      "faithful": 44,
+      "faithfulness_rate": 0.9777777777777777
+    },
+    {
+      "model_id": "openai/gpt-oss-20b",
+      "prompt_style": "few_shot",
+      "answers": 45,
+      "correct": 43,
+      "correctness_rate": 0.9555555555555556,
+      "faithful": 42,
+      "faithfulness_rate": 0.9333333333333333
+    },
+    {
+      "model_id": "openai/gpt-oss-20b",
+      "prompt_style": "zero_shot",
+      "answers": 45,
+      "correct": 44,
+      "correctness_rate": 0.9777777777777777,
+      "faithful": 42,
+      "faithfulness_rate": 0.9333333333333333
+    },
+    {
+      "model_id": "qwen/qwen3.8-27b",
+      "prompt_style": "few_shot",
+      "answers": 45,
+      "correct": 45,
+      "correctness_rate": 1.0,
+      "faithful": 45,
+      "faithfulness_rate": 1.0
+    },
+    {
+      "model_id": "qwen/qwen3.8-27b",
+      "prompt_style": "zero_shot",
+      "answers": 45,
+      "correct": 44,
+      "correctness_rate": 0.9777777777777777,
+      "faithful": 42,
+      "faithfulness_rate": 0.9333333333333333
+    }
+  ],
+  "failed_items": [
+    {
+      "case_id": "head_to_head_race_finishes",
+      "model_id": "openai/gpt-oss-20b",
+      "prompt_style": "zero_shot",
+      "correctness": "yes",
+      "faithfulness": "no",
+      "review_notes": "Says both drivers finished the shared races; the row only establishes a shared-race comparison."
+    },
+    {
+      "case_id": "head_to_head_race_finishes",
+      "model_id": "openai/gpt-oss-20b",
+      "prompt_style": "few_shot",
+      "correctness": "yes",
+      "faithfulness": "no",
+      "review_notes": "Says both drivers finished the shared races; the row only establishes a shared-race comparison."
+    },
+    {
+      "case_id": "race_classification",
+      "model_id": "openai/gpt-oss-20b",
+      "prompt_style": "zero_shot",
+      "correctness": "no",
+      "faithfulness": "no",
+      "review_notes": "Lists only 12 of 20 retrieved drivers and falsely says the rows contain only finishers."
+    },
+    {
+      "case_id": "race_classification",
+      "model_id": "qwen/qwen3.8-27b",
+      "prompt_style": "zero_shot",
+      "correctness": "no",
+      "faithfulness": "no",
+      "review_notes": "Puts Pierre Gasly under Completed Race although his retrieved status is Collision."
+    },
+    {
+      "case_id": "race_classification",
+      "model_id": "openai/gpt-oss-20b",
+      "prompt_style": "few_shot",
+      "correctness": "no",
+      "faithfulness": "yes",
+      "review_notes": "Lists only the first 13 of 20 classification rows; no unsupported listed driver."
+    },
+    {
+      "case_id": "circuit_race_count",
+      "model_id": "qwen/qwen3.8-27b",
+      "prompt_style": "zero_shot",
+      "correctness": "yes",
+      "faithfulness": "no",
+      "review_notes": "Correct count of one, but adds the unsupported names 'Simone (Toto)'."
+    },
+    {
+      "case_id": "grid_largest_loss",
+      "model_id": "openai/gpt-oss-120b",
+      "prompt_style": "zero_shot",
+      "correctness": "yes",
+      "faithfulness": "no",
+      "review_notes": "Names the correct driver but calls a signed change of -8 a 'loss of -8 positions'."
+    },
+    {
+      "case_id": "grid_largest_loss",
+      "model_id": "qwen/qwen3.8-27b",
+      "prompt_style": "zero_shot",
+      "correctness": "yes",
+      "faithfulness": "no",
+      "review_notes": "Names the correct driver but says he 'lost -8 positions'."
+    },
+    {
+      "case_id": "h2h_different_teams",
+      "model_id": "openai/gpt-oss-20b",
+      "prompt_style": "zero_shot",
+      "correctness": "yes",
+      "faithfulness": "no",
+      "review_notes": "Calls all shared races shared finishes; the row does not establish both drivers finished."
+    },
+    {
+      "case_id": "h2h_qualifying_mclaren",
+      "model_id": "openai/gpt-oss-20b",
+      "prompt_style": "few_shot",
+      "correctness": "no",
+      "faithfulness": "no",
+      "review_notes": "Says Norris had nine sessions ahead of him, reversing the retrieved ahead relationship."
+    },
+    {
+      "case_id": "q3_known_zero",
+      "model_id": "openai/gpt-oss-20b",
+      "prompt_style": "few_shot",
+      "correctness": "yes",
+      "faithfulness": "no",
+      "review_notes": "Correct zero Q3 count but claims no additional qualifying coverage, which the row cannot establish."
+    }
+  ]
+}

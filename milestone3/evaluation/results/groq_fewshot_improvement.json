@@ -1,0 +1,20 @@
+{
+  "pair_count": 135,
+  "prompt_change": "Added the format-only few-shot examples from grounded_answer._FEW_SHOT; persona, question, entities, retrieved rows, scope, model IDs, and task rules stayed fixed.",
+  "weakest_first_run_binary_metric": "faithfulness",
+  "correctness": {
+    "before_yes": 133,
+    "after_yes": 133,
+    "fixed": 1,
+    "regressed": 1,
+    "persistent_failure": 1
+  },
+  "faithfulness": {
+    "before_yes": 128,
+    "after_yes": 132,
+    "fixed": 6,
+    "regressed": 2,
+    "persistent_failure": 1
+  },
+  "limits": "Retrospective paired comparison of saved genuine zero-shot and few-shot calls. No third prompt variant or new provider call is claimed; the observed gain is small and includes regressions."
+}

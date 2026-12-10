@@ -1,0 +1,72 @@
+{
+  "definition": "Both strongest positive and strongest negative local SHAP features are named (an approved human-readable alias counts) and their sign directions match the saved local row.",
+  "reviewed_answer_count": 30,
+  "top_feature_identity_and_direction_correct": 30,
+  "exact_probability_threshold_label": 30,
+  "both_top_shap_values_exact": 26,
+  "by_model_style": [
+    {
+      "model_id": "openai/gpt-oss-120b",
+      "prompt_style": "few_shot",
+      "answers": 5,
+      "top_feature_fidelity": 5,
+      "both_top_shap_values_exact": 5
+    },
+    {
+      "model_id": "openai/gpt-oss-120b",
+      "prompt_style": "zero_shot",
+      "answers": 5,
+      "top_feature_fidelity": 5,
+      "both_top_shap_values_exact": 5
+    },
+    {
+      "model_id": "openai/gpt-oss-20b",
+      "prompt_style": "few_shot",
+      "answers": 5,
+      "top_feature_fidelity": 5,
+      "both_top_shap_values_exact": 4
+    },
+    {
+      "model_id": "openai/gpt-oss-20b",
+      "prompt_style": "zero_shot",
+      "answers": 5,
+      "top_feature_fidelity": 5,
+      "both_top_shap_values_exact": 4
+    },
+    {
+      "model_id": "qwen/qwen3.8-27b",
+      "prompt_style": "few_shot",
+      "answers": 5,
+      "top_feature_fidelity": 5,
+      "both_top_shap_values_exact": 4
+    },
+    {
+      "model_id": "qwen/qwen3.8-27b",
+      "prompt_style": "zero_shot",
+      "answers": 5,
+      "top_feature_fidelity": 5,
+      "both_top_shap_values_exact": 4
+    }
+  ],
+  "interpretation_notes": [
+    {
+      "case_id": "prediction_642_833",
+      "model_id": "openai/gpt-oss-120b",
+      "prompt_style": "zero_shot",
+      "note": "Says three named positive features sum to more than 3.3; their SHAP values sum to about 3.285."
+    },
+    {
+      "case_id": "prediction_579_803",
+      "model_id": "openai/gpt-oss-20b",
+      "prompt_style": "zero_shot",
+      "note": "Adds rounded probabilities and SHAP values, including 0.61 and 60.8%, outside the exact-value rule."
+    },
+    {
+      "case_id": "prediction_304_683",
+      "model_id": "openai/gpt-oss-120b",
+      "prompt_style": "few_shot",
+      "note": "Compares a log-odds score directly with the 0.29 probability threshold in prose."
+    }
+  ],
+  "limits": "Feature identity/direction is a narrow fidelity metric. Rounded extra numbers and broader prose claims are listed as separate errors, not counted as feature-identity failures."
+}
